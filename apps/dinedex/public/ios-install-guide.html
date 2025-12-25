@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Install ManageRestro - iOS Guide</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      max-width: 500px;
+      width: 100%;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .app-icon {
+      width: 80px;
+      height: 80px;
+      background: white;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      margin: 0 auto 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      opacity: 0.95;
+    }
+
+    .device-check {
+      background: rgba(255,255,255,0.15);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 30px;
+      backdrop-filter: blur(10px);
+    }
+
+    .device-check .status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .device-check .status .icon {
+      font-size: 32px;
+    }
+
+    .device-check .status .text h3 {
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .device-check .status .text p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .check-item .check-icon {
+      font-size: 24px;
+      width: 32px;
+      text-align: center;
+    }
+
+    .check-item .check-text {
+      flex: 1;
+    }
+
+    .steps {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      color: #1f2937;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+
+    .steps h2 {
+      font-size: 22px;
+      margin-bottom: 20px;
+      color: #059669;
+    }
+
+    .step {
+      margin-bottom: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .step:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 16px;
+      margin-right: 12px;
+    }
+
+    .step-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+    }
+
+    .step-description {
+      color: #6b7280;
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .step-visual {
+      background: #f3f4f6;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      font-size: 48px;
+      margin: 12px 0;
+    }
+
+    .step-example {
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-top: 12px;
+    }
+
+    .step-example .example-title {
+      font-weight: 600;
+      color: #78350f;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .step-example .example-text {
+      color: #92400e;
+      font-size: 13px;
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 16px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: center;
+      display: block;
+      transition: all 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: white;
+      color: #059669;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: 2px solid rgba(255,255,255,0.5);
+    }
+
+    .troubleshooting {
+      background: rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 30px;
+      backdrop-filter: blur(10px);
+    }
+
+    .troubleshooting h3 {
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+
+    .troubleshooting ul {
+      list-style: none;
+    }
+
+    .troubleshooting li {
+      padding: 8px 0;
+      padding-left: 24px;
+      position: relative;
+    }
+
+    .troubleshooting li:before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      font-weight: bold;
+    }
+
+    .highlight {
+      background: rgba(255,255,255,0.2);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .warning {
+      background: rgba(251, 191, 36, 0.2);
+      border: 2px solid #fbbf24;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 20px;
+      color: #fef3c7;
+    }
+
+    .warning .warning-title {
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="app-icon">🍽️</div>
+      <h1>Install ManageRestro</h1>
+      <p class="subtitle">Follow these steps to install on your iPhone</p>
+    </div>
+
+    <!-- Device Check -->
+    <div class="device-check">
+      <div class="status">
+        <div class="icon" id="deviceIcon">📱</div>
+        <div class="text">
+          <h3 id="deviceName">Checking device...</h3>
+          <p id="deviceBrowser">Detecting browser...</p>
+        </div>
+      </div>
+      <div id="checkList"></div>
+    </div>
+
+    <!-- Installation Steps -->
+    <div class="steps">
+      <h2>📲 Installation Steps</h2>
+
+      <div class="step">
+        <div class="step-title">
+          <span class="step-number">1</span>
+          <span>Open in Safari</span>
+        </div>
+        <p class="step-description">
+          Make sure you're viewing this page in <strong>Safari browser</strong> (not Chrome, Firefox, or in-app browser).
+        </p>
+        <div class="step-visual">🧭</div>
+        <div class="step-example">
+          <div class="example-title">⚠️ Important:</div>
+          <div class="example-text">iOS only allows installing PWAs from Safari browser. If you're in another browser, copy this URL and open in Safari.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-title">
+          <span class="step-number">2</span>
+          <span>Make Sure You're on the Right URL</span>
+        </div>
+        <p class="step-description">
+          You MUST be on the ManageRestro page, not the main landing page:
+        </p>
+        <div class="step-example">
+          <div class="example-title">✅ Correct URL:</div>
+          <div class="example-text" id="correctUrl">http://192.168.x.x:5173/products/managerestro</div>
+        </div>
+        <div class="step-example" style="background: #fee2e2; border-color: #ef4444; margin-top: 8px;">
+          <div class="example-title" style="color: #7f1d1d;">❌ Wrong URL:</div>
+          <div class="example-text" style="color: #991b1b;">http://192.168.x.x:5173/ (main page only)</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-title">
+          <span class="step-number">3</span>
+          <span>Tap the Share Button</span>
+        </div>
+        <p class="step-description">
+          Tap the <strong>Share button</strong> at the bottom of Safari (looks like a square with an arrow pointing up).
+        </p>
+        <div class="step-visual">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+            <polyline points="16 6 12 2 8 6"></polyline>
+            <line x1="12" y1="2" x2="12" y2="15"></line>
+          </svg>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-title">
+          <span class="step-number">4</span>
+          <span>Select "Add to Home Screen"</span>
+        </div>
+        <p class="step-description">
+          Scroll down in the share menu and tap <strong>"Add to Home Screen"</strong>.
+        </p>
+        <div class="step-visual">➕ 🏠</div>
+        <div class="step-example">
+          <div class="example-title">💡 Tip:</div>
+          <div class="example-text">If you don't see this option, make sure you're in Safari (not another browser).</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-title">
+          <span class="step-number">5</span>
+          <span>Confirm Installation</span>
+        </div>
+        <p class="step-description">
+          You'll see a preview with the app icon and name. Tap <strong>"Add"</strong> in the top-right corner.
+        </p>
+        <div class="step-visual">✅</div>
+      </div>
+
+      <div class="step">
+        <div class="step-title">
+          <span class="step-number">6</span>
+          <span>Open from Home Screen</span>
+        </div>
+        <p class="step-description">
+          Go to your iPhone home screen and tap the ManageRestro icon. It will open fullscreen like a native app!
+        </p>
+        <div class="step-visual">🍽️</div>
+      </div>
+    </div>
+
+    <!-- Warning Box -->
+    <div class="warning">
+      <div class="warning-title">
+        ⚠️ Common Mistake!
+      </div>
+      <p>If you install from the main page (http://....:5173/), you'll only get the landing page. You MUST navigate to <strong>/products/managerestro</strong> BEFORE installing!</p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <a href="/products/managerestro" class="btn btn-primary">
+        ✅ Go to ManageRestro Page
+      </a>
+      <button onclick="copyUrl()" class="btn btn-secondary">
+        📋 Copy Correct URL
+      </button>
+    </div>
+
+    <!-- Troubleshooting -->
+    <div class="troubleshooting">
+      <h3>🔧 Troubleshooting</h3>
+      <ul>
+        <li>Not in Safari? Copy URL and open in Safari</li>
+        <li>Don't see "Add to Home Screen"? Update iOS to latest version</li>
+        <li>Icon wrong? Make sure you're on /products/managerestro</li>
+        <li>Opens in browser? Delete the app and reinstall from correct URL</li>
+        <li>Still issues? Try airplane mode ON, install, then OFF</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // Detect device and browser
+    function detectEnvironment() {
+      const ua = navigator.userAgent;
+      const isIOS = /iPad|iPhone|iPod/.test(ua);
+      const isSafari = /Safari/.test(ua) && !/Chrome|CriOS|FxiOS/.test(ua);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || 
+                          (window.navigator as any).standalone;
+
+      const deviceIcon = document.getElementById('deviceIcon');
+      const deviceName = document.getElementById('deviceName');
+      const deviceBrowser = document.getElementById('deviceBrowser');
+      const checkList = document.getElementById('checkList');
+
+      if (isIOS) {
+        deviceIcon.textContent = '📱';
+        deviceName.textContent = 'iOS Device Detected';
+        
+        if (isSafari) {
+          deviceBrowser.innerHTML = '✅ Safari Browser - Ready to install!';
+        } else {
+          deviceBrowser.innerHTML = '❌ Not Safari - Please open in Safari';
+        }
+      } else {
+        deviceIcon.textContent = '💻';
+        deviceName.textContent = 'Not an iOS Device';
+        deviceBrowser.innerHTML = 'This guide is for iPhone/iPad users';
+      }
+
+      // Checklist
+      const checks = [
+        { condition: isIOS, text: 'iOS Device', icon: isIOS ? '✅' : '❌' },
+        { condition: isSafari, text: 'Safari Browser', icon: isSafari ? '✅' : '❌' },
+        { condition: window.location.pathname.includes('managerestro'), text: 'On ManageRestro Page', icon: window.location.pathname.includes('managerestro') ? '✅' : '⚠️' },
+        { condition: !isStandalone, text: 'Not Yet Installed', icon: !isStandalone ? '✅' : '⚠️ Already Installed' }
+      ];
+
+      checkList.innerHTML = checks.map(check => `
+        <div class="check-item">
+          <div class="check-icon">${check.icon}</div>
+          <div class="check-text">${check.text}</div>
+        </div>
+      `).join('');
+
+      // Update correct URL
+      const correctUrl = document.getElementById('correctUrl');
+      const currentUrl = window.location.origin + '/products/managerestro';
+      correctUrl.textContent = currentUrl;
+    }
+
+    function copyUrl() {
+      const url = window.location.origin + '/products/managerestro';
+      navigator.clipboard.writeText(url).then(() => {
+        alert('✅ URL copied! Now paste in Safari and install from there.');
+      }).catch(() => {
+        prompt('Copy this URL and open in Safari:', url);
+      });
+    }
+
+    // Run detection on load
+    detectEnvironment();
+
+    // Show different message if already installed
+    if (window.matchMedia('(display-mode: standalone)').matches) {
+      document.body.innerHTML = `
+        <div style="text-align: center; padding: 60px 20px;">
+          <div style="font-size: 80px; margin-bottom: 20px;">🎉</div>
+          <h1 style="font-size: 32px; margin-bottom: 16px;">Already Installed!</h1>
+          <p style="font-size: 18px; opacity: 0.9; margin-bottom: 30px;">
+            ManageRestro is already installed on your device.
+          </p>
+          <a href="/products/managerestro" style="
+            background: white;
+            color: #059669;
+            padding: 16px 32px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-block;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+          ">
+            Open Dashboard
+          </a>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>

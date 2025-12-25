@@ -1,0 +1,10 @@
+{
+  "name": "@valanthir/config",
+  "version": "1.0.0",
+  "private": true,
+  "exports": {
+    "./tailwind": "./tailwind.config.js",
+    "./tsconfig": "./tsconfig.json",
+    "./postcss": "./postcss.config.js"
+  }
+}

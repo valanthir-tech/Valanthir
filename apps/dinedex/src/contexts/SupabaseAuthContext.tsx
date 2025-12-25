@@ -1,0 +1,974 @@
+import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react'
+import type { User, Session } from '@supabase/supabase-js'
+import supabase from '@/lib/supabase'
+import { 
+  signInWithEmail, 
+  signUpWithEmail,
+  signOut as authSignOut,
+  ensureUserProfile,
+  onAuthStateChange 
+} from '@/lib/auth'
+import type { UserProfile, Restaurant, Staff, Role } from '@/lib/database.types'
+
+// ============================================================================
+// TYPES
+// ============================================================================
+
+interface Permission {
+  module: string
+  actions: {
+    view: boolean
+    create: boolean
+    edit: boolean
+    delete: boolean
+  }
+}
+
+interface AuthContextType {
+  // Auth state
+  user: User | null
+  session: Session | null
+  profile: UserProfile | null
+  isLoading: boolean
+  isAuthenticated: boolean
+  
+  // Current context (restaurant)
+  currentRestaurant: Restaurant | null
+  currentStaff: (Staff & { role: Role }) | null
+  restaurantLoaded: boolean
+  
+  // Auth methods
+  signInWithEmail: (email: string, password: string) => Promise<{ error: Error | null }>
+  signUpWithEmail: (email: string, password: string, metadata?: { full_name?: string }) => Promise<{ error: Error | null }>
+  signOut: () => Promise<void>
+  
+  // Refresh
+  refreshUser: () => Promise<void>
+  refreshRestaurant: () => Promise<void>
+  refreshStaffPermissions: () => Promise<void>
+  
+  // Permission helpers
+  hasPermission: (module: string, action: 'view' | 'create' | 'edit' | 'delete') => boolean
+  canView: (module: string) => boolean
+  canCreate: (module: string) => boolean
+  canEdit: (module: string) => boolean
+  canDelete: (module: string) => boolean
+  hasAnyPermission: (module: string) => boolean
+  getAccessibleModules: () => string[]
+}
+
+// ============================================================================
+// CONTEXT
+// ============================================================================
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined)
+
+// ============================================================================
+// PROVIDER
+// ============================================================================
+
+interface AuthProviderProps {
+  children: ReactNode
+}
+
+export function SupabaseAuthProvider({ children }: AuthProviderProps) {
+  // Auth state
+  const [user, setUser] = useState<User | null>(null)
+  const [session, setSession] = useState<Session | null>(null)
+  const [profile, setProfile] = useState<UserProfile | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  
+  // Context state
+  const [currentRestaurant, setCurrentRestaurant] = useState<Restaurant | null>(null)
+  const [currentStaff, setCurrentStaff] = useState<(Staff & { role: Role }) | null>(null)
+  const [restaurantLoaded, setRestaurantLoaded] = useState(false)
+
+  // ============================================================================
+  // FETCH FUNCTIONS
+  // ============================================================================
+
+  const fetchProfile = useCallback(async (userId: string) => {
+    const { data } = await supabase
+      .from('user_profiles')
+      .select('*')
+      .eq('id', userId)
+      .single()
+    
+    return data
+  }, [])
+
+  // Auto-create restaurant helper
+  const createDefaultRestaurant = useCallback(async (userId: string, userEmail: string, userName?: string): Promise<Restaurant | null> => {
+    try {
+      const restaurantSlug = `restaurant-${Date.now()}`
+      const { data: restaurant, error: restError } = await supabase
+        .from('restaurants')
+        .insert({
+          owner_id: userId,
+          name: userName || 'My Restaurant',
+          slug: restaurantSlug,
+          email: userEmail,
+          currency: 'NPR',
+          settings: {
+            setupCompleted: false
+          },
+          status: 'active'
+        })
+        .select()
+        .single()
+      
+      if (restError) {
+        console.error('Error creating default restaurant:', restError)
+        return null
+      }
+
+      // Create Owner role for the restaurant
+      const { data: ownerRole, error: roleError } = await supabase
+        .from('roles')
+        .insert({
+          restaurant_id: restaurant.id,
+          name: 'Owner',
+          description: 'Full access to all features',
+          color: '#10B981',
+          permissions: [
+            { module: 'dashboard', actions: { view: true, create: true, edit: true, delete: true } },
+            { module: 'menu', actions: { view: true, create: true, edit: true, delete: true } },
+            { module: 'orders', actions: { view: true, create: true, edit: true, delete: true } },
+            { module: 'pos', actions: { view: true, create: true, edit: true, delete: true } },
+            { module: 'tables', actions: { view: true, create: true, edit: true, delete: true } },
+            { module: 'kot', actions: { view: true, create: true, edit: true, delete: true } },
+            { module: 'staff', actions: { view: true, create: true, edit: true, delete: true } },
+            { module: 'customers', actions: { view: true, create: true, edit: true, delete: true } },
+            { module: 'inventory', actions: { view: true, create: true, edit: true, delete: true } },
+            { module: 'analytics', actions: { view: true, create: true, edit: true, delete: true } },
+            { module: 'finance', actions: { view: true, create: true, edit: true, delete: true } },
+            { module: 'settings', actions: { view: true, create: true, edit: true, delete: true } },
+          ],
+          is_system_role: true
+        })
+        .select()
+        .single()
+
+      if (roleError) {
+        console.error('Error creating owner role:', roleError)
+        return restaurant
+      }
+
+      // Create staff record for owner
+      if (ownerRole) {
+        await supabase
+          .from('staff')
+          .insert({
+            restaurant_id: restaurant.id,
+            user_id: userId,
+            role_id: ownerRole.id,
+            name: userName || 'Owner',
+            email: userEmail,
+            status: 'active',
+            is_owner: true
+          })
+      }
+
+      return restaurant
+    } catch (err) {
+      console.error('Error in createDefaultRestaurant:', err)
+      return null
+    }
+  }, [])
+
+  // Fetch restaurant by owner_id, auto-create if doesn't exist
+  const fetchRestaurant = useCallback(async (userId: string, userEmail?: string, userName?: string) => {
+    try {
+      // Try to fetch existing restaurant
+      const { data, error } = await supabase
+        .from('restaurants')
+        .select('*')
+        .eq('owner_id', userId)
+        .eq('status', 'active')
+        .maybeSingle()
+      
+      if (error && error.code !== 'PGRST116') { // PGRST116 = no rows returned
+        console.error('Error fetching restaurant:', error)
+        setCurrentRestaurant(null)
+        setRestaurantLoaded(true)
+        return
+      }
+      
+      if (data) {
+        // Restaurant exists
+        setCurrentRestaurant(data)
+        setRestaurantLoaded(true)
+      } else {
+        // Restaurant doesn't exist - auto-create it
+        console.log('No restaurant found for user, creating default restaurant...')
+        if (userEmail) {
+          const newRestaurant = await createDefaultRestaurant(userId, userEmail, userName)
+          if (newRestaurant) {
+            setCurrentRestaurant(newRestaurant)
+        } else {
+          setCurrentRestaurant(null)
+        }
+      } else {
+        setCurrentRestaurant(null)
+      }
+        setRestaurantLoaded(true)
+      }
+    } catch (err) {
+      console.error('Error in fetchRestaurant:', err)
+      setCurrentRestaurant(null)
+      setRestaurantLoaded(true)
+    }
+  }, [createDefaultRestaurant])
+
+  const fetchStaff = useCallback(async (userId: string, restaurantId: string, userEmail?: string) => {
+    // First try to find staff by user_id
+    let { data, error } = await supabase
+      .from('staff')
+      .select(`
+        *,
+        role:roles(*)
+      `)
+      .eq('user_id', userId)
+      .eq('restaurant_id', restaurantId)
+      .eq('status', 'active')
+      .maybeSingle()
+    
+    // If not found by user_id, try to find by email (for staff without user_id yet)
+    if (!data && userEmail) {
+      const { data: staffByEmail, error: emailError } = await supabase
+        .from('staff')
+        .select(`
+          *,
+          role:roles(*)
+        `)
+        .eq('email', userEmail.toLowerCase())
+        .eq('restaurant_id', restaurantId)
+        .eq('status', 'active')
+        .maybeSingle()
+      
+      if (staffByEmail) {
+        data = staffByEmail
+        // Update staff record with user_id if missing
+        if (!staffByEmail.user_id) {
+          await supabase
+            .from('staff')
+            .update({ user_id: userId })
+            .eq('id', staffByEmail.id)
+        }
+      }
+    }
+    
+    if (data && data.role) {
+      // Fetch effective permissions from database (merges role + staff overrides)
+      let effectivePermissions = null
+      try {
+        const { data: permData, error: permError } = await supabase
+          .rpc('get_staff_permissions', { p_staff_id: data.id })
+        
+        if (!permError && permData) {
+          effectivePermissions = permData
+        } else {
+          // Fallback to role permissions if RPC fails
+          effectivePermissions = data.role.permissions || {}
+        }
+      } catch (err) {
+        console.warn('Error fetching effective permissions, using role permissions:', err)
+        effectivePermissions = data.role.permissions || {}
+      }
+
+      // Merge effective permissions into role object
+      const staffWithPermissions = {
+        ...data,
+        role: {
+          ...data.role,
+          permissions: effectivePermissions
+        }
+      } as Staff & { role: Role }
+
+      setCurrentStaff(staffWithPermissions)
+    } else {
+      setCurrentStaff(null)
+    }
+  }, [])
+
+  // ============================================================================
+  // INITIALIZATION
+  // ============================================================================
+
+  useEffect(() => {
+    // Get initial session
+    const initializeAuth = async () => {
+      try {
+        // Try multiple times to get session (in case it's still propagating)
+        let initialSession = null
+        let attempts = 0
+        const maxAttempts = 3
+        
+        while (attempts < maxAttempts && !initialSession) {
+          const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+          
+          if (sessionError) {
+            console.error('Error getting session:', sessionError)
+            if (attempts === maxAttempts - 1) {
+              setIsLoading(false)
+              setRestaurantLoaded(true)
+              return
+            }
+          }
+          
+          if (session?.user) {
+            initialSession = session
+            break
+          }
+          
+          if (attempts < maxAttempts - 1) {
+            // Wait a bit before retrying
+            await new Promise(resolve => setTimeout(resolve, 300))
+          }
+          attempts++
+        }
+        
+        if (initialSession?.user) {
+          console.log('Initial session found:', { userId: initialSession.user.id, email: initialSession.user.email })
+          setSession(initialSession)
+          setUser(initialSession.user)
+          
+          try {
+            // Ensure profile exists (non-blocking)
+            ensureUserProfile(initialSession.user)
+              .then((userProfile) => {
+                if (userProfile) {
+                  setProfile(userProfile)
+                }
+              })
+              .catch((profileError) => {
+                console.warn('Profile creation failed (non-blocking):', profileError)
+              })
+            
+            // Fetch restaurant (auto-creates if doesn't exist)
+            await fetchRestaurant(
+              initialSession.user.id,
+              initialSession.user.email,
+              initialSession.user.user_metadata?.full_name
+            )
+          } catch (profileError) {
+            console.error('Error loading profile/restaurant:', profileError)
+            // Don't block - allow user to proceed even if profile/restaurant fetch fails
+            setIsLoading(false)
+            setRestaurantLoaded(true)
+          }
+        } else {
+          // No session found after retries
+          console.log('No initial session found after', maxAttempts, 'attempts')
+          
+          // Check for staff login credentials in localStorage (for staff-portal logins)
+          const staffId = localStorage.getItem('staff_id')
+          const restaurantId = localStorage.getItem('staff_restaurant_id')
+          
+          if (staffId && restaurantId) {
+            console.log('Found staff credentials in localStorage, loading staff data...')
+            try {
+              // Load staff with role and permissions
+              const { data: staffData, error: staffError } = await supabase
+                .from('staff')
+                .select(`
+                  *,
+                  role:roles(*)
+                `)
+                .eq('id', staffId)
+                .eq('restaurant_id', restaurantId)
+                .eq('status', 'active')
+                .maybeSingle()
+              
+              if (staffData && staffData.role) {
+                // Fetch effective permissions from database
+                let effectivePermissions = null
+                try {
+                  const { data: permData, error: permError } = await supabase
+                    .rpc('get_staff_permissions', { p_staff_id: staffData.id })
+                  
+                  if (!permError && permData) {
+                    effectivePermissions = permData
+                  } else {
+                    effectivePermissions = staffData.role.permissions || {}
+                  }
+                } catch (err) {
+                  console.warn('Error fetching effective permissions, using role permissions:', err)
+                  effectivePermissions = staffData.role.permissions || {}
+                }
+                
+                const staffWithPermissions = {
+                  ...staffData,
+                  role: {
+                    ...staffData.role,
+                    permissions: effectivePermissions
+                  }
+                } as Staff & { role: Role }
+                
+                setCurrentStaff(staffWithPermissions)
+                
+                // Also fetch restaurant for staff
+                const { data: restaurantData } = await supabase
+                  .from('restaurants')
+                  .select('*')
+                  .eq('id', restaurantId)
+                  .single()
+                
+                if (restaurantData) {
+                  setCurrentRestaurant(restaurantData)
+                }
+                
+                console.log('Staff data loaded successfully:', { staffId, restaurantId, role: staffData.role.name })
+              } else if (staffError) {
+                console.error('Error loading staff from localStorage:', staffError)
+              }
+            } catch (err) {
+              console.error('Error loading staff data from localStorage:', err)
+            }
+          }
+          
+          setIsLoading(false)
+          setRestaurantLoaded(true)
+        }
+      } catch (error) {
+        console.error('Error initializing auth:', error)
+        setIsLoading(false)
+        setRestaurantLoaded(true) // Always mark as loaded on error
+      }
+    }
+
+    initializeAuth()
+
+    // Listen for auth changes
+    const { data: { subscription } } = onAuthStateChange(async (event, newSession) => {
+      // Handle auth state change
+      if (event === 'SIGNED_IN' && newSession?.user) {
+        setSession(newSession)
+        setUser(newSession.user)
+        
+        try {
+          // Ensure profile exists (non-blocking - don't fail login if profile creation fails)
+          ensureUserProfile(newSession.user)
+            .then((userProfile) => {
+              if (userProfile) {
+                setProfile(userProfile)
+              }
+            })
+            .catch((profileError) => {
+              console.warn('Profile creation failed (non-blocking):', profileError)
+              // Profile creation failed, but don't block login
+              // Profile can be created later or retried
+            })
+          
+          // Fetch restaurant (auto-creates if doesn't exist)
+          await fetchRestaurant(
+            newSession.user.id,
+            newSession.user.email,
+            newSession.user.user_metadata?.full_name
+          )
+        } catch (error) {
+          console.error('Error during sign in flow:', error)
+          // Don't block sign in on profile/restaurant fetch errors
+          setIsLoading(false)
+        }
+      } else if (event === 'SIGNED_OUT') {
+        setUser(null)
+        setSession(null)
+        setProfile(null)
+        setCurrentRestaurant(null)
+        setCurrentStaff(null)
+        setRestaurantLoaded(true) // Reset loaded state
+        setIsLoading(false)
+      } else if (event === 'TOKEN_REFRESHED' && newSession) {
+        setSession(newSession)
+      }
+    })
+
+    return () => {
+      subscription.unsubscribe()
+    }
+  }, [fetchRestaurant])
+
+  // ============================================================================
+  // STAFF LOGIN SUPPORT (localStorage-based)
+  // ============================================================================
+  
+  // Load staff from localStorage when credentials are available (for staff-portal logins)
+  // IMPORTANT: This path does NOT rely on Supabase row-level access to `staff`.
+  // Instead, it uses the data we already stored in sessionStorage during staff login
+  // and combines it with the `get_staff_permissions` RPC.
+  useEffect(() => {
+    const loadStaffFromStorage = async () => {
+      // Skip if we already have a user session (owner login takes precedence)
+      if (user) return
+
+      // Skip if we already have currentStaff loaded
+      if (currentStaff) return
+
+      const staffId = localStorage.getItem('staff_id')
+      const restaurantId = localStorage.getItem('staff_restaurant_id')
+
+      if (!staffId || !restaurantId) {
+        console.log('[Staff Load] No staff credentials in localStorage')
+        // If no user session either, mark as loaded to prevent infinite loading
+        if (!user) {
+          setRestaurantLoaded(true)
+        }
+        return
+      }
+
+      console.log('[Staff Load] Loading staff from local/session storage:', { staffId, restaurantId })
+
+      try {
+        // Base data from sessionStorage (set in StaffLogin.tsx)
+        const raw = window.sessionStorage.getItem('staff_data')
+        let baseStaff: Partial<Staff> & { role_id?: string; role_name?: string } = {}
+
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw) as {
+              staff_id: string
+              restaurant_id: string
+              display_name?: string
+              email?: string
+              role_id?: string
+              role_name?: string
+            }
+
+            if (parsed.staff_id === staffId && parsed.restaurant_id === restaurantId) {
+              baseStaff = {
+                id: parsed.staff_id,
+                restaurant_id: parsed.restaurant_id,
+                display_name: parsed.display_name || null,
+                email: parsed.email || null,
+                role_id: parsed.role_id,
+                // @ts-expect-error: extra helper field
+                role_name: parsed.role_name,
+              } as any
+            }
+          } catch (err) {
+            console.warn('[Staff Load] Failed to parse staff_data from sessionStorage:', err)
+          }
+        }
+
+        // Always fetch effective permissions from RPC – this bypasses RLS on tables
+        let effectivePermissions: any = {}
+        try {
+          const { data: permData, error: permError } = await supabase
+            .rpc('get_staff_permissions', { p_staff_id: staffId })
+
+          if (!permError && permData) {
+            effectivePermissions = permData
+            console.log('[Staff Load] Effective permissions from RPC:', permData)
+          } else {
+            console.warn('[Staff Load] RPC get_staff_permissions failed, using empty permissions:', permError)
+            effectivePermissions = { modules: {} }
+          }
+        } catch (err) {
+          console.warn('[Staff Load] Error calling get_staff_permissions, using empty permissions:', err)
+          effectivePermissions = { modules: {} }
+        }
+
+        // Construct minimal staff object for context
+        const staffWithPermissions = {
+          ...(baseStaff as Staff),
+          id: staffId,
+          restaurant_id: restaurantId,
+          status: (baseStaff as any).status || 'active',
+          role_id: baseStaff.role_id || (baseStaff as any).role_id || null,
+          role: {
+            // We primarily care about name + permissions on the frontend
+            id: baseStaff.role_id || (baseStaff as any).role_id || null,
+            name: (baseStaff as any).role_name || 'Staff',
+            permissions: effectivePermissions,
+          } as any,
+        } as Staff & { role: Role }
+
+        setCurrentStaff(staffWithPermissions)
+        console.log('[Staff Load] Staff set in context (RPC-only permissions):', {
+          roleName: staffWithPermissions.role.name,
+          modules: Object.keys(effectivePermissions?.modules || {}),
+        })
+
+        // Also fetch restaurant for staff if not already loaded
+        // Use RPC function to bypass RLS since staff doesn't have Supabase user session
+        if (!currentRestaurant && staffId) {
+          console.log('[Staff Load] Fetching restaurant for staff via RPC:', { staffId, restaurantId })
+          try {
+            const { data: restaurantData, error: restaurantError } = await supabase
+              .rpc('get_staff_restaurant', { p_staff_id: staffId })
+              .single()
+                  
+            if (restaurantError) {
+              console.error('[Staff Load] Error fetching restaurant via RPC:', restaurantError)
+              setRestaurantLoaded(true) // Mark as loaded even on error to prevent hanging
+            } else if (restaurantData?.success) {
+              // RPC returns { success: true, id, name, ... }
+              const restaurant = {
+                id: restaurantData.id,
+                name: restaurantData.name,
+                slug: restaurantData.slug,
+                email: restaurantData.email,
+                phone: restaurantData.phone,
+                address: restaurantData.address,
+                currency: restaurantData.currency,
+                settings: restaurantData.settings,
+                status: restaurantData.status,
+                created_at: restaurantData.created_at,
+                updated_at: restaurantData.updated_at,
+              } as Restaurant
+              setCurrentRestaurant(restaurant)
+              setRestaurantLoaded(true)
+              console.log('[Staff Load] Restaurant loaded via RPC:', restaurant.name)
+            } else {
+              console.warn('[Staff Load] Restaurant RPC returned error:', restaurantData?.error)
+              setRestaurantLoaded(true)
+            }
+          } catch (err) {
+            console.error('[Staff Load] Exception fetching restaurant:', err)
+            setRestaurantLoaded(true)
+          }
+        } else if (currentRestaurant) {
+          console.log('[Staff Load] Restaurant already loaded:', currentRestaurant.name)
+          setRestaurantLoaded(true)
+        } else {
+          // No restaurant to load, mark as loaded
+          setRestaurantLoaded(true)
+        }
+      } catch (err) {
+        console.error('[Staff Load] Error in localStorage-based staff load:', err)
+        setRestaurantLoaded(true)
+      }
+    }
+    
+    // Load immediately
+    loadStaffFromStorage()
+    
+    // Also listen for storage events (when staff logs in from another tab/window)
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'staff_id' || e.key === 'staff_restaurant_id') {
+        console.log('[Staff Load] Storage event detected, reloading staff...')
+        loadStaffFromStorage()
+          }
+        }
+    
+    window.addEventListener('storage', handleStorageChange)
+    
+    // Also check periodically (in case storage event doesn't fire)
+    const interval = setInterval(() => {
+      if (!user && !currentStaff) {
+        loadStaffFromStorage()
+      }
+    }, 2000)
+    
+    return () => {
+      window.removeEventListener('storage', handleStorageChange)
+      clearInterval(interval)
+    }
+  }, [user, currentStaff, currentRestaurant])
+
+
+
+  // Set loading complete only after restaurant is loaded
+  useEffect(() => {
+    if (restaurantLoaded) {
+      setIsLoading(false)
+    }
+  }, [restaurantLoaded])
+
+  // Safety timeout: Never stay in loading state forever
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (isLoading) {
+        console.warn('Auth loading timeout - forcing loading state to false')
+        setIsLoading(false)
+        setRestaurantLoaded(true) // Also mark restaurant as loaded to prevent re-trigger
+      }
+    }, 10000) // 10 second timeout
+
+    return () => clearTimeout(timeout)
+  }, [isLoading])
+
+  // Fetch staff when restaurant changes or user changes
+  useEffect(() => {
+    if (user && currentRestaurant) {
+      fetchStaff(user.id, currentRestaurant.id, user.email)
+    } else {
+      // If no currentRestaurant but we have user, check localStorage for staff
+      if (user && !currentRestaurant) {
+        const staffRestaurantId = localStorage.getItem('staff_restaurant_id')
+        const staffId = localStorage.getItem('staff_id')
+        
+        if (staffRestaurantId && staffId) {
+          // Load staff directly and set restaurant
+          fetchStaff(user.id, staffRestaurantId, user.email).then(() => {
+            // Also set current restaurant if not set
+            if (!currentRestaurant) {
+              supabase
+                .from('restaurants')
+                .select('*')
+                .eq('id', staffRestaurantId)
+                .maybeSingle()
+                .then(({ data: restaurantData }: { data: any }) => {
+                  if (restaurantData) {
+                    setCurrentRestaurant(restaurantData as Restaurant)
+                  }
+                })
+            }
+          })
+        }
+      } else {
+        setCurrentStaff(null)
+      }
+    }
+  }, [user, currentRestaurant, fetchStaff])
+
+  // Also check for staff session from localStorage (for staff login) - independent of currentRestaurant
+  // NOTE: This logic is now handled centrally in the dedicated
+  // localStorage-based loader above (loadStaffFromStorage). Keeping
+  // multiple independent loaders for staff data made it hard to reason
+  // about which source of truth was active, so this effect has been
+  // removed to avoid conflicts.
+
+  // ============================================================================
+  // AUTH METHODS
+  // ============================================================================
+
+  const handleSignInWithEmail = async (email: string, password: string) => {
+    const { error } = await signInWithEmail(email, password)
+    return { error }
+  }
+
+  const handleSignUpWithEmail = async (
+    email: string, 
+    password: string, 
+    metadata?: { full_name?: string }
+  ) => {
+    const { error } = await signUpWithEmail(email, password, metadata)
+    return { error }
+  }
+
+  const handleSignOut = async () => {
+    await authSignOut()
+  }
+
+  // ============================================================================
+  // REFRESH METHODS
+  // ============================================================================
+
+  const refreshUser = useCallback(async () => {
+    if (user) {
+      const userProfile = await fetchProfile(user.id)
+      setProfile(userProfile)
+    }
+  }, [user, fetchProfile])
+
+  const refreshRestaurant = useCallback(async () => {
+    if (user) {
+      await fetchRestaurant(user.id, user.email, user.user_metadata?.full_name)
+    }
+  }, [user, fetchRestaurant])
+
+  const refreshStaffPermissions = useCallback(async () => {
+    try {
+      // For owner / user-based sessions, re-fetch staff via helper
+      if (user && currentRestaurant) {
+        await fetchStaff(user.id, currentRestaurant.id, user.email || undefined)
+        return
+      }
+
+      // For pure staff-portal sessions (no Supabase user), reuse the
+      // RPC-based path using the stored staff_id
+      const staffId = localStorage.getItem('staff_id')
+      if (!staffId || !currentStaff) return
+
+      let effectivePermissions: any = {}
+      try {
+        const { data: permData, error: permError } = await supabase
+          .rpc('get_staff_permissions', { p_staff_id: staffId })
+
+        if (!permError && permData) {
+          effectivePermissions = permData
+        } else {
+          console.warn('[Auth] refreshStaffPermissions: RPC failed, keeping existing permissions')
+          effectivePermissions = currentStaff.role.permissions || { modules: {} }
+        }
+      } catch (err) {
+        console.warn('[Auth] refreshStaffPermissions: error calling get_staff_permissions, keeping existing permissions', err)
+        effectivePermissions = currentStaff.role.permissions || { modules: {} }
+      }
+
+      setCurrentStaff(prev => {
+        if (!prev) return prev as any
+        return {
+          ...prev,
+          role: {
+            ...(prev as any).role,
+            permissions: effectivePermissions,
+          },
+        } as Staff & { role: Role }
+      })
+    } catch (err) {
+      console.error('[Auth] refreshStaffPermissions failed:', err)
+    }
+  }, [user, currentRestaurant, currentStaff, fetchStaff])
+
+  // ============================================================================
+  // CONTEXT VALUE
+  // ============================================================================
+
+  // Permission helper functions
+  // Database permissions are stored as: { modules: { "module_name": ["view", "create", "edit", "delete"] } }
+  const hasPermission = useCallback((module: string, action: 'view' | 'create' | 'edit' | 'delete'): boolean => {
+    if (!currentStaff?.role?.permissions) return false
+    
+    try {
+      const permissions = currentStaff.role.permissions as any
+      
+      // Check if it's the new database format: { modules: { "module_name": ["action1", "action2"] } }
+      if (permissions?.modules && typeof permissions.modules === 'object') {
+        const moduleActions = permissions.modules[module.toLowerCase()]
+        if (Array.isArray(moduleActions)) {
+          return moduleActions.includes(action)
+        }
+        return false
+      }
+      
+      // Fallback to old format: Permission[] array
+      if (Array.isArray(permissions)) {
+        const permission = permissions.find((p: Permission) => p.module.toLowerCase() === module.toLowerCase())
+    return permission?.actions[action] || false
+      }
+      
+      return false
+    } catch (err) {
+      console.error('Error checking permission:', err)
+      return false
+    }
+  }, [currentStaff])
+
+  const canView = useCallback((module: string): boolean => {
+    return hasPermission(module, 'view')
+  }, [hasPermission])
+
+  const canCreate = useCallback((module: string): boolean => {
+    return hasPermission(module, 'create')
+  }, [hasPermission])
+
+  const canEdit = useCallback((module: string): boolean => {
+    return hasPermission(module, 'edit')
+  }, [hasPermission])
+
+  const canDelete = useCallback((module: string): boolean => {
+    return hasPermission(module, 'delete')
+  }, [hasPermission])
+
+  const hasAnyPermission = useCallback((module: string): boolean => {
+    if (!currentStaff?.role?.permissions) return false
+    
+    try {
+      const permissions = currentStaff.role.permissions as any
+      
+      // Check if it's the new database format
+      if (permissions?.modules && typeof permissions.modules === 'object') {
+        const moduleActions = permissions.modules[module.toLowerCase()]
+        if (Array.isArray(moduleActions)) {
+          return moduleActions.length > 0
+        }
+        return false
+      }
+      
+      // Fallback to old format
+      if (Array.isArray(permissions)) {
+        const permission = permissions.find((p: Permission) => p.module.toLowerCase() === module.toLowerCase())
+    if (!permission) return false
+    return Object.values(permission.actions).some(allowed => allowed)
+      }
+      
+      return false
+    } catch (err) {
+      console.error('Error checking any permission:', err)
+      return false
+    }
+  }, [currentStaff])
+
+  const getAccessibleModules = useCallback((): string[] => {
+    if (!currentStaff?.role?.permissions) return []
+    
+    try {
+      const permissions = currentStaff.role.permissions as any
+      
+      // Check if it's the new database format
+      if (permissions?.modules && typeof permissions.modules === 'object') {
+        return Object.keys(permissions.modules).filter(module => {
+          const actions = permissions.modules[module]
+          return Array.isArray(actions) && actions.includes('view')
+        })
+      }
+      
+      // Fallback to old format
+      if (Array.isArray(permissions)) {
+    return permissions
+          .filter((p: Permission) => p.actions.view)
+          .map((p: Permission) => p.module)
+      }
+      
+      return []
+    } catch (err) {
+      console.error('Error getting accessible modules:', err)
+      return []
+    }
+  }, [currentStaff])
+
+  const value: AuthContextType = {
+    user,
+    session,
+    profile,
+    isLoading,
+    // Staff login doesn't create a Supabase user session, but they're still authenticated
+    isAuthenticated: !!user || !!currentStaff,
+    
+    currentRestaurant,
+    currentStaff,
+    restaurantLoaded,
+    
+    signInWithEmail: handleSignInWithEmail,
+    signUpWithEmail: handleSignUpWithEmail,
+    signOut: handleSignOut,
+    
+    refreshUser,
+    refreshRestaurant,
+    refreshStaffPermissions,
+    
+    hasPermission,
+    canView,
+    canCreate,
+    canEdit,
+    canDelete,
+    hasAnyPermission,
+    getAccessibleModules,
+  }
+
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  )
+}
+
+// ============================================================================
+// HOOK
+// ============================================================================
+
+export function useSupabaseAuth() {
+  const context = useContext(AuthContext)
+  
+  if (context === undefined) {
+    throw new Error('useSupabaseAuth must be used within a SupabaseAuthProvider')
+  }
+  
+  return context
+}
+
+export default AuthContext
+

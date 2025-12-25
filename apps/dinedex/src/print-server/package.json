@@ -1,0 +1,36 @@
+{
+  "name": "managerestro-print-server",
+  "version": "1.0.0",
+  "description": "Microservice for thermal printer communication via ESC/POS",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "dev:mock": "node src/server.js",
+    "dev:pdf": "node src/server.js",
+    "dev:console": "node src/server.js",
+    "test": "node test/mockPrinter.js"
+  },
+  "keywords": [
+    "thermal-printer",
+    "escpos",
+    "receipt-printer",
+    "pos"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "pdfkit": "^0.14.0",
+    "node-thermal-printer": "^4.4.0",
+    "winston": "^3.11.0",
+    "body-parser": "^1.20.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
+

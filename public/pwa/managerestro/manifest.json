@@ -1,0 +1,65 @@
+{
+  "name": "ManageRestro - Restaurant Management",
+  "short_name": "ManageRestro",
+  "description": "Complete restaurant management solution for owners. Manage orders, menu, inventory, tables, staff, and analytics.",
+  "start_url": "/manage-restro/dashboard",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#f97316",
+  "orientation": "portrait-primary",
+  "scope": "/manage-restro/",
+  "id": "managerestro-owner",
+  "icons": [
+    {
+      "src": "/pwa/managerestro/icons/icon-192x192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa/managerestro/icons/icon-192x192.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa/managerestro/icons/icon-192x192.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["business", "food", "productivity"],
+  "shortcuts": [
+    {
+      "name": "New Order",
+      "short_name": "Order",
+      "description": "Create new order",
+      "url": "/manage-restro/order-checkout",
+      "icons": [{ "src": "/pwa/managerestro/icons/icon-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "KOT",
+      "short_name": "KOT",
+      "description": "Kitchen Order Tickets",
+      "url": "/manage-restro/kot",
+      "icons": [{ "src": "/pwa/managerestro/icons/icon-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Tables",
+      "short_name": "Tables",
+      "description": "Manage tables",
+      "url": "/manage-restro/tables",
+      "icons": [{ "src": "/pwa/managerestro/icons/icon-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Analytics",
+      "short_name": "Stats",
+      "description": "View analytics",
+      "url": "/manage-restro/analytics",
+      "icons": [{ "src": "/pwa/managerestro/icons/icon-96x96.png", "sizes": "96x96" }]
+    }
+  ],
+  "prefer_related_applications": false
+}
+
