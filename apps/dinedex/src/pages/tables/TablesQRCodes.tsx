@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import QRCode from 'qrcode'
-import { PageHeader, StatsCard, ActionButton, EmptyState } from '@/components/ui'
+import { PageHeader, StatsCard, ActionButton, EmptyState, Loader } from '@/components/ui'
 import { useTables } from '@/hooks/api/useTables'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { Loader2, AlertCircle } from 'lucide-react'
@@ -168,7 +168,7 @@ const TablesQRCodes = () => {
         {/* Loading */}
         {isLoading && (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-orange-600" />
+            <Loader text="Loading QR codes..." />
           </div>
         )}
 

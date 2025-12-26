@@ -196,7 +196,7 @@ const Suppliers = () => {
 
         {/* Loading State */}
         {isLoading ? (
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 text-center">
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm flex items-center justify-center py-12">
             <Loader text="Loading suppliers..." />
           </div>
         ) : filteredSuppliers.length === 0 ? (

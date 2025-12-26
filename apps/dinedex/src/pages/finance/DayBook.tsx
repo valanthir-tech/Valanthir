@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { PageHeader, StatsCard, ActionButton, EmptyState } from '@/components/ui'
+import { PageHeader, StatsCard, ActionButton, EmptyState, Loader } from '@/components/ui'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useToast } from '@/contexts/ToastContext'
 import { useOrders, useExpenses } from '@/hooks/api'
@@ -288,9 +288,8 @@ const DayBook = () => {
           </div>
           
           {isLoading ? (
-            <div className="p-12 text-center">
-              <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-orange-500 border-t-transparent"></div>
-              <p className="mt-4 text-gray-600">Loading transactions...</p>
+            <div className="flex items-center justify-center py-12">
+              <Loader text="Loading transactions..." />
             </div>
           ) : dayBookData.entries.length === 0 ? (
             <div className="p-12">

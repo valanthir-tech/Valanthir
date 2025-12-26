@@ -6,6 +6,7 @@ import { useAppData } from '@/hooks/useAppData'
 import { useKOT, useOrders, useDeliveryTracking, useNotifications } from '@/hooks/api'
 import { useToast } from '@/contexts/ToastContext'
 import { Loader2 } from 'lucide-react'
+import { Loader } from '@/components/ui'
 import { MetricCard } from '@/components/dashboard'
 import StaffLayout from './components/StaffLayout'
 import { useColors } from '@/hooks/useColors'
@@ -622,7 +623,7 @@ const StaffDashboard = () => {
       {/* Loading State */}
       {isLoading && (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className={`h-8 w-8 animate-spin ${colors.text.primaryDark}`} />
+          <Loader text="Loading dashboard..." />
         </div>
       )}
       {!isLoading && (

@@ -29,7 +29,7 @@ import {
 import { useStaff, useStaffInvitations, useActivityLogs } from '@/hooks/api'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useToast } from '@/contexts/ToastContext'
-import { PageHeader, StatsCard, ActionButton, EmptyState, CustomSelect, TabGroup } from '@/components/ui'
+import { PageHeader, StatsCard, ActionButton, EmptyState, CustomSelect, TabGroup, Loader } from '@/components/ui'
 import { FilterSearch } from '@/components/ui/FilterBar'
 import StaffInviteModal from '@/components/staff/StaffInviteModal'
 import { supabase } from '@/lib/supabase'
@@ -984,7 +984,7 @@ export default function StaffPage() {
           {/* Loading State */}
           {isLoading && (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+              <Loader text="Loading staff..." />
             </div>
           )}
 
@@ -1161,7 +1161,7 @@ export default function StaffPage() {
         <div className="space-y-4">
           {invitationsLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+              <Loader text="Loading invitations..." />
             </div>
           ) : pendingStaff.length === 0 ? (
             <div className="text-center py-12 bg-white rounded-xl border border-gray-200">
@@ -1247,7 +1247,7 @@ export default function StaffPage() {
 
           {invitationsLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+              <Loader text="Loading invitations..." />
             </div>
           ) : (
             <>
@@ -1494,7 +1494,7 @@ export default function StaffPage() {
 
           {logsLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+              <Loader text="Loading activity logs..." />
             </div>
           ) : activityLogs.length === 0 ? (
             <div className="text-center py-12 bg-white rounded-xl border border-gray-200">

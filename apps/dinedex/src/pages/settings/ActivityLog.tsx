@@ -188,7 +188,7 @@ const ActivityLog = () => {
         {/* Activities */}
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader />
+            <Loader text="Loading activity logs..." />
           </div>
         ) : formattedActivities.length === 0 ? (
           <EmptyState

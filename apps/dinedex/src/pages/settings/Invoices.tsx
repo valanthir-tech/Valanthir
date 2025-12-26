@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { PageHeader, ActionButton, EmptyState } from '@/components/ui'
+import { PageHeader, ActionButton, EmptyState, Loader } from '@/components/ui'
 import { FilterBar, FilterSearch } from '@/components/ui/FilterBar'
 import { useToast } from '@/contexts/ToastContext'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
@@ -150,8 +150,8 @@ const Invoices = () => {
 
         {/* Invoices List */}
         {isLoading ? (
-          <div className="flex justify-center items-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+          <div className="flex items-center justify-center py-12">
+            <Loader text="Loading invoices..." />
           </div>
         ) : filteredInvoices.length === 0 ? (
           <EmptyState

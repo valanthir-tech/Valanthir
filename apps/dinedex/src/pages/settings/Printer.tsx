@@ -265,7 +265,7 @@ const Printer = () => {
         {/* Printers Grid */}
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader />
+            <Loader text="Loading printers..." />
           </div>
         ) : filteredPrinters.length === 0 ? (
           <EmptyState

@@ -497,7 +497,7 @@ const KOT = () => {
 
         {/* KOT Grid */}
         {isLoading ? (
-          <div className="flex items-center justify-center py-20">
+          <div className="flex items-center justify-center py-12">
             <Loader text="Loading kitchen orders..." />
           </div>
         ) : !restaurantId ? (

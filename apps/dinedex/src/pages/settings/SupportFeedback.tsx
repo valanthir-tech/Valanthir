@@ -158,7 +158,7 @@ const SupportFeedback = () => {
         {/* Tickets */}
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader />
+            <Loader text="Loading tickets..." />
           </div>
         ) : filteredTickets.length === 0 ? (
           <EmptyState

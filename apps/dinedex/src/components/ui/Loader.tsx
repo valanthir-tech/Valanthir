@@ -38,9 +38,9 @@ export const Loader = ({
   if (fullScreen) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white">
-        <div className="text-center">
+        <div className="flex flex-col items-center justify-center gap-4">
           {spinner}
-          {text && <p className="mt-4 text-gray-600 font-medium">{text}</p>}
+          {text && <p className="text-gray-600 font-medium text-center">{text}</p>}
         </div>
       </div>
     )
@@ -48,9 +48,9 @@ export const Loader = ({
 
   if (text) {
     return (
-      <div className="flex flex-col items-center gap-4">
+      <div className="flex flex-col items-center justify-center gap-3 w-full">
         {spinner}
-        <p className="text-gray-600">{text}</p>
+        <p className="text-gray-600 text-center">{text}</p>
       </div>
     )
   }

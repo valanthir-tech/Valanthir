@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState, CustomSelect } from '@/components/ui'
+import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState, CustomSelect, Loader } from '@/components/ui'
 import { FilterBar, FilterSearch } from '@/components/ui/FilterBar'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useToast } from '@/contexts/ToastContext'
@@ -254,9 +254,8 @@ const Transactions = () => {
         {/* Transactions Table */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           {isLoading ? (
-            <div className="p-12 text-center">
-              <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-orange-500 border-t-transparent"></div>
-              <p className="mt-4 text-gray-600">Loading transactions...</p>
+            <div className="flex items-center justify-center py-12">
+              <Loader text="Loading transactions..." />
             </div>
           ) : filteredTransactions.length === 0 ? (
             <div className="p-12">

@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState } from '@/components/ui'
+import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState, Loader } from '@/components/ui'
 import { FilterBar, FilterSelect, FilterSearch, FilterResults } from '@/components/ui/FilterBar'
 import Checkbox from '@/components/shared/Checkbox'
 import { useRestaurantData } from '@/contexts/RestaurantDataContext'
@@ -616,8 +616,7 @@ const Orders = () => {
         {/* Loading State */}
         {isLoading && (
           <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
-            <span className="ml-3 text-gray-600">Loading orders...</span>
+            <Loader text="Loading orders..." />
           </div>
         )}
 

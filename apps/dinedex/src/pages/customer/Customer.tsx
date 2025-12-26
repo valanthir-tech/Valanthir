@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { PageHeader, StatsCard, ActionButton, EmptyState } from '@/components/ui'
+import { PageHeader, StatsCard, ActionButton, EmptyState, Loader } from '@/components/ui'
 import { FilterBar, FilterSelect, FilterSearch, FilterResults } from '@/components/ui/FilterBar'
 import { useCustomers } from '@/hooks/api'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
@@ -308,15 +308,7 @@ const Customer = () => {
         {/* Customer Grid */}
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <div className="text-center">
-              <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-gradient-to-r from-orange-500 to-red-500 flex items-center justify-center animate-pulse">
-                <svg className="w-6 h-6 text-white animate-spin" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                </svg>
-              </div>
-              <p className="text-gray-600">Loading customers...</p>
-            </div>
+            <Loader text="Loading customers..." />
           </div>
         ) : filteredCustomers.length === 0 ? (
           <EmptyState

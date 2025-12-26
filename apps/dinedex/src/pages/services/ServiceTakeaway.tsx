@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState } from '@/components/ui'
+import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState, Loader } from '@/components/ui'
 import { useOrders } from '@/hooks/api/useOrders'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import type { OrderStatus, PaymentStatus } from '@/lib/database.types'
@@ -172,7 +172,7 @@ const ServiceTakeaway = () => {
         {/* Loading State */}
         {isLoading && (
           <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+            <Loader text="Loading orders..." />
           </div>
         )}
 

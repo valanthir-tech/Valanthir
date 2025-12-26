@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState } from '@/components/ui'
+import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState, Loader } from '@/components/ui'
 import { FilterBar, FilterSelect } from '@/components/ui/FilterBar'
 import { useTables } from '@/hooks/api/useTables'
 import { useSpaces } from '@/hooks/api/useSpaces'
@@ -374,8 +374,8 @@ const ServiceTablesSpaces = () => {
               <StatsCard icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>} label="Total Tables" value={spaceStats.totalTables} iconBg="bg-gradient-to-br from-purple-500 to-pink-600" />
             </div>
             {spacesLoading ? (
-              <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+              <div className="flex items-center justify-center py-12">
+                <Loader text="Loading spaces..." />
               </div>
             ) : spaces.length === 0 ? (
               <EmptyState title="No Spaces Found" description="Create your first dining space" />
@@ -467,8 +467,8 @@ const ServiceTablesSpaces = () => {
               </div>
             )}
             {tablesLoading ? (
-              <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+              <div className="flex items-center justify-center py-12">
+                <Loader text="Loading tables..." />
               </div>
             ) : filteredTables.length === 0 ? (
               <EmptyState title="No Tables Found" description="Create your first table" />
@@ -550,8 +550,8 @@ const ServiceTablesSpaces = () => {
               <StatsCard icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>} label="Generated" value={qrCodes.filter(qr => qr.qrCode).length} iconBg="bg-gradient-to-br from-purple-500 to-pink-600" />
             </div>
             {tablesLoading ? (
-              <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+              <div className="flex items-center justify-center py-12">
+                <Loader text="Loading QR codes..." />
               </div>
             ) : qrCodes.length === 0 ? (
               <EmptyState title="No Tables Found" description="Add tables to generate QR codes" />
