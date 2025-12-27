@@ -457,6 +457,26 @@ const POS = () => {
         markOrderCompleted: markOrderCompleted
       })
 
+      // Null check to prevent crashes
+      if (!paymentResult) {
+        const errorMessage = 'Payment processing failed: No response from server'
+        setCompletionError(errorMessage)
+        toast.error(errorMessage)
+        soundEffects.playError()
+        console.error('Payment processing error: paymentResult is null or undefined')
+        return
+      }
+
+      // Validate paymentResult structure
+      if (typeof paymentResult !== 'object' || !('paymentProcessed' in paymentResult)) {
+        const errorMessage = 'Payment processing failed: Invalid response format'
+        setCompletionError(errorMessage)
+        toast.error(errorMessage)
+        soundEffects.playError()
+        console.error('Payment processing error: Invalid paymentResult structure:', paymentResult)
+        return
+      }
+
       // Handle payment result with state guard validation
       if (paymentResult.paymentProcessed && paymentResult.payment) {
         // Payment was processed

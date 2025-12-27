@@ -140,12 +140,29 @@ export function usePayments({ restaurantId }: UseOrdersOptions) {
         }
       }
 
+      // Validate RPC result structure
+      if (!rpcResult || typeof rpcResult !== 'object') {
+        const errorMsg = 'Invalid response from payment server'
+        setError(errorMsg)
+        return {
+          payment: null,
+          paymentProcessed: false,
+          orderCompleted: false,
+          error: errorMsg
+        }
+      }
+
       // Handle state guard validation errors
       // Payment may succeed but order completion may fail
-      if (!rpcResult || !rpcResult.success) {
+      if (!rpcResult.success) {
         // Check if payment was processed but order completion failed
         if (rpcResult?.payment_id && rpcResult?.error) {
-          const errorMsg = rpcResult.error
+          // Safely extract error message - handle both string and Error object
+          const errorMsg = typeof rpcResult.error === 'string' 
+            ? rpcResult.error 
+            : rpcResult.error instanceof Error
+            ? rpcResult.error.message
+            : String(rpcResult.error || 'Payment processed but order completion failed')
           setError(errorMsg)
           
           // Construct payment object from RPC result
@@ -215,9 +232,23 @@ export function usePayments({ restaurantId }: UseOrdersOptions) {
         paymentId: rpcResult.payment_id
       }
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to process payment'
-      setError(message)
+      // Safely extract error message
+      let message: string
+      try {
+        message = err instanceof Error ? err.message : String(err || 'Failed to process payment')
+      } catch {
+        message = 'Failed to process payment'
+      }
+      
+      try {
+        setError(message)
+      } catch {
+        // Ignore setError failures
+      }
+      
       console.error('Payment processing error:', err)
+      
+      // ALWAYS return valid object - this is critical
       return {
         payment: null,
         paymentProcessed: false,
@@ -225,7 +256,11 @@ export function usePayments({ restaurantId }: UseOrdersOptions) {
         error: message
       }
     } finally {
-      setIsLoading(false)
+      try {
+        setIsLoading(false)
+      } catch {
+        // Ignore setIsLoading failures
+      }
     }
   }, [restaurantId, user, currentStaff])
 
