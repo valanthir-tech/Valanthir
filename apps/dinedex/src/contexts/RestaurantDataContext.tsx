@@ -284,8 +284,31 @@ export function RestaurantDataProvider({ children }: Props) {
         }
 
         if (rpcData?.success && rpcData.data) {
-          console.log('[RestaurantData] Orders fetched via RPC:', rpcData.data.length || 0)
-          setOrders(rpcData.data || [])
+          const ordersData = rpcData.data || []
+          console.log('[RestaurantData] Orders fetched via RPC:', ordersData.length || 0)
+          
+          // If RPC doesn't include order_items, fetch them separately
+          const ordersWithItems = await Promise.all(
+            ordersData.map(async (order: any) => {
+              // Check if RPC already includes order_items
+              if (order.order_items && Array.isArray(order.order_items) && order.order_items.length > 0) {
+                return order // RPC already includes items
+              }
+              
+              // Fetch items separately
+              const { data: items } = await supabase
+                .from('order_items')
+                .select('*')
+                .eq('order_id', order.id)
+              
+              return {
+                ...order,
+                order_items: items || []
+              }
+            })
+          )
+          
+          setOrders(ordersWithItems)
           return
         }
       }
@@ -294,7 +317,7 @@ export function RestaurantDataProvider({ children }: Props) {
       console.log('[RestaurantData] Fetching orders for restaurant:', restaurantId)
       const { data, error } = await supabase
         .from('orders')
-        .select('*')
+        .select('*, order_items(*)')
         .eq('restaurant_id', restaurantId)
         .order('created_at', { ascending: false })
 
