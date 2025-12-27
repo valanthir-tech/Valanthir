@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { PageHeader, ActionButton, StatsCard, EmptyState } from '@/components/ui'
+import { PageHeader, ActionButton, StatsCard, EmptyState, Modal, Button, Badge } from '@/components/ui'
 import { FilterBar, FilterSearch } from '@/components/ui/FilterBar'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useDepartments } from '@/hooks/api'
 import { useToast } from '@/contexts/ToastContext'
 import { Department } from '@/lib/database.types'
+import { supabase } from '@/lib/supabase'
 
 interface DepartmentUI extends Department {
   color: string
@@ -25,6 +26,11 @@ const DepartmentPage = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [showAddModal, setShowAddModal] = useState(false)
   const [showEditModal, setShowEditModal] = useState(false)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [deletingDepartment, setDeletingDepartment] = useState<DepartmentUI | null>(null)
+  const [deleteWarnings, setDeleteWarnings] = useState<{ staffCount: number; printerCount: number } | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
   const [editingDepartment, setEditingDepartment] = useState<DepartmentUI | null>(null)
   const [newDepartment, setNewDepartment] = useState({ name: '', description: '' })
 
@@ -78,14 +84,96 @@ const DepartmentPage = () => {
     }
   }
 
-  const handleDeleteDepartment = async (id: string) => {
-    if (window.confirm('Are you sure you want to delete this department?')) {
-      const result = await deleteDepartment(id)
-      if (result) {
+  const handleDeleteClick = async (department: DepartmentUI) => {
+    setDeletingDepartment(department)
+    setDeleteError(null)
+    setDeleteWarnings(null)
+    
+    // Pre-fetch warnings about dependencies
+    try {
+      // Check staff assignments
+      const { count: staffCount } = await supabase
+        .from('staff')
+        .select('id', { count: 'exact', head: true })
+        .eq('department_id', department.id)
+      
+      // Check printer configurations
+      const { count: printerCount } = await supabase
+        .from('printer_configurations')
+        .select('id', { count: 'exact', head: true })
+        .eq('department_id', department.id)
+      
+      setDeleteWarnings({
+        staffCount: staffCount || 0,
+        printerCount: printerCount || 0
+      })
+    } catch (err) {
+      // If we can't fetch warnings, continue anyway
+      console.warn('Failed to fetch deletion warnings:', err)
+    }
+    
+    setShowDeleteModal(true)
+  }
+
+  const handleDeleteConfirm = async () => {
+    if (!deletingDepartment) return
+
+    setIsDeleting(true)
+    setDeleteError(null)
+
+    try {
+      const result = await deleteDepartment(deletingDepartment.id)
+      
+      if (result && typeof result === 'object') {
+        if (result.success) {
+          // Show warnings if any
+          if (result.warnings) {
+            const warnings: string[] = []
+            if (result.warnings.staffCount > 0) {
+              warnings.push(`${result.warnings.staffCount} staff member(s) were unassigned`)
+            }
+            if (result.warnings.printerCount > 0) {
+              warnings.push(`${result.warnings.printerCount} printer configuration(s) were unlinked`)
+            }
+            
+            if (warnings.length > 0) {
+              toast.success('Department Deleted', `Department removed. ${warnings.join(', ')}.`)
+            } else {
+              toast.success('Department Deleted', 'Department has been removed')
+            }
+          } else {
+            toast.success('Department Deleted', 'Department has been removed')
+          }
+          
+          setShowDeleteModal(false)
+          setDeletingDepartment(null)
+          setDeleteWarnings(null)
+        } else {
+          // Show error from validation
+          setDeleteError(result.error || 'Failed to delete department')
+        }
+      } else if (result === true) {
+        // Legacy return type (shouldn't happen with new code, but handle it)
         toast.success('Department Deleted', 'Department has been removed')
+        setShowDeleteModal(false)
+        setDeletingDepartment(null)
       } else {
-        toast.error('Error', 'Failed to delete department')
+        setDeleteError('Failed to delete department')
       }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to delete department'
+      setDeleteError(message)
+    } finally {
+      setIsDeleting(false)
+    }
+  }
+
+  const handleDeleteCancel = () => {
+    if (!isDeleting) {
+      setShowDeleteModal(false)
+      setDeletingDepartment(null)
+      setDeleteError(null)
+      setDeleteWarnings(null)
     }
   }
 
@@ -209,7 +297,7 @@ const DepartmentPage = () => {
                       Edit
                     </button>
                     <button
-                      onClick={() => handleDeleteDepartment(department.id)}
+                      onClick={() => handleDeleteClick(department)}
                       className="px-4 py-2 bg-red-50 text-red-600 rounded-xl text-sm font-semibold hover:bg-red-100 transition-all"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -333,6 +421,85 @@ const DepartmentPage = () => {
             </div>
           </div>
         )}
+
+        {/* Delete Department Confirmation Modal */}
+        <Modal
+          isOpen={showDeleteModal}
+          onClose={handleDeleteCancel}
+          title="Delete Department"
+          subtitle={deletingDepartment ? `Are you sure you want to delete "${deletingDepartment.name}"?` : ''}
+          size="md"
+          closeOnBackdropClick={!isDeleting}
+          closeOnEscape={!isDeleting}
+        >
+          <div className="space-y-4">
+            {/* Error Message */}
+            {deleteError && (
+              <div className="bg-red-50 border-l-4 border-red-400 p-4 rounded-lg">
+                <p className="text-sm font-semibold text-red-800 mb-1">
+                  Cannot Delete Department
+                </p>
+                <p className="text-sm text-red-700">
+                  {deleteError}
+                </p>
+              </div>
+            )}
+
+            {/* Warning Messages */}
+            {!deleteError && deletingDepartment && (
+              <>
+                <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-lg">
+                  <p className="text-sm font-semibold text-yellow-800 mb-2">
+                    This action cannot be undone
+                  </p>
+                  <p className="text-sm text-yellow-700">
+                    Deleting this department will permanently remove it from your system.
+                  </p>
+                </div>
+
+                {/* Check for dependencies and show warnings */}
+                {deleteWarnings && (
+                  <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-lg">
+                    <p className="text-sm font-semibold text-blue-800 mb-2">
+                      Note
+                    </p>
+                    <ul className="text-sm text-blue-700 space-y-1">
+                      {deleteWarnings.staffCount > 0 && (
+                        <li>• {deleteWarnings.staffCount} staff member(s) will be unassigned from this department</li>
+                      )}
+                      {deleteWarnings.printerCount > 0 && (
+                        <li>• {deleteWarnings.printerCount} printer configuration(s) will be unlinked from this department</li>
+                      )}
+                    </ul>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Action Buttons */}
+            <div className="flex gap-3 pt-4">
+              <Button
+                variant="outline"
+                size="lg"
+                fullWidth
+                onClick={handleDeleteCancel}
+                disabled={isDeleting}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                size="lg"
+                fullWidth
+                onClick={handleDeleteConfirm}
+                disabled={isDeleting || !!deleteError}
+                isLoading={isDeleting}
+              >
+                {isDeleting ? 'Deleting...' : 'Delete Department'}
+              </Button>
+            </div>
+          </div>
+        </Modal>
       </div>
     </div>
   )

@@ -1,14 +1,15 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState, Loader } from '@/components/ui'
+import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState, Loader, Badge, Button } from '@/components/ui'
 import { FilterBar, FilterSelect, FilterSearch, FilterResults } from '@/components/ui/FilterBar'
 import Checkbox from '@/components/shared/Checkbox'
 import { useRestaurantData } from '@/contexts/RestaurantDataContext'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useToast } from '@/contexts/ToastContext'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
-import { useOrders, useKOT } from '@/hooks/api'
-import type { OrderStatus } from '@/lib/database.types'
+import { useOrders, useKOT, useOrderCancellation } from '@/hooks/api'
+import { CancelOrderModal } from './components/CancelOrderModal'
+import type { OrderStatus, Order } from '@/lib/database.types'
 
 const Orders = () => {
   const navigate = useNavigate()
@@ -36,6 +37,10 @@ const Orders = () => {
   const [expandedOrders, setExpandedOrders] = useState<Set<string>>(new Set())
   const [showItemStatusModal, setShowItemStatusModal] = useState(false)
 
+  // Cancel order state
+  const [showCancelModal, setShowCancelModal] = useState(false)
+  const [orderToCancel, setOrderToCancel] = useState<Order | null>(null)
+
   // Get restaurant context and current user
   const { currentRestaurant } = useSupabaseAuth()
   const currentUser = useCurrentUser()
@@ -54,6 +59,14 @@ const Orders = () => {
     error: ordersError 
   } = useOrders({ 
     restaurantId: currentRestaurant?.id || '' 
+  })
+
+  // Use order cancellation hook
+  const {
+    cancelOrder,
+    isLoading: cancelLoading
+  } = useOrderCancellation({
+    restaurantId: currentRestaurant?.id || ''
   })
 
   // Fetch KOTs to check for pending QR orders
@@ -92,6 +105,53 @@ const Orders = () => {
     } else {
       toast.error('Failed to confirm order')
     }
+  }
+
+  // Handle cancel order
+  const handleCancelOrder = async (reason: string, refundRequired: boolean) => {
+    if (!orderToCancel) return
+
+    const result = await cancelOrder(orderToCancel.id, reason, refundRequired)
+    
+    if (result.success) {
+      // Show warnings if any
+      if (result.warnings && result.warnings.length > 0) {
+        result.warnings.forEach(warning => {
+          toast.warning('Cancellation Warning', warning)
+        })
+      }
+
+      // Show refund confirmation if refund was created
+      if (result.refund_created && result.refund_amount) {
+        toast.success(
+          'Order cancelled and refund processed',
+          `Refund of ₹${result.refund_amount.toLocaleString()} has been created`
+        )
+      } else {
+        toast.success('Order cancelled successfully')
+      }
+
+      // Refresh orders
+      await refreshOrders()
+      setShowCancelModal(false)
+      setOrderToCancel(null)
+    } else {
+      toast.error('Failed to cancel order', result.error)
+    }
+  }
+
+  const openCancelModal = (order: Order) => {
+    // Only allow cancellation of non-cancelled, non-completed orders
+    if (order.status === 'cancelled') {
+      toast.warning('Order already cancelled', 'This order has already been cancelled')
+      return
+    }
+    if (order.status === 'completed') {
+      toast.warning('Cannot cancel completed order', 'Completed orders cannot be cancelled')
+      return
+    }
+    setOrderToCancel(order)
+    setShowCancelModal(true)
   }
 
   // Helper to get menu item by ID
@@ -692,21 +752,39 @@ const Orders = () => {
                     }
                   }}
                 >
-                  {/* Delete Button */}
+                  {/* Action Buttons */}
                   {!isBulkMode && (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        setOrderToDelete(order.id)
-                        setShowDeleteModal(true)
-                      }}
-                      className="absolute top-3 right-3 z-10 w-8 h-8 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
-                      title="Delete order"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                      </svg>
-                    </button>
+                    <div className="absolute top-3 right-3 z-10 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      {/* Cancel Button - Only for non-cancelled, non-completed orders */}
+                      {order.status !== 'cancelled' && order.status !== 'completed' && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            openCancelModal(order)
+                          }}
+                          className="w-8 h-8 bg-orange-500 hover:bg-orange-600 text-white rounded-full flex items-center justify-center shadow-lg"
+                          title="Cancel order"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                          </svg>
+                        </button>
+                      )}
+                      {/* Delete Button */}
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setOrderToDelete(order.id)
+                          setShowDeleteModal(true)
+                        }}
+                        className="w-8 h-8 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center shadow-lg"
+                        title="Delete order"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    </div>
                   )}
 
                   {/* Card Header */}
@@ -729,13 +807,19 @@ const Orders = () => {
                           <h3 className="font-bold text-base text-gray-900 group-hover:text-orange-600 transition-colors">
                             {table ? `Table ${table.table_number || table.number}` : order.order_type === 'delivery' ? 'Delivery' : 'Takeaway'}
                           </h3>
-                          <div className="flex items-center gap-2 mt-1">
+                          <div className="flex items-center gap-2 mt-1 flex-wrap">
                             <span className="text-xs font-medium text-gray-500">
                               #{order.order_number}
                             </span>
                             <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${getTypeBadge(order.order_type?.replace('_', '-') || 'dine-in')}`}>
                               {orderTypeDisplay}
                             </span>
+                            {/* Session Badge for Dine-in Orders */}
+                            {order.order_type === 'dine_in' && (order as any).session_id && (
+                              <Badge variant="info" size="sm">
+                                Session
+                              </Badge>
+                            )}
                             <span className="text-xs text-gray-500">{timeAgo}</span>
                           </div>
                         </div>
@@ -1018,6 +1102,18 @@ const Orders = () => {
             </div>
           </div>
         )}
+
+        {/* Cancel Order Modal */}
+        <CancelOrderModal
+          isOpen={showCancelModal}
+          onClose={() => {
+            setShowCancelModal(false)
+            setOrderToCancel(null)
+          }}
+          onConfirm={handleCancelOrder}
+          order={orderToCancel}
+          isLoading={cancelLoading}
+        />
       </div>
   )
 }

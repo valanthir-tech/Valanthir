@@ -7,13 +7,17 @@ import {
   ActionButton, 
   EmptyState,
   CustomSelect,
-  Loader
+  Loader,
+  Badge,
+  Button
 } from '@/components/ui'
 import { FilterBar, FilterSelect } from '@/components/ui/FilterBar'
 import { useTables } from '@/hooks/api/useTables'
+import { useTableSessions } from '@/hooks/api/useTableSessions'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
 import { useToast } from '@/contexts/ToastContext'
+import { TableSessionModal } from './components/TableSessionModal'
 import type { TableStatus } from '@/lib/database.types'
 
 const Tables = () => {
@@ -40,6 +44,14 @@ const Tables = () => {
     autoFetch: false 
   })
 
+  const {
+    getActiveSession,
+    closeTableSession,
+    isLoading: sessionLoading
+  } = useTableSessions({
+    restaurantId
+  })
+
   const [selectedFloor, setSelectedFloor] = useState<string>('all')
   const [selectedStatus, setSelectedStatus] = useState<string>('all')
   const [activeTab, setActiveTab] = useState<string>('tables')
@@ -47,6 +59,10 @@ const Tables = () => {
   const [showEditModal, setShowEditModal] = useState(false)
   const [editingTable, setEditingTable] = useState<any>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [showSessionModal, setShowSessionModal] = useState(false)
+  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null)
+  const [selectedTableForSession, setSelectedTableForSession] = useState<any>(null)
+  const [tableSessions, setTableSessions] = useState<Record<string, string | null>>({})
   const [formData, setFormData] = useState({
     table_number: '',
     capacity: 2,
@@ -61,6 +77,31 @@ const Tables = () => {
       fetchSpaces()
     }
   }, [restaurantId, fetchTables, fetchSpaces])
+
+  // Fetch active sessions for occupied tables
+  useEffect(() => {
+    if (!restaurantId || !getActiveSession) return
+
+    const fetchSessions = async () => {
+      const sessions: Record<string, string | null> = {}
+      const occupiedTables = rawTables.filter(t => t.status === 'occupied')
+      
+      for (const table of occupiedTables) {
+        try {
+          const sessionId = await getActiveSession(table.id)
+          sessions[table.id] = sessionId
+        } catch (error) {
+          console.error(`Error fetching session for table ${table.id}:`, error)
+        }
+      }
+      
+      setTableSessions(sessions)
+    }
+
+    if (rawTables.length > 0) {
+      fetchSessions()
+    }
+  }, [restaurantId, rawTables, getActiveSession])
 
   // Transform tables for display
   const tables = useMemo(() => {
@@ -301,6 +342,64 @@ const Tables = () => {
     }
   }
 
+  const handleViewSession = async (table: any) => {
+    const sessionId = tableSessions[table.id]
+    if (sessionId) {
+      setSelectedSessionId(sessionId)
+      setSelectedTableForSession(table)
+      setShowSessionModal(true)
+    } else {
+      // Try to fetch session
+      try {
+        const fetchedSessionId = await getActiveSession(table.id)
+        if (fetchedSessionId) {
+          setTableSessions(prev => ({ ...prev, [table.id]: fetchedSessionId }))
+          setSelectedSessionId(fetchedSessionId)
+          setSelectedTableForSession(table)
+          setShowSessionModal(true)
+        } else {
+          toast.warning('No active session', 'This table does not have an active session')
+        }
+      } catch (error) {
+        toast.error('Failed to load session', error instanceof Error ? error.message : 'Unknown error')
+      }
+    }
+  }
+
+  const handleCloseSession = async (sessionId: string) => {
+    const result = await closeTableSession(sessionId)
+    if (result.success) {
+      // Update table sessions state
+      if (selectedTableForSession) {
+        setTableSessions(prev => ({ ...prev, [selectedTableForSession.id]: null }))
+      }
+      // Refresh tables
+      await fetchTables()
+    } else {
+      throw new Error(result.error || 'Failed to close session')
+    }
+  }
+
+  const handleSessionClosed = () => {
+    // Refresh sessions
+    const fetchSessions = async () => {
+      const sessions: Record<string, string | null> = {}
+      const occupiedTables = rawTables.filter(t => t.status === 'occupied')
+      
+      for (const table of occupiedTables) {
+        try {
+          const sessionId = await getActiveSession(table.id)
+          sessions[table.id] = sessionId
+        } catch (error) {
+          console.error(`Error fetching session for table ${table.id}:`, error)
+        }
+      }
+      
+      setTableSessions(sessions)
+    }
+    fetchSessions()
+  }
+
   if (error) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -513,6 +612,23 @@ const Tables = () => {
                     <span className="font-mono">{table.qr_code_token || table.id?.slice(0, 8)}</span>
                   </div>
 
+                  {/* Session Info for Occupied Tables */}
+                  {table.status === 'occupied' && tableSessions[table.id] && (
+                    <div className="mb-3">
+                      <Badge variant="info" size="sm" className="mb-2">
+                        Active Session
+                      </Badge>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        fullWidth
+                        onClick={() => handleViewSession(table)}
+                      >
+                        View Session
+                      </Button>
+                    </div>
+                  )}
+
                   {/* Action Button */}
                   {table.status === 'available' && (
                     <ActionButton 
@@ -525,15 +641,30 @@ const Tables = () => {
                     </ActionButton>
                   )}
                   {table.status === 'occupied' && (
-                    <ActionButton 
-                      variant="outline" 
-                      size="sm" 
-                      fullWidth
-                      className="!border-green-500 !text-green-700 hover:!bg-green-50"
-                      onClick={() => handleStatusChange(table.id, 'cleaning')}
-                    >
-                      Clear Table
-                    </ActionButton>
+                    <>
+                      {tableSessions[table.id] && (
+                        <ActionButton 
+                          variant="outline" 
+                          size="sm" 
+                          fullWidth
+                          className="!border-green-500 !text-green-700 hover:!bg-green-50 mb-2"
+                          onClick={() => handleStatusChange(table.id, 'cleaning')}
+                        >
+                          Clear Table
+                        </ActionButton>
+                      )}
+                      {!tableSessions[table.id] && (
+                        <ActionButton 
+                          variant="outline" 
+                          size="sm" 
+                          fullWidth
+                          className="!border-green-500 !text-green-700 hover:!bg-green-50"
+                          onClick={() => handleStatusChange(table.id, 'cleaning')}
+                        >
+                          Clear Table
+                        </ActionButton>
+                      )}
+                    </>
                   )}
                   {table.status === 'reserved' && (
                     <ActionButton 
@@ -783,6 +914,21 @@ const Tables = () => {
           </div>
         </div>
       )}
+
+      {/* Table Session Modal */}
+      <TableSessionModal
+        isOpen={showSessionModal}
+        onClose={() => {
+          setShowSessionModal(false)
+          setSelectedSessionId(null)
+          setSelectedTableForSession(null)
+        }}
+        sessionId={selectedSessionId}
+        tableId={selectedTableForSession?.id || null}
+        tableNumber={selectedTableForSession?.table_number || null}
+        onSessionClosed={handleSessionClosed}
+        onCloseSession={handleCloseSession}
+      />
     </div>
   )
 }

@@ -114,7 +114,7 @@ export function useDepartments({ restaurantId }: UseDepartmentsProps) {
     }
   }, [fetchDepartments])
 
-  // Delete a department
+  // Delete a department with safety checks
   const deleteDepartment = useCallback(async (departmentId: string) => {
     setIsLoading(true)
     setError(null)
@@ -129,6 +129,41 @@ export function useDepartments({ restaurantId }: UseDepartmentsProps) {
 
       if (fetchError) throw fetchError
       if (!departmentData) throw new Error('Department not found')
+
+      // SAFETY CHECK 1: Prevent deleting last active department
+      const activeDepts = departments.filter(d => d.is_active && d.id !== departmentId)
+      if (activeDepts.length === 0) {
+        throw new Error('Cannot delete the last active department. At least one active department is required for order creation.')
+      }
+
+      // SAFETY CHECK 2: Check for active KOTs
+      const { data: activeKOTs, error: kotError } = await supabase
+        .from('kot')
+        .select('id, kot_number, status')
+        .eq('department_id', departmentId)
+        .in('status', ['pending', 'acknowledged', 'preparing', 'ready'])
+
+      if (kotError) throw kotError
+      
+      if (activeKOTs && activeKOTs.length > 0) {
+        throw new Error(`Cannot delete department with ${activeKOTs.length} active KOT(s). Please complete or cancel all active KOTs first.`)
+      }
+
+      // SAFETY CHECK 3: Check staff assignments (warning only - will be returned in result)
+      const { count: staffCount, error: staffError } = await supabase
+        .from('staff')
+        .select('id', { count: 'exact', head: true })
+        .eq('department_id', departmentId)
+
+      if (staffError) throw staffError
+
+      // SAFETY CHECK 4: Check printer configurations (warning only - will be returned in result)
+      const { count: printerCount, error: printerError } = await supabase
+        .from('printer_configurations')
+        .select('id', { count: 'exact', head: true })
+        .eq('department_id', departmentId)
+
+      if (printerError) throw printerError
 
       // Move to trash table
       const { error: trashError } = await supabase
@@ -153,15 +188,27 @@ export function useDepartments({ restaurantId }: UseDepartmentsProps) {
       
       // Refresh the list
       await fetchDepartments()
-      return true
+      
+      // Return success with warnings if any
+      return {
+        success: true,
+        warnings: {
+          staffCount: staffCount || 0,
+          printerCount: printerCount || 0
+        }
+      }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to delete department'
       setError(message)
-      return false
+      return {
+        success: false,
+        error: message,
+        warnings: null
+      }
     } finally {
       setIsLoading(false)
     }
-  }, [fetchDepartments])
+  }, [departments, fetchDepartments])
 
   // Toggle department active status
   const toggleDepartmentStatus = useCallback(async (departmentId: string) => {

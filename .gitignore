@@ -89,6 +89,7 @@ tmp/
 
 # Supabase
 .supabase/
+supabase/migrations/
 
 # Lighthouse reports
 lighthouse-report.json

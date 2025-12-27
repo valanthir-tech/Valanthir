@@ -4,6 +4,8 @@
 // ============================================================================
 
 export { useOrders } from './useOrders'
+export { useTableSessions } from './useTableSessions'
+export { useOrderCancellation } from './useOrderCancellation'
 export { useMenu } from './useMenu'
 export { useTables } from './useTables'
 export { useKOT } from './useKOT'

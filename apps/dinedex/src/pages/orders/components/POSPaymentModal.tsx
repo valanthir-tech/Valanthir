@@ -4,7 +4,7 @@
  */
 
 import { XIcon, CheckIcon } from './POSIcons'
-import { Loader } from '@/components/ui'
+import { Loader, Switch, Badge, Button, FormField } from '@/components/ui'
 import type { OrderWithItems, CheckoutTotals, PaymentMethod } from './POSTypes'
 import type { Restaurant, OrderItem } from '@/lib/database.types'
 
@@ -27,6 +27,10 @@ interface POSPaymentModalProps {
   paymentLoading: boolean
   handleProcessPayment: () => void
   handlePreviewBill: () => void
+  markOrderCompleted: boolean
+  setMarkOrderCompleted: (value: boolean) => void
+  completionError?: string | null
+  paymentStatus?: 'unpaid' | 'partial' | 'paid' | null
 }
 
 export const POSPaymentModal = ({
@@ -48,8 +52,19 @@ export const POSPaymentModal = ({
   paymentLoading,
   handleProcessPayment,
   handlePreviewBill,
+  markOrderCompleted,
+  setMarkOrderCompleted,
+  completionError,
+  paymentStatus,
 }: POSPaymentModalProps) => {
   if (!show || !selectedOrder) return null
+
+  // Check if order can be marked as completed (for dine-in, items must be served)
+  const isDineIn = selectedOrder.order_type === 'dine_in'
+  const hasUnservedItems = selectedOrder.order_items?.some(
+    item => item.serve_status !== 'SERVED' && item.status !== 'cancelled'
+  ) || false
+  const canMarkComplete = !isDineIn || !hasUnservedItems
 
   return (
     <>
@@ -96,6 +111,37 @@ export const POSPaymentModal = ({
           <div className="grid lg:grid-cols-2 gap-6 p-6 overflow-y-auto max-h-[calc(95vh-180px)]">
             {/* Left Section - Payment */}
             <div className="space-y-4 md:space-y-5">
+              {/* Error Banner - Payment succeeded but completion failed */}
+              {completionError && (
+                <div className="bg-orange-50 border-l-4 border-orange-400 p-4 rounded-lg">
+                  <div className="flex items-start gap-3">
+                    <Badge variant="warning" className="flex-shrink-0">
+                      Warning
+                    </Badge>
+                    <div className="flex-1">
+                      <p className="text-sm font-semibold text-orange-800 mb-1">
+                        Payment Processed Successfully
+                      </p>
+                      <p className="text-sm text-orange-700">
+                        {completionError}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Payment Status Badge */}
+              {paymentStatus && (
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium text-gray-700">Payment Status:</span>
+                  <Badge 
+                    variant={paymentStatus === 'paid' ? 'success' : paymentStatus === 'partial' ? 'warning' : 'info'}
+                  >
+                    {paymentStatus === 'paid' ? 'Paid' : paymentStatus === 'partial' ? 'Partial' : 'Unpaid'}
+                  </Badge>
+                </div>
+              )}
+
               {/* Price Breakdown */}
               <div className="bg-gray-50 rounded-xl p-3 md:p-4 space-y-2 md:space-y-3">
                 <div className="flex justify-between text-sm">
@@ -197,6 +243,37 @@ export const POSPaymentModal = ({
                   )}
                 </div>
               )}
+
+              {/* Mark Order Complete Switch */}
+              <div className="bg-gray-50 rounded-xl p-3 md:p-4">
+                <FormField
+                  label="Order Completion"
+                  helperText={!canMarkComplete && isDineIn 
+                    ? "Cannot mark as complete: Some items are not yet served" 
+                    : markOrderCompleted 
+                      ? "Order will be marked as completed after payment" 
+                      : "Order will remain active after payment"}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium text-gray-700">
+                      Mark order as completed
+                    </span>
+                    <Switch
+                      checked={markOrderCompleted}
+                      onChange={setMarkOrderCompleted}
+                      disabled={!canMarkComplete || paymentLoading}
+                      size="md"
+                    />
+                  </div>
+                </FormField>
+                {!canMarkComplete && isDineIn && (
+                  <div className="mt-2">
+                    <Badge variant="warning" size="sm">
+                      Items must be served before completion
+                    </Badge>
+                  </div>
+                )}
+              </div>
 
               {/* Invoice Remarks */}
               <div className="bg-gray-50 rounded-xl p-3 md:p-4">
@@ -333,16 +410,21 @@ export const POSPaymentModal = ({
               Total: <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">₹{checkoutTotals.total.toLocaleString()}</span>
             </div>
             <div className="flex flex-col md:flex-row gap-2 md:gap-3">
-              <button
+              <Button
+                variant="outline"
                 onClick={onClose}
-                className="w-full md:w-auto px-6 py-2.5 border-2 border-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-all"
+                fullWidth
+                className="md:w-auto"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="primary"
                 onClick={handleProcessPayment}
                 disabled={paymentLoading || (paymentMethod === 'cash' && (!tenderAmount || parseFloat(tenderAmount) < checkoutTotals.total))}
-                className="w-full md:w-auto px-6 md:px-8 py-2.5 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-xl md:rounded-full font-bold hover:from-orange-600 hover:to-red-600 hover:shadow-lg hover:shadow-orange-500/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-95"
+                fullWidth
+                className="md:w-auto"
+                icon={paymentLoading ? undefined : <CheckIcon className="w-4 h-4 md:w-5 md:h-5" />}
               >
                 {paymentLoading ? (
                   <>
@@ -350,12 +432,9 @@ export const POSPaymentModal = ({
                     Processing...
                   </>
                 ) : (
-                  <>
-                    <CheckIcon className="w-4 h-4 md:w-5 md:h-5" />
-                    Confirm Payment
-                  </>
+                  'Confirm Payment'
                 )}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -385,6 +464,37 @@ export const POSPaymentModal = ({
         <div className="flex-1 overflow-y-auto">
           {/* Payment Section */}
           <div className="p-4 space-y-4">
+            {/* Error Banner - Payment succeeded but completion failed */}
+            {completionError && (
+              <div className="bg-orange-50 border-l-4 border-orange-400 p-4 rounded-lg">
+                <div className="flex items-start gap-3">
+                  <Badge variant="warning" className="flex-shrink-0">
+                    Warning
+                  </Badge>
+                  <div className="flex-1">
+                    <p className="text-sm font-semibold text-orange-800 mb-1">
+                      Payment Processed Successfully
+                    </p>
+                    <p className="text-sm text-orange-700">
+                      {completionError}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Payment Status Badge */}
+            {paymentStatus && (
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-gray-700">Payment Status:</span>
+                <Badge 
+                  variant={paymentStatus === 'paid' ? 'success' : paymentStatus === 'partial' ? 'warning' : 'info'}
+                >
+                  {paymentStatus === 'paid' ? 'Paid' : paymentStatus === 'partial' ? 'Partial' : 'Unpaid'}
+                </Badge>
+              </div>
+            )}
+
             {/* Price Breakdown */}
             <div className="bg-gray-50 rounded-xl p-3 space-y-2">
               <div className="flex justify-between text-sm">
@@ -487,6 +597,37 @@ export const POSPaymentModal = ({
               </div>
             )}
 
+            {/* Mark Order Complete Switch */}
+            <div className="bg-gray-50 rounded-xl p-3">
+              <FormField
+                label="Order Completion"
+                helperText={!canMarkComplete && isDineIn 
+                  ? "Cannot mark as complete: Some items are not yet served" 
+                  : markOrderCompleted 
+                    ? "Order will be marked as completed after payment" 
+                    : "Order will remain active after payment"}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-gray-700">
+                    Mark order as completed
+                  </span>
+                  <Switch
+                    checked={markOrderCompleted}
+                    onChange={setMarkOrderCompleted}
+                    disabled={!canMarkComplete || paymentLoading}
+                    size="md"
+                  />
+                </div>
+              </FormField>
+              {!canMarkComplete && isDineIn && (
+                <div className="mt-2">
+                  <Badge variant="warning" size="sm">
+                    Items must be served before completion
+                  </Badge>
+                </div>
+              )}
+            </div>
+
             {/* Invoice Remarks */}
             <div className="bg-gray-50 rounded-xl p-3">
               <label className="block text-sm font-semibold text-gray-900 mb-2">
@@ -510,16 +651,19 @@ export const POSPaymentModal = ({
             <span className="text-lg font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">₹{checkoutTotals.total.toLocaleString()}</span>
           </div>
           <div className="flex gap-2">
-            <button
+            <Button
+              variant="outline"
               onClick={onClose}
-              className="flex-1 px-4 py-3 border-2 border-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-all"
+              fullWidth
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="primary"
               onClick={handleProcessPayment}
               disabled={paymentLoading || (paymentMethod === 'cash' && (!tenderAmount || parseFloat(tenderAmount) < checkoutTotals.total))}
-              className="flex-1 px-4 py-3 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-xl font-bold hover:from-orange-600 hover:to-red-600 hover:shadow-lg hover:shadow-orange-500/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 active:scale-95"
+              fullWidth
+              icon={paymentLoading ? undefined : <CheckIcon className="w-4 h-4" />}
             >
               {paymentLoading ? (
                 <>
@@ -527,12 +671,9 @@ export const POSPaymentModal = ({
                   Processing...
                 </>
               ) : (
-                <>
-                  <CheckIcon className="w-4 h-4" />
-                  Confirm
-                </>
+                'Confirm'
               )}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

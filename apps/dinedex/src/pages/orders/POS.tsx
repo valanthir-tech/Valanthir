@@ -201,6 +201,8 @@ const POS = () => {
   const [checkoutDiscountPercent, setCheckoutDiscountPercent] = useState(0)
   const [checkoutDiscountAmount, setCheckoutDiscountAmount] = useState(0)
   const [invoiceRemarks, setInvoiceRemarks] = useState('')
+  const [markOrderCompleted, setMarkOrderCompleted] = useState(true)
+  const [completionError, setCompletionError] = useState<string | null>(null)
   
   // Mobile Sidebar State
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
@@ -442,15 +444,34 @@ const POS = () => {
         })
       }
 
-      const payment = await processPayment({
+      // Clear previous completion error
+      setCompletionError(null)
+
+      const paymentResult = await processPayment({
         orderId: selectedOrderForPayment.id,
         paymentMethod,
         amount,
         tenderAmount: tender,
         changeAmount: change,
         notes: paymentNotes || invoiceRemarks || undefined,
-        markOrderCompleted: true
+        markOrderCompleted: markOrderCompleted
       })
+
+      // Handle payment result with state guard validation
+      if (paymentResult.paymentProcessed && paymentResult.payment) {
+        // Payment was processed
+        if (!paymentResult.orderCompleted && paymentResult.error) {
+          // Payment succeeded but order completion failed
+          setCompletionError(paymentResult.error)
+          toast.warning('Payment processed, but order could not be completed', paymentResult.error)
+          soundEffects.playError()
+          // Don't close modal, let user see the error
+        } else {
+          // Full success
+          setCompletionError(null)
+        }
+
+        const payment = paymentResult.payment
 
       if (payment) {
         // Generate invoice HTML and save to database
@@ -512,17 +533,25 @@ const POS = () => {
 
         toast.success('Payment processed successfully!')
         soundEffects.playSuccess()
+          
+          // Only close modal if order was completed successfully
+          if (paymentResult.orderCompleted) {
         setShowPaymentCheckout(false)
         setSelectedOrderForPayment(null)
+            setCompletionError(null)
+          }
+          
         // Refresh orders
         await handleRefreshOrders()
         await refreshOrders()
+        }
       } else {
-        // Show the actual error message from the hook
-        const errorMessage = paymentError || 'Failed to process payment'
+        // Payment failed completely
+        const errorMessage = paymentResult.error || paymentError || 'Failed to process payment'
+        setCompletionError(errorMessage)
         toast.error(errorMessage)
         soundEffects.playError()
-        console.error('Payment processing failed:', paymentError)
+        console.error('Payment processing failed:', paymentResult.error || paymentError)
       }
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to process payment'

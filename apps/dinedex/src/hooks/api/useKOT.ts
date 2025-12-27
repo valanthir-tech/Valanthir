@@ -36,6 +36,42 @@ export function useKOT({ restaurantId, autoFetch = true, departmentId }: UseKOTO
   const { currentStaff, user } = useSupabaseAuth()
 
   // ============================================================================
+  // STAFF ID RESOLUTION HELPER
+  // ============================================================================
+
+  // Helper to resolve staff.id from user context
+  // Handles both staff users (currentStaff.id) and owners (lookup staff record)
+  const resolveStaffId = useCallback(async (
+    providedStaffId?: string
+  ): Promise<string | null> => {
+    // If staffId is provided and matches currentStaff, use it (staff user case)
+    if (providedStaffId && currentStaff?.id === providedStaffId) {
+      return providedStaffId
+    }
+
+    // If we have currentStaff, use it (staff user case)
+    if (currentStaff?.id) {
+      return currentStaff.id
+    }
+
+    // For owners: try to find their staff record
+    if (user?.id && restaurantId) {
+      const { data: staffRecord } = await supabase
+        .from('staff')
+        .select('id')
+        .eq('restaurant_id', restaurantId)
+        .eq('user_id', user.id)
+        .maybeSingle()
+      
+      return staffRecord?.id || null
+    }
+
+    // Fallback: if providedStaffId exists but doesn't match, return null
+    // (prevents FK violation)
+    return null
+  }, [currentStaff, user, restaurantId])
+
+  // ============================================================================
   // FETCH KOT
   // ============================================================================
 
@@ -285,6 +321,9 @@ export function useKOT({ restaurantId, autoFetch = true, departmentId }: UseKOTO
       const updates: any = { status }
       const now = new Date().toISOString()
 
+      // Resolve staff ID for staff-related fields
+      const resolvedStaffId = await resolveStaffId(staffId)
+
       // Add appropriate timestamp and staff based on status
       switch (status) {
         case 'sent_to_kitchen':
@@ -292,14 +331,14 @@ export function useKOT({ restaurantId, autoFetch = true, departmentId }: UseKOTO
           break
         case 'acknowledged':
           updates.acknowledged_at = now
-          updates.acknowledged_by = staffId
+          updates.acknowledged_by = resolvedStaffId  // Use resolved ID
           break
         case 'preparing':
           updates.started_at = now
           break
         case 'completed':
           updates.completed_at = now
-          updates.completed_by = staffId
+          updates.completed_by = resolvedStaffId  // Use resolved ID
           // Update order items status when KOT is completed
           await supabase
             .from('order_items')
@@ -319,7 +358,7 @@ export function useKOT({ restaurantId, autoFetch = true, departmentId }: UseKOTO
           break
         case 'served':
           updates.served_at = now
-          updates.served_by = staffId
+          updates.served_by = resolvedStaffId  // Use resolved ID
           // Update order status to completed when served
           const servedKot = kotList.find(k => k.id === kotId)
           if (servedKot?.order_id) {
@@ -349,7 +388,7 @@ export function useKOT({ restaurantId, autoFetch = true, departmentId }: UseKOTO
       setError(message)
       return false
     }
-  }, [kotList])
+  }, [kotList, resolveStaffId])
 
   // ============================================================================
   // MARK KOT AS PRINTED
