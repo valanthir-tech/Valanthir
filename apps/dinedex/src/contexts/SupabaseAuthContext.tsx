@@ -200,7 +200,9 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         setRestaurantLoaded(true)
       } else {
         // Restaurant doesn't exist - auto-create it
-        console.log('No restaurant found for user, creating default restaurant...')
+        if (import.meta.env.DEV) {
+          console.log('No restaurant found for user, creating default restaurant...')
+        }
         if (userEmail) {
           const newRestaurant = await createDefaultRestaurant(userId, userEmail, userName)
           if (newRestaurant) {
@@ -272,7 +274,9 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
           effectivePermissions = data.role.permissions || {}
         }
       } catch (err) {
-        console.warn('Error fetching effective permissions, using role permissions:', err)
+        if (import.meta.env.DEV) {
+          console.warn('Error fetching effective permissions, using role permissions:', err)
+        }
         effectivePermissions = data.role.permissions || {}
       }
 
@@ -329,7 +333,9 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         }
         
         if (initialSession?.user) {
-          console.log('Initial session found:', { userId: initialSession.user.id, email: initialSession.user.email })
+          if (import.meta.env.DEV) {
+            console.log('Initial session found:', { userId: initialSession.user.id, email: initialSession.user.email })
+          }
           setSession(initialSession)
           setUser(initialSession.user)
           
@@ -342,7 +348,9 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
                 }
               })
               .catch((profileError) => {
-                console.warn('Profile creation failed (non-blocking):', profileError)
+                if (import.meta.env.DEV) {
+                  console.warn('Profile creation failed (non-blocking):', profileError)
+                }
               })
             
             // Fetch restaurant (auto-creates if doesn't exist)
@@ -359,14 +367,18 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
           }
         } else {
           // No session found after retries
-          console.log('No initial session found after', maxAttempts, 'attempts')
+          if (import.meta.env.DEV) {
+            console.log('No initial session found after', maxAttempts, 'attempts')
+          }
           
           // Check for staff login credentials in localStorage (for staff-portal logins)
           const staffId = localStorage.getItem('staff_id')
           const restaurantId = localStorage.getItem('staff_restaurant_id')
           
           if (staffId && restaurantId) {
-            console.log('Found staff credentials in localStorage, loading staff data...')
+            if (import.meta.env.DEV) {
+              console.log('Found staff credentials in localStorage, loading staff data...')
+            }
             try {
               // Load staff with role and permissions
               const { data: staffData, error: staffError } = await supabase
@@ -393,7 +405,9 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
                     effectivePermissions = staffData.role.permissions || {}
                   }
                 } catch (err) {
-                  console.warn('Error fetching effective permissions, using role permissions:', err)
+                  if (import.meta.env.DEV) {
+                    console.warn('Error fetching effective permissions, using role permissions:', err)
+                  }
                   effectivePermissions = staffData.role.permissions || {}
                 }
                 
@@ -418,7 +432,9 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
                   setCurrentRestaurant(restaurantData)
                 }
                 
-                console.log('Staff data loaded successfully:', { staffId, restaurantId, role: staffData.role.name })
+                if (import.meta.env.DEV) {
+                  console.log('Staff data loaded successfully:', { staffId, restaurantId, role: staffData.role.name })
+                }
               } else if (staffError) {
                 console.error('Error loading staff from localStorage:', staffError)
               }
@@ -455,7 +471,9 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
               }
             })
             .catch((profileError) => {
-              console.warn('Profile creation failed (non-blocking):', profileError)
+              if (import.meta.env.DEV) {
+                console.warn('Profile creation failed (non-blocking):', profileError)
+              }
               // Profile creation failed, but don't block login
               // Profile can be created later or retried
             })
@@ -509,7 +527,9 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
       const restaurantId = localStorage.getItem('staff_restaurant_id')
 
       if (!staffId || !restaurantId) {
-        console.log('[Staff Load] No staff credentials in localStorage')
+        if (import.meta.env.DEV) {
+          console.log('[Staff Load] No staff credentials in localStorage')
+        }
         // If no user session either, mark as loaded to prevent infinite loading
         if (!user) {
           setRestaurantLoaded(true)
@@ -517,7 +537,9 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         return
       }
 
-      console.log('[Staff Load] Loading staff from local/session storage:', { staffId, restaurantId })
+      if (import.meta.env.DEV) {
+        console.log('[Staff Load] Loading staff from local/session storage:', { staffId, restaurantId })
+      }
 
       try {
         // Base data from sessionStorage (set in StaffLogin.tsx)
@@ -547,7 +569,9 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
               } as any
             }
           } catch (err) {
-            console.warn('[Staff Load] Failed to parse staff_data from sessionStorage:', err)
+            if (import.meta.env.DEV) {
+              console.warn('[Staff Load] Failed to parse staff_data from sessionStorage:', err)
+            }
           }
         }
 
@@ -559,13 +583,19 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
 
           if (!permError && permData) {
             effectivePermissions = permData
-            console.log('[Staff Load] Effective permissions from RPC:', permData)
+            if (import.meta.env.DEV) {
+              console.log('[Staff Load] Effective permissions from RPC:', permData)
+            }
           } else {
-            console.warn('[Staff Load] RPC get_staff_permissions failed, using empty permissions:', permError)
+            if (import.meta.env.DEV) {
+              console.warn('[Staff Load] RPC get_staff_permissions failed, using empty permissions:', permError)
+            }
             effectivePermissions = { modules: {} }
           }
         } catch (err) {
-          console.warn('[Staff Load] Error calling get_staff_permissions, using empty permissions:', err)
+          if (import.meta.env.DEV) {
+            console.warn('[Staff Load] Error calling get_staff_permissions, using empty permissions:', err)
+          }
           effectivePermissions = { modules: {} }
         }
 
@@ -585,15 +615,19 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         } as Staff & { role: Role }
 
         setCurrentStaff(staffWithPermissions)
-        console.log('[Staff Load] Staff set in context (RPC-only permissions):', {
-          roleName: staffWithPermissions.role.name,
-          modules: Object.keys(effectivePermissions?.modules || {}),
-        })
+        if (import.meta.env.DEV) {
+          console.log('[Staff Load] Staff set in context (RPC-only permissions):', {
+            roleName: staffWithPermissions.role.name,
+            modules: Object.keys(effectivePermissions?.modules || {}),
+          })
+        }
 
         // Also fetch restaurant for staff if not already loaded
         // Use RPC function to bypass RLS since staff doesn't have Supabase user session
         if (!currentRestaurant && staffId) {
-          console.log('[Staff Load] Fetching restaurant for staff via RPC:', { staffId, restaurantId })
+          if (import.meta.env.DEV) {
+            console.log('[Staff Load] Fetching restaurant for staff via RPC:', { staffId, restaurantId })
+          }
           try {
             const { data: restaurantData, error: restaurantError } = await supabase
               .rpc('get_staff_restaurant', { p_staff_id: staffId })
@@ -619,9 +653,13 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
               } as Restaurant
               setCurrentRestaurant(restaurant)
               setRestaurantLoaded(true)
-              console.log('[Staff Load] Restaurant loaded via RPC:', restaurant.name)
+              if (import.meta.env.DEV) {
+                console.log('[Staff Load] Restaurant loaded via RPC:', restaurant.name)
+              }
             } else {
-              console.warn('[Staff Load] Restaurant RPC returned error:', restaurantData?.error)
+              if (import.meta.env.DEV) {
+                console.warn('[Staff Load] Restaurant RPC returned error:', restaurantData?.error)
+              }
               setRestaurantLoaded(true)
             }
           } catch (err) {
@@ -629,7 +667,9 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
             setRestaurantLoaded(true)
           }
         } else if (currentRestaurant) {
-          console.log('[Staff Load] Restaurant already loaded:', currentRestaurant.name)
+          if (import.meta.env.DEV) {
+            console.log('[Staff Load] Restaurant already loaded:', currentRestaurant.name)
+          }
           setRestaurantLoaded(true)
         } else {
           // No restaurant to load, mark as loaded
@@ -647,7 +687,9 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
     // Also listen for storage events (when staff logs in from another tab/window)
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === 'staff_id' || e.key === 'staff_restaurant_id') {
-        console.log('[Staff Load] Storage event detected, reloading staff...')
+        if (import.meta.env.DEV) {
+          console.log('[Staff Load] Storage event detected, reloading staff...')
+        }
         loadStaffFromStorage()
           }
         }
@@ -680,7 +722,9 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
   useEffect(() => {
     const timeout = setTimeout(() => {
       if (isLoading) {
-        console.warn('Auth loading timeout - forcing loading state to false')
+        if (import.meta.env.DEV) {
+          console.warn('Auth loading timeout - forcing loading state to false')
+        }
         setIsLoading(false)
         setRestaurantLoaded(true) // Also mark restaurant as loaded to prevent re-trigger
       }
@@ -790,11 +834,15 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         if (!permError && permData) {
           effectivePermissions = permData
         } else {
-          console.warn('[Auth] refreshStaffPermissions: RPC failed, keeping existing permissions')
+          if (import.meta.env.DEV) {
+            console.warn('[Auth] refreshStaffPermissions: RPC failed, keeping existing permissions')
+          }
           effectivePermissions = currentStaff.role.permissions || { modules: {} }
         }
       } catch (err) {
-        console.warn('[Auth] refreshStaffPermissions: error calling get_staff_permissions, keeping existing permissions', err)
+        if (import.meta.env.DEV) {
+          console.warn('[Auth] refreshStaffPermissions: error calling get_staff_permissions, keeping existing permissions', err)
+        }
         effectivePermissions = currentStaff.role.permissions || { modules: {} }
       }
 

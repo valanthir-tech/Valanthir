@@ -64,11 +64,13 @@ interface DeliveryItem {
 
 const StaffDashboard = () => {
   const { currentStaff, currentRestaurant, canView, hasPermission } = useSupabaseAuth()
-  const { orders, tables, kots, activeKOTs, stats, isLoading } = useAppData()
+  const { orders, tables, kots, activeKOTs, stats, isLoading, refreshOrders, activeOrders } = useAppData()
   const toast = useToast()
   const navigate = useNavigate()
   const colors = useColors()
-  const [deliveryTab, setDeliveryTab] = useState<'all' | 'ready' | 'picked' | 'my'>('ready')
+  const [deliveryTab, setDeliveryTab] = useState<'all' | 'ready' | 'picked' | 'my'>('all')
+  const [isServingOrder, setIsServingOrder] = useState(false)
+  const [servingOrderId, setServingOrderId] = useState<string | null>(null)
 
   // Debug: Log connection status (only in development)
   useEffect(() => {
@@ -104,7 +106,9 @@ const StaffDashboard = () => {
           }
         }
       } catch (err) {
-        console.warn('Failed to read role_name from sessionStorage:', err)
+        if (import.meta.env.DEV) {
+          console.warn('Failed to read role_name from sessionStorage:', err)
+        }
       }
     }
     return 'Staff' // Default fallback
@@ -149,7 +153,9 @@ const StaffDashboard = () => {
             }
           }
         } catch (err) {
-          console.warn('Failed to fetch role name:', err)
+          if (import.meta.env.DEV) {
+            console.warn('Failed to fetch role name:', err)
+          }
         }
       } else {
         // Try to get staff ID from localStorage and fetch role
@@ -172,7 +178,9 @@ const StaffDashboard = () => {
               }
             }
           } catch (err) {
-            console.warn('Failed to fetch role name from localStorage staff_id:', err)
+            if (import.meta.env.DEV) {
+              console.warn('Failed to fetch role name from localStorage staff_id:', err)
+            }
           }
         }
       }
@@ -197,7 +205,9 @@ const StaffDashboard = () => {
         }
       }
     } catch (err) {
-      console.warn('Failed to read staff_data from sessionStorage:', err)
+      if (import.meta.env.DEV) {
+        console.warn('Failed to read staff_data from sessionStorage:', err)
+      }
     }
   }
   
@@ -207,7 +217,9 @@ const StaffDashboard = () => {
       localStorage.removeItem('staff_restaurant_id')
       sessionStorage.removeItem('staff_data')
     } catch (err) {
-      console.warn('Error clearing staff storage on logout:', err)
+      if (import.meta.env.DEV) {
+        console.warn('Error clearing staff storage on logout:', err)
+      }
     } finally {
       // Use full reload to reset all staff context and routes
       window.location.href = '/dinedex/staff-login'
@@ -479,20 +491,142 @@ const StaffDashboard = () => {
     }
   }, [updateKOTStatus, serveOrderItem, currentStaff?.id, toast])
 
+  // Handle serve order (serve all items in an order)
+  const handleServeOrder = useCallback(async (orderId: string) => {
+    if (!currentStaff?.id) {
+      toast.error('Error', 'Staff information not available')
+      return
+    }
+
+    // Prevent concurrent operations
+    if (isServingOrder) {
+      return
+    }
+
+    setIsServingOrder(true)
+    setServingOrderId(orderId)
+
+    try {
+      // Fetch all order items for this order
+      if (import.meta.env.DEV) {
+        console.log(`[StaffDashboard] handleServeOrder: Fetching items for order ${orderId}`)
+      }
+      
+      const { data: orderItems, error: itemsError } = await supabase
+        .from('order_items')
+        .select('id, quantity, status, serve_status, served_qty, item_name')
+        .eq('order_id', orderId)
+        .neq('status', 'cancelled')
+
+      if (itemsError) {
+        console.error(`[StaffDashboard] Error fetching items for order ${orderId}:`, itemsError)
+        throw new Error(`Failed to fetch order items: ${itemsError.message}`)
+      }
+
+      if (import.meta.env.DEV) {
+        console.log(`[StaffDashboard] Fetched ${orderItems?.length || 0} items for order ${orderId}`)
+        if (orderItems && orderItems.length > 0) {
+          console.log(`[StaffDashboard] Items:`, orderItems.map((i: any) => ({ id: i.id, name: i.item_name, qty: i.quantity })))
+        }
+      }
+
+      if (!orderItems || orderItems.length === 0) {
+        // Also check if order has items in the orders array from context
+        const orderFromContext = orders.find((o: any) => o.id === orderId)
+        const contextItemsCount = orderFromContext?.order_items?.length || 0
+        
+        if (import.meta.env.DEV) {
+          console.warn(`[StaffDashboard] Order ${orderId} has no items in database. Context shows ${contextItemsCount} items.`)
+        }
+        
+        toast.error('Error', `Order has no items to serve${contextItemsCount > 0 ? ' (items may not be loaded yet)' : ''}`)
+        return
+      }
+
+      // Filter out already fully served items
+      const itemsToServe = orderItems.filter((item: any) => {
+        const servedQty = item.served_qty || 0
+        const quantity = item.quantity || 0
+        return servedQty < quantity
+      })
+
+      if (itemsToServe.length === 0) {
+        toast.warning('Info', 'All items in this order are already served')
+        return
+      }
+
+      // Serve all items (serve full quantity for each item)
+      const servePromises = itemsToServe.map((item: any) => 
+        serveOrderItem(item.id, item.quantity, currentStaff.id)
+      )
+
+      const results = await Promise.all(servePromises)
+      const allSucceeded = results.every(r => r === true)
+      const successCount = results.filter(r => r === true).length
+
+      if (allSucceeded) {
+        toast.success('Success', `All ${itemsToServe.length} item(s) served successfully`)
+      } else if (successCount > 0) {
+        toast.warning('Partial Success', `${successCount} of ${itemsToServe.length} item(s) served`)
+      } else {
+        toast.error('Error', 'Failed to serve items')
+        return
+      }
+
+      // Refresh data
+      await refreshOrders()
+      await fetchReadyOrders()
+      await fetchPickedOrders()
+      await fetchMyOrders()
+
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to serve order'
+      toast.error('Error', message)
+      console.error('handleServeOrder error:', err)
+    } finally {
+      setIsServingOrder(false)
+      setServingOrderId(null)
+    }
+  }, [currentStaff?.id, serveOrderItem, toast, isServingOrder, refreshOrders, fetchReadyOrders, fetchPickedOrders, fetchMyOrders])
+
+  // Handle process payment
+  const handleProcessPayment = useCallback((orderId: string) => {
+    // Navigate to POS page with order ID
+    navigate(`/dinedex/staff-portal/pos?orderId=${orderId}`)
+  }, [navigate])
+
   // Map real data to display format
   const kotItems = useMemo<KOTItem[]>(() => {
-    return activeKOTs.slice(0, 5).map((kot: any) => ({
-      id: kot.id,
-      orderNumber: kot.kotNumber || kot.kot_number || 'KOT-0',
-      tableName: kot.tableName || kot.table_name || 'Table',
-      items: (kot.items || []).map((item: any) => ({
-        name: item.name || item.menu_item?.name || 'Item',
+    return activeKOTs.slice(0, 5).map((kot: any) => {
+      // Get table name from order.table or fallback
+      const tableName = kot.order?.table?.name || 
+                       (kot.order?.table?.table_number ? `Table ${kot.order.table.table_number}` : null) ||
+                       kot.tableName || 
+                       kot.table_name || 
+                       'Table'
+      
+      // Get order number from order.order_number or KOT number
+      const orderNumber = kot.order?.order_number || 
+                         kot.kotNumber || 
+                         kot.kot_number || 
+                         'KOT-0'
+      
+      // Get items - check both kot.items and kot.order_items
+      const items = (kot.items || kot.order_items || []).map((item: any) => ({
+        name: item.item_name || item.name || item.menu_item?.name || 'Item',
         quantity: item.quantity || 1,
         status: item.status || 'pending'
-      })),
-      time: kot.createdAt || kot.created_at ? getTimeAgo(kot.createdAt || kot.created_at) : '5 mins ago',
-      priority: (kot.priority || 'normal') as 'normal' | 'rush'
-    }))
+      }))
+      
+      return {
+        id: kot.id,
+        orderNumber: orderNumber,
+        tableName: tableName,
+        items: items,
+        time: kot.created_at || kot.createdAt ? getTimeAgo(kot.created_at || kot.createdAt) : '5 mins ago',
+        priority: (kot.priority || 'normal') as 'normal' | 'rush'
+      }
+    })
   }, [activeKOTs])
 
   const tableItems = useMemo<TableItem[]>(() => {
@@ -510,20 +644,83 @@ const StaffDashboard = () => {
   }, [tables])
 
   const orderItems = useMemo<OrderItem[]>(() => {
-    return orders
-      .filter((o: any) => ['pending', 'preparing', 'ready'].includes(o.status))
+    if (import.meta.env.DEV) {
+      console.log('[StaffDashboard] ========== ORDER ITEMS DEBUG ==========')
+      console.log('[StaffDashboard] Total orders from context:', orders.length)
+      console.log('[StaffDashboard] Active orders from context:', activeOrders?.length || 0)
+      console.log('[StaffDashboard] All order statuses:', orders.map((o: any) => ({ 
+        id: o.id, 
+        order_number: o.order_number, 
+        status: o.status,
+        has_items: !!(o.order_items || o.items),
+        items_count: Array.isArray(o.order_items || o.items) ? (o.order_items || o.items).length : 0,
+        total_amount: o.total_amount || o.total
+      })))
+      
+      // Group orders by status
+      const statusGroups: Record<string, number> = {}
+      orders.forEach((o: any) => {
+        const status = o.status || 'unknown'
+        statusGroups[status] = (statusGroups[status] || 0) + 1
+      })
+      console.log('[StaffDashboard] Orders by status:', statusGroups)
+      
+      orders.forEach((order: any) => {
+        const itemsArray = order.order_items || order.items || []
+        const itemsCount = Array.isArray(itemsArray) ? itemsArray.length : 0
+        console.log(`[StaffDashboard] Order ${order.id} (${order.order_number || 'N/A'}): status=${order.status}, items=${itemsCount}, has order_items=${!!order.order_items}, has items=${!!order.items}, total=${order.total_amount || order.total}`)
+        if (itemsCount === 0 && (order.total_amount || order.total) > 0) {
+          console.warn(`[StaffDashboard] WARNING: Order ${order.id} has total ${order.total_amount || order.total} but 0 items!`)
+        }
+      })
+      
+      // Check what orders are being filtered out
+      const filteredOut = orders.filter((o: any) => !['pending', 'preparing', 'ready'].includes(o.status))
+      if (filteredOut.length > 0) {
+        console.log(`[StaffDashboard] Filtered out ${filteredOut.length} orders with statuses:`, filteredOut.map((o: any) => ({ id: o.id, status: o.status, order_number: o.order_number })))
+      }
+    }
+    
+    // Filter orders: show pending, preparing, ready (active orders)
+    // Exclude: completed, cancelled
+    const filtered = orders.filter((o: any) => {
+      const status = o.status
+      const isActive = ['pending', 'preparing', 'ready'].includes(status)
+      if (import.meta.env.DEV && !isActive && status) {
+        // Log why orders are being filtered out (only in dev)
+      }
+      return isActive
+    })
+    
+    if (import.meta.env.DEV) {
+      console.log(`[StaffDashboard] After filtering: ${filtered.length} orders match ['pending', 'preparing', 'ready']`)
+      if (filtered.length === 0 && orders.length > 0) {
+        console.warn(`[StaffDashboard] ⚠️ WARNING: ${orders.length} orders exist but NONE match active status filter!`)
+        console.warn(`[StaffDashboard] All orders have statuses:`, [...new Set(orders.map((o: any) => o.status))])
+        console.warn(`[StaffDashboard] Consider: Showing all non-cancelled orders or adjusting filter to include more statuses`)
+      }
+      console.log('[StaffDashboard] ========================================')
+    }
+    
+    return filtered
       .slice(0, 10)
-      .map((order: any) => ({
-        id: order.id,
-        orderNumber: order.orderNumber || order.order_number || 'ORD-0',
-        type: (order.orderType || order.order_type || 'dine-in').replace('_', '-') as OrderItem['type'],
-        status: order.status as OrderItem['status'],
-        items: order.items?.length || 0,
-        total: order.total || order.total_amount || 0,
-        time: getTimeAgo(order.createdAt || order.created_at),
-        table: order.table?.table_number || order.tableName,
-        customer: order.customer?.name || order.customerName
-      }))
+      .map((order: any) => {
+        // Get items count - check both order.items and order.order_items
+        const itemsArray = order.order_items || order.items || []
+        const itemsCount = Array.isArray(itemsArray) ? itemsArray.length : 0
+        
+        return {
+          id: order.id,
+          orderNumber: order.orderNumber || order.order_number || 'ORD-0',
+          type: (order.orderType || order.order_type || 'dine-in').replace('_', '-') as OrderItem['type'],
+          status: order.status as OrderItem['status'],
+          items: itemsCount,
+          total: order.total || order.total_amount || 0,
+          time: getTimeAgo(order.createdAt || order.created_at),
+          table: order.table?.table_number || order.tableName,
+          customer: order.customer?.name || order.customerName
+        }
+      })
   }, [orders])
 
   // Demo deliveries (these would come from a delivery service in production)
@@ -871,11 +1068,11 @@ const StaffDashboard = () => {
             </div>
           )}
 
-          {/* Ready to Serve Widget - Simple Design Matching Other Cards */}
-          {checkPermission('ready_to_serve') && (
+          {/* Unified Orders Widget - Combines Active Orders and Ready to Serve */}
+          {(checkPermission('orders') || checkPermission('ready_to_serve')) && (
             <div
               className={`
-                group rounded-3xl border overflow-hidden transition-all duration-200
+                group rounded-2xl sm:rounded-3xl border overflow-hidden transition-all duration-200
                 bg-white border-gray-200 shadow-sm hover:shadow-md
               `}
             >
@@ -886,9 +1083,9 @@ const StaffDashboard = () => {
                 `}
               >
                 <div className="flex items-center gap-2 sm:gap-3">
-                  <div className="w-8 h-8 sm:w-10 sm:h-10 bg-green-100 text-green-600 rounded-lg sm:rounded-xl flex items-center justify-center">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 bg-blue-100 text-blue-600 rounded-lg sm:rounded-xl flex items-center justify-center">
                     <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                     </svg>
                   </div>
                   <div>
@@ -898,53 +1095,137 @@ const StaffDashboard = () => {
                         text-gray-900
                       `}
                     >
-                      Ready to Serve
+                      Orders
                     </h2>
                     <p className="text-[10px] sm:text-xs text-gray-500">
-                      {readyOrders.length} ready • {pickedOrders.length} picked
+                      {orderItems.length} active • {readyOrders.length} ready • {pickedOrders.length} picked
                     </p>
                   </div>
                 </div>
-                {/* Simple Tabs */}
-                <div className="flex gap-1 sm:gap-2">
+                <Link
+                  to="/dinedex/staff-portal/orders"
+                  className={`
+                    px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border text-xs sm:text-sm font-medium transition-colors
+                    border-gray-300 text-gray-700 bg-white hover:bg-gray-50
+                  `}
+                >
+                  View All →
+                </Link>
+              </div>
+              {/* Unified Tabs */}
+              <div className="border-b border-gray-200 bg-white">
+                <div className="flex gap-1 sm:gap-2 px-4 sm:px-5 md:px-6 pt-3 pb-2 overflow-x-auto">
                   <button
-                    onClick={() => setDeliveryTab('ready')}
+                    onClick={() => setDeliveryTab('all')}
                     className={`
-                      px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors
-                      ${deliveryTab === 'ready'
-                        ? 'bg-green-500 text-white'
+                      px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition-colors whitespace-nowrap
+                      ${deliveryTab === 'all'
+                        ? 'bg-blue-500 text-white'
                         : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}
                     `}
                   >
-                    Ready
+                    All Active ({orderItems.length})
+                  </button>
+                  <button
+                    onClick={() => setDeliveryTab('ready')}
+                    className={`
+                      px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition-colors whitespace-nowrap
+                      ${deliveryTab === 'ready'
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}
+                    `}
+                  >
+                    Ready ({readyOrders.length})
                   </button>
                   <button
                     onClick={() => setDeliveryTab('picked')}
                     className={`
-                      px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors
+                      px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition-colors whitespace-nowrap
                       ${deliveryTab === 'picked'
-                        ? 'bg-green-500 text-white'
+                        ? 'bg-blue-500 text-white'
                         : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}
                     `}
                   >
-                    Picked
+                    Picked ({pickedOrders.length})
                   </button>
                   {currentStaff?.id && (
                     <button
                       onClick={() => setDeliveryTab('my')}
                       className={`
-                        px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors
+                        px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition-colors whitespace-nowrap
                         ${deliveryTab === 'my'
-                          ? 'bg-green-500 text-white'
+                          ? 'bg-blue-500 text-white'
                           : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}
                       `}
                     >
-                      My Orders
+                      My Orders ({myOrders.length})
                     </button>
                   )}
                 </div>
               </div>
               <div className="max-h-96 overflow-y-auto divide-gray-100">
+                {deliveryTab === 'all' && (
+                  <>
+                    {orderItems.length === 0 ? (
+                      <div className="p-8 text-center text-gray-500">
+                        <svg
+                          className="w-12 h-12 mx-auto mb-2 text-gray-300"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                        <p className="text-sm">No active orders</p>
+                      </div>
+                    ) : (
+                      orderItems.map((order, idx) => (
+                        <div
+                          key={order.id}
+                          className={`
+                            p-3 md:p-4 transition-colors
+                            hover:bg-gray-50
+                            ${idx !== orderItems.length - 1 ? 'border-b border-gray-100' : ''}
+                          `}
+                        >
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center gap-2 flex-1 min-w-0">
+                              <span className="font-bold text-sm md:text-base truncate text-gray-900">{order.orderNumber}</span>
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] md:text-xs font-semibold border shrink-0 ${getStatusColor(order.status)}`}>
+                                {order.status}
+                              </span>
+                            </div>
+                            <span className={`font-bold text-sm md:text-base ${colors.text.primaryDark} ml-2 shrink-0`}>₹{order.total.toLocaleString()}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-xs md:text-sm text-gray-600">
+                            <span className="truncate flex-1">
+                              {order.table || order.customer || 'Takeaway'} • {order.items} items
+                            </span>
+                            <span className="text-[10px] md:text-xs ml-2 shrink-0">{order.time}</span>
+                          </div>
+                          {order.status === 'ready' && (checkPermission('tables') || hasPermission('payments', 'create')) && (
+                            <button 
+                              onClick={() => {
+                                if (hasPermission('payments', 'create')) {
+                                  handleProcessPayment(order.id)
+                                } else {
+                                  handleServeOrder(order.id)
+                                }
+                              }}
+                              disabled={isServingOrder && servingOrderId === order.id}
+                              className="mt-3 w-full py-2.5 md:py-2 bg-green-600 hover:bg-green-700 active:bg-green-800 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-semibold rounded-lg text-xs md:text-sm transition-all touch-manipulation"
+                            >
+                              {isServingOrder && servingOrderId === order.id 
+                                ? 'Serving...' 
+                                : (hasPermission('payments', 'create') ? 'Process Payment' : 'Serve Order')
+                              }
+                            </button>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </>
+                )}
                 {deliveryTab === 'ready' && (
                   <ReadyOrdersGrid
                     orders={readyOrders}
@@ -1059,89 +1340,6 @@ const StaffDashboard = () => {
           )}
 
           {/* Orders Widget - clean layout */}
-          {checkPermission('orders') && (
-            <div
-              className={`
-                rounded-3xl border shadow-sm overflow-hidden
-                bg-white border-gray-200
-              `}
-            >
-              <div
-                className={`
-                  p-3 md:p-4 flex items-center justify-between border-b
-                  bg-gray-50 border-gray-200
-                `}
-              >
-                <div className="flex items-center gap-2 md:gap-3">
-                  <div className={`w-8 h-8 md:w-9 md:h-9 ${colors.bg.primaryLighter} ${colors.text.primaryDark} rounded-lg flex items-center justify-center`}>
-                    <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h2 className="font-semibold text-lg text-gray-900">Active Orders</h2>
-                    <p className="text-xs text-gray-500">Live order overview</p>
-                  </div>
-                </div>
-                <Link
-                  to="/dinedex/staff-portal/orders"
-                  className={`
-                    px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border text-xs sm:text-sm font-medium transition-colors
-                    border-gray-300 text-gray-700 bg-white hover:bg-gray-50
-                  `}
-                >
-                  View All →
-                </Link>
-              </div>
-              <div className="max-h-96 overflow-y-auto">
-                {orderItems.length === 0 ? (
-                  <div className="p-8 text-center text-gray-500">
-                    <svg
-                      className="w-12 h-12 mx-auto mb-2 text-gray-300"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                    </svg>
-                    <p className="text-sm">No active orders</p>
-                  </div>
-                ) : (
-                  orderItems.map((order, idx) => (
-                    <div
-                      key={order.id}
-                      className={`
-                        p-3 md:p-4 transition-colors
-                        hover:bg-gray-50
-                        ${idx !== orderItems.length - 1 ? 'border-b border-gray-100' : ''}
-                      `}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2 flex-1 min-w-0">
-                          <span className="font-bold text-sm md:text-base truncate text-gray-900">{order.orderNumber}</span>
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] md:text-xs font-semibold border shrink-0 ${getStatusColor(order.status)}`}>
-                            {order.status}
-                          </span>
-                        </div>
-                        <span className={`font-bold text-sm md:text-base ${colors.text.primaryDark} ml-2 shrink-0`}>रू{order.total.toLocaleString()}</span>
-                      </div>
-                      <div className="flex items-center justify-between text-xs md:text-sm text-gray-600">
-                        <span className="truncate flex-1">
-                          {order.table || order.customer || 'Takeaway'} • {order.items} items
-                        </span>
-                        <span className="text-[10px] md:text-xs ml-2 shrink-0">{order.time}</span>
-                      </div>
-                      {order.status === 'ready' && (checkPermission('tables') || hasPermission('payments', 'create')) && (
-                        <button className="mt-3 w-full py-2.5 md:py-2 bg-green-600 hover:bg-green-700 active:bg-green-800 text-white font-semibold rounded-lg text-xs md:text-sm transition-all touch-manipulation">
-                          {hasPermission('payments', 'create') ? 'Process Payment' : 'Serve Order'}
-                        </button>
-                      )}
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          )}
 
           {/* Delivery Widget - only when needed, neutral styling */}
           {checkPermission('delivery') && (

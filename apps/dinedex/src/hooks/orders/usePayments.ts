@@ -241,7 +241,7 @@ export function usePayments({ restaurantId }: UseOrdersOptions) {
       }
       
       try {
-        setError(message)
+      setError(message)
       } catch {
         // Ignore setError failures
       }
@@ -257,7 +257,7 @@ export function usePayments({ restaurantId }: UseOrdersOptions) {
       }
     } finally {
       try {
-        setIsLoading(false)
+      setIsLoading(false)
       } catch {
         // Ignore setIsLoading failures
       }

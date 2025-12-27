@@ -50,14 +50,82 @@ export const TableSessionModal = ({
     const fetchSessionData = async () => {
       setIsLoading(true)
       try {
-        // Fetch session
+        // Fetch session - use maybeSingle() to handle missing sessions gracefully
         const { data: sessionData, error: sessionError } = await supabase
           .from('table_sessions')
           .select('*')
           .eq('id', sessionId)
-          .single()
+          .maybeSingle()
 
-        if (sessionError) throw sessionError
+        // Handle session error (only throw if it's not a "no rows" error)
+        if (sessionError) {
+          // PGRST116 means no session found - this is okay, just set to null
+          if (sessionError.code !== 'PGRST116') {
+            throw sessionError
+          }
+          // No session found - try to fetch orders by table_id as fallback
+          setSession(null)
+          if (tableId) {
+            const { data: ordersData, error: ordersError } = await supabase
+              .from('orders')
+              .select(`
+                *,
+                order_items (
+                  id,
+                  item_name,
+                  quantity,
+                  total_price
+                )
+              `)
+              .eq('table_id', tableId)
+              .order('created_at', { ascending: false })
+
+            if (ordersError) {
+              if (import.meta.env.DEV) {
+                console.warn('Error fetching orders by table_id:', ordersError)
+              }
+            } else {
+              setOrders((ordersData as OrderWithItems[]) || [])
+            }
+          } else {
+            setOrders([])
+          }
+          return
+        }
+
+        // If no session data, handle gracefully
+        if (!sessionData) {
+          setSession(null)
+          // Try to fetch orders by table_id as fallback
+          if (tableId) {
+            const { data: ordersData, error: ordersError } = await supabase
+              .from('orders')
+              .select(`
+                *,
+                order_items (
+                  id,
+                  item_name,
+                  quantity,
+                  total_price
+                )
+              `)
+              .eq('table_id', tableId)
+              .order('created_at', { ascending: false })
+
+            if (ordersError) {
+              if (import.meta.env.DEV) {
+                console.warn('Error fetching orders by table_id:', ordersError)
+              }
+            } else {
+              setOrders((ordersData as OrderWithItems[]) || [])
+            }
+          } else {
+            setOrders([])
+          }
+          return
+        }
+
+        // Session exists - set it and fetch orders
         setSession(sessionData as TableSession)
 
         // Fetch orders for this session
@@ -80,6 +148,9 @@ export const TableSessionModal = ({
       } catch (error) {
         console.error('Error fetching session data:', error)
         toast.error('Failed to load session data', error instanceof Error ? error.message : 'Unknown error')
+        // Set empty state on error
+        setSession(null)
+        setOrders([])
       } finally {
         setIsLoading(false)
       }

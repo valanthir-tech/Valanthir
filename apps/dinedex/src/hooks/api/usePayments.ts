@@ -27,6 +27,17 @@ interface ProcessPaymentData {
   markOrderCompleted?: boolean
 }
 
+/**
+ * Payment processing result structure
+ * Distinguishes between payment success and order completion success
+ */
+export interface PaymentResult {
+  paymentProcessed: boolean
+  orderCompleted: boolean
+  payment: Payment | null
+  error?: string
+}
+
 // ============================================================================
 // HOOK
 // ============================================================================
@@ -42,7 +53,7 @@ export function usePayments({ restaurantId }: UsePaymentsOptions) {
 
   const processPayment = useCallback(async (
     paymentData: ProcessPaymentData
-  ): Promise<Payment | null> => {
+  ): Promise<PaymentResult | null> => {
     if (!restaurantId) {
       setError('Restaurant ID is required')
       return null
@@ -118,34 +129,60 @@ export function usePayments({ restaurantId }: UsePaymentsOptions) {
         throw new Error(`Payment failed: ${rpcError.message}`)
       }
 
-      if (!rpcResult || !rpcResult.success) {
+      // Handle complete failure (payment not processed)
+      if (!rpcResult || (!rpcResult.success && rpcResult.paymentProcessed === false)) {
         const errorMsg = rpcResult?.error || 'Payment processing failed'
         throw new Error(errorMsg)
       }
 
-      // Return payment data directly from RPC (avoids RLS issues)
-      if (rpcResult.payment) {
-        return rpcResult.payment as Payment
+      // Transform RPC response to PaymentResult
+      // Handle both new structure (with paymentProcessed/orderCompleted) and old structure (backward compat)
+      const paymentResult: PaymentResult = {
+        paymentProcessed: rpcResult.paymentProcessed ?? (rpcResult.success && !!rpcResult.payment_id),
+        orderCompleted: rpcResult.orderCompleted ?? false,
+        payment: rpcResult.payment ? (rpcResult.payment as Payment) : null,
+        error: rpcResult.error
       }
 
-      // Fallback: construct payment object from RPC result
-      return {
-        id: rpcResult.payment_id,
-        restaurant_id: restaurantId,
-        order_id: paymentData.orderId,
-        payment_method: paymentData.paymentMethod,
-        amount: paymentData.amount,
-        tender_amount: paymentData.tenderAmount || null,
-        change_amount: paymentData.changeAmount || null,
-        reference_number: paymentData.referenceNumber || null,
-        provider_transaction_id: paymentData.providerTransactionId || null,
-        received_by: receivedByStaffId,
-        notes: paymentData.notes || null,
-        status: 'completed',
-        paid_at: new Date().toISOString(),
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      } as Payment
+      // If payment object missing but payment_id exists, fetch it (backward compat or fallback)
+      if (!paymentResult.payment && rpcResult.payment_id) {
+        const { data: payment, error: fetchError } = await supabase
+          .from('payments')
+          .select('*')
+          .eq('id', rpcResult.payment_id)
+          .single()
+        
+        if (fetchError) {
+          console.error('Failed to fetch payment:', fetchError)
+          // Payment was created but can't fetch it - still return partial success
+          paymentResult.payment = null
+        } else {
+          paymentResult.payment = payment as Payment
+        }
+      }
+
+      // If still no payment object but payment was processed, construct from RPC result (last resort)
+      if (!paymentResult.payment && paymentResult.paymentProcessed && rpcResult.payment_id) {
+        paymentResult.payment = {
+          id: rpcResult.payment_id,
+          restaurant_id: restaurantId,
+          order_id: paymentData.orderId,
+          payment_method: paymentData.paymentMethod,
+          amount: paymentData.amount,
+          tender_amount: paymentData.tenderAmount || null,
+          change_amount: paymentData.changeAmount || null,
+          reference_number: paymentData.referenceNumber || null,
+          provider_transaction_id: paymentData.providerTransactionId || null,
+          received_by: receivedByStaffId,
+          notes: paymentData.notes || null,
+          status: 'completed',
+          paid_at: new Date().toISOString(),
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        } as Payment
+      }
+
+      return paymentResult
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to process payment'
       setError(message)

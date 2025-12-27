@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { useRestaurantData } from '@/contexts/RestaurantDataContext'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
-import { useOrders, usePayments, useInvoices } from '@/hooks/api'
+import { useOrders, usePayments, useInvoices, type PaymentResult } from '@/hooks/api'
 import { useToast } from '@/contexts/ToastContext'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
 import { ActionButton, Loader } from '@/components/ui'
@@ -467,19 +467,9 @@ const POS = () => {
         return
       }
 
-      // Validate paymentResult structure
-      if (typeof paymentResult !== 'object' || !('paymentProcessed' in paymentResult)) {
-        const errorMessage = 'Payment processing failed: Invalid response format'
-        setCompletionError(errorMessage)
-        toast.error(errorMessage)
-        soundEffects.playError()
-        console.error('Payment processing error: Invalid paymentResult structure:', paymentResult)
-        return
-      }
-
-      // Handle payment result with state guard validation
+      // Handle payment result - structure is guaranteed by usePayments
       if (paymentResult.paymentProcessed && paymentResult.payment) {
-        // Payment was processed
+        // Payment was processed successfully
         if (!paymentResult.orderCompleted && paymentResult.error) {
           // Payment succeeded but order completion failed
           setCompletionError(paymentResult.error)
@@ -493,7 +483,7 @@ const POS = () => {
 
         const payment = paymentResult.payment
 
-      if (payment) {
+        if (payment) {
         // Generate invoice HTML and save to database
         try {
           const billPaymentMethod: 'cash' | 'card' | 'digital' | 'bank' = 
@@ -551,20 +541,29 @@ const POS = () => {
           // Don't fail payment if invoice save fails
         }
 
-        toast.success('Payment processed successfully!')
-        soundEffects.playSuccess()
+          toast.success('Payment processed successfully!')
+          soundEffects.playSuccess()
           
           // Only close modal if order was completed successfully
           if (paymentResult.orderCompleted) {
-        setShowPaymentCheckout(false)
-        setSelectedOrderForPayment(null)
+            setShowPaymentCheckout(false)
+            setSelectedOrderForPayment(null)
             setCompletionError(null)
           }
           
-        // Refresh orders
+          // Refresh orders
+          await handleRefreshOrders()
+          await refreshOrders()
+        }
+      } else if (paymentResult.paymentProcessed && !paymentResult.payment) {
+        // Payment was processed but payment object is missing (shouldn't happen, but handle gracefully)
+        const errorMessage = paymentResult.error || 'Payment processed but payment details unavailable'
+        setCompletionError(errorMessage)
+        toast.warning('Payment processed, but unable to retrieve payment details', errorMessage)
+        soundEffects.playError()
+        // Refresh orders to get updated state
         await handleRefreshOrders()
         await refreshOrders()
-        }
       } else {
         // Payment failed completely
         const errorMessage = paymentResult.error || paymentError || 'Failed to process payment'

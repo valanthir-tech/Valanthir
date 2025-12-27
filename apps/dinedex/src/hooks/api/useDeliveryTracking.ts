@@ -323,6 +323,7 @@ export function useDeliveryTracking({
     setError(null)
 
     try {
+      // Fetch orders with tracking status ready_for_pickup
       const { data: trackingRecords, error: trackingError } = await supabase
         .from('order_delivery_tracking')
         .select('*')
@@ -332,32 +333,68 @@ export function useDeliveryTracking({
 
       if (trackingError) throw trackingError
 
-      if (!trackingRecords || trackingRecords.length === 0) {
-        setReadyOrders([])
-        return []
+      // Fetch orders with details from tracking
+      let ordersWithTracking: OrderWithDeliveryTracking[] = []
+      if (trackingRecords && trackingRecords.length > 0) {
+        const orderIds = trackingRecords.map(t => t.order_id)
+        const { data: orders, error: ordersError } = await supabase
+          .from('orders')
+          .select(`
+            *,
+            table:tables(table_number, name),
+            order_items(id, item_name, quantity, status)
+          `)
+          .in('id', orderIds)
+
+        if (ordersError) throw ordersError
+
+        // Combine orders with tracking data
+        ordersWithTracking = (orders || []).map(order => {
+          const tracking = trackingRecords.find(t => t.order_id === order.id)
+          return {
+            ...order,
+            delivery_tracking: tracking || null,
+          } as OrderWithDeliveryTracking
+        })
       }
 
-      // Fetch orders with details
-      const orderIds = trackingRecords.map(t => t.order_id)
-      const { data: orders, error: ordersError } = await supabase
+      // Also fetch orders with status='ready' that don't have tracking records
+      // This ensures orders are visible even if tracking wasn't created
+      const trackedOrderIds = trackingRecords?.map(t => t.order_id) || []
+      let readyOrdersWithoutTracking: any[] = []
+      
+      // Fetch all orders with status='ready'
+      const { data: allReadyOrders, error: readyOrdersError } = await supabase
         .from('orders')
         .select(`
           *,
           table:tables(table_number, name),
           order_items(id, item_name, quantity, status)
         `)
-        .in('id', orderIds)
+        .eq('restaurant_id', restaurantId)
+        .eq('status', 'ready')
+      
+      if (readyOrdersError) {
+        // Don't throw - just log and continue with tracking orders
+        if (import.meta.env.DEV) {
+          console.warn('Error fetching ready orders without tracking:', readyOrdersError)
+        }
+      } else if (allReadyOrders && allReadyOrders.length > 0) {
+        // Filter out orders that already have tracking records
+        readyOrdersWithoutTracking = allReadyOrders.filter(order => 
+          !trackedOrderIds.includes(order.id)
+        )
+      }
 
-      if (ordersError) throw ordersError
-
-      // Combine orders with tracking data
-      const ordersWithTracking = (orders || []).map(order => {
-        const tracking = trackingRecords.find(t => t.order_id === order.id)
-        return {
+      // Add orders without tracking (they're ready but no tracking record exists)
+      if (readyOrdersWithoutTracking && readyOrdersWithoutTracking.length > 0) {
+        const ordersWithoutTracking = readyOrdersWithoutTracking.map(order => ({
           ...order,
-          delivery_tracking: tracking || null,
-        } as OrderWithDeliveryTracking
-      })
+          delivery_tracking: null,
+        } as OrderWithDeliveryTracking))
+        
+        ordersWithTracking = [...ordersWithTracking, ...ordersWithoutTracking]
+      }
 
       setReadyOrders(ordersWithTracking)
       return ordersWithTracking

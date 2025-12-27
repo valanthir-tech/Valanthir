@@ -521,7 +521,9 @@ export default function StaffPage() {
           }
         }
       } catch (err) {
-        console.log('Could not fetch invitation data:', err)
+        if (import.meta.env.DEV) {
+          console.log('Could not fetch invitation data:', err)
+        }
         // Continue without invitation data - not a critical error
       }
 
@@ -549,7 +551,11 @@ export default function StaffPage() {
               }
             })
           ).then(() => fetchActivityLogs())
-            .catch((err: unknown) => console.log('Activity logging not available:', err))
+            .catch((err: unknown) => {
+              if (import.meta.env.DEV) {
+                console.log('Activity logging not available:', err)
+              }
+            })
         }
 
         toast.success('Role assigned successfully!')
@@ -626,7 +632,11 @@ export default function StaffPage() {
               }
             })
           ).then(() => fetchActivityLogs())
-            .catch((err: unknown) => console.log('Activity logging not available:', err))
+            .catch((err: unknown) => {
+              if (import.meta.env.DEV) {
+                console.log('Activity logging not available:', err)
+              }
+            })
         }
 
         toast.success('Invitation resent successfully!')
@@ -728,7 +738,9 @@ export default function StaffPage() {
             })
             .catch((err: unknown) => {
               // Silently fail - activity logging is optional
-              console.log('Activity logging not available:', err)
+              if (import.meta.env.DEV) {
+                console.log('Activity logging not available:', err)
+              }
             })
         }
 
@@ -776,7 +788,11 @@ export default function StaffPage() {
               }
             })
           ).then(() => fetchActivityLogs())
-            .catch((err: unknown) => console.log('Activity logging not available:', err))
+            .catch((err: unknown) => {
+              if (import.meta.env.DEV) {
+                console.log('Activity logging not available:', err)
+              }
+            })
         }
 
         toast.success('Pending staff removed successfully')
@@ -828,7 +844,11 @@ export default function StaffPage() {
               }
             })
           ).then(() => fetchActivityLogs())
-            .catch((err: unknown) => console.log('Activity logging not available:', err))
+            .catch((err: unknown) => {
+              if (import.meta.env.DEV) {
+                console.log('Activity logging not available:', err)
+              }
+            })
         }
 
         toast.success('Invitation deleted successfully')
