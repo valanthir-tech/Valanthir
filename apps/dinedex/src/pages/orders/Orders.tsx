@@ -82,6 +82,12 @@ const Orders = () => {
     )
   }
 
+  // Helper to check if order was created via QR code (customer-created)
+  // QR orders have staff_id = null, POS orders have staff_id set
+  const isQROrder = (order: Order) => {
+    return !order.staff_id // QR orders have null staff_id
+  }
+
   // Handle confirm QR order
   const handleConfirmQROrder = async (orderId: string) => {
     // Check authentication
@@ -947,8 +953,8 @@ const Orders = () => {
                         {order.status}
                       </span>
                       
-                      {/* QR Order Confirmation Button */}
-                      {hasPendingKOT(order.id) && order.status === 'pending' && (
+                      {/* QR Order Confirmation Button - Only show for QR orders (customer-created) */}
+                      {isQROrder(order) && hasPendingKOT(order.id) && order.status === 'pending' && (
                         <button
                           onClick={(e) => {
                             e.stopPropagation()

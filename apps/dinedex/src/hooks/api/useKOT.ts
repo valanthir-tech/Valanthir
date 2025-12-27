@@ -416,80 +416,6 @@ export function useKOT({ restaurantId, autoFetch = true, departmentId }: UseKOTO
   }, [])
 
   // ============================================================================
-  // MARK KOT AS READY (Creates delivery tracking)
-  // ============================================================================
-
-  const markKOTReady = useCallback(async (
-    kotId: string,
-    staffId?: string
-  ): Promise<boolean> => {
-    try {
-      // Get KOT with order info
-      const kot = kotList.find(k => k.id === kotId)
-      if (!kot || !kot.order_id) {
-        setError('KOT not found')
-        return false
-      }
-
-      // Update KOT status to completed
-      const success = await updateKOTStatus(kotId, 'completed', staffId)
-      if (!success) return false
-
-      // Create delivery tracking record
-      // Import useDeliveryTracking dynamically to avoid circular dependency
-      const { useDeliveryTracking } = await import('./useDeliveryTracking')
-      // We need to create tracking directly since we can't use the hook here
-      // Check if tracking already exists
-      const { data: existingTracking } = await supabase
-        .from('order_delivery_tracking')
-        .select('*')
-        .eq('order_id', kot.order_id)
-        .maybeSingle()
-
-      if (!existingTracking) {
-        // Create new tracking record
-        const { error: trackingError } = await supabase
-          .from('order_delivery_tracking')
-          .insert({
-            order_id: kot.order_id,
-            restaurant_id: restaurantId,
-            status: 'ready_for_pickup',
-          })
-
-        if (trackingError) {
-          console.error('Failed to create delivery tracking:', trackingError)
-          // Don't fail the whole operation - KOT is already marked as completed
-        }
-      } else {
-        // Update existing tracking to ready_for_pickup
-        const { error: trackingError } = await supabase
-          .from('order_delivery_tracking')
-          .update({
-            status: 'ready_for_pickup',
-            picked_up_by: null,
-            picked_up_at: null,
-            delivered_by: null,
-            delivered_at: null,
-            released_by: null,
-            released_at: null,
-            release_reason: null,
-          })
-          .eq('id', existingTracking.id)
-
-        if (trackingError) {
-          console.error('Failed to update delivery tracking:', trackingError)
-        }
-      }
-
-      return true
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to mark KOT as ready'
-      setError(message)
-      return false
-    }
-  }, [kotList, restaurantId, updateKOTStatus])
-
-  // ============================================================================
   // GET KOT STATS
   // ============================================================================
 
@@ -548,7 +474,6 @@ export function useKOT({ restaurantId, autoFetch = true, departmentId }: UseKOTO
     fetchKOT,
     createKOT,
     updateKOTStatus,
-    markKOTReady,
     markAsPrinted,
     getKOTStats,
   }

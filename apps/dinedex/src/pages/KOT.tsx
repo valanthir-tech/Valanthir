@@ -4,9 +4,10 @@ import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState, Loader } fro
 import { FilterBar, FilterSelect } from '@/components/ui/FilterBar'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useCurrentUser } from '@/hooks/useCurrentUser'
-import { useKOT, useOrders } from '@/hooks/api'
+import { useKOT, useOrders, useNotifications } from '@/hooks/api'
 import { usePrint } from '../hooks/usePrint'
 import { useToast } from '@/contexts/ToastContext'
+import { supabase } from '@/lib/supabase'
 import { generateKOTLayoutHTML, getKOTLayoutStructure, type KOTLayoutData, type KOTLayoutSettings } from '../utils/kotLayoutUtils'
 
 // Types for KOT items
@@ -100,7 +101,6 @@ const KOT = () => {
     isLoading: kotLoading, 
     fetchKOT, 
     updateKOTStatus,
-    markKOTReady,
     markAsPrinted,
     getKOTStats 
   } = useKOT({ 
@@ -125,6 +125,11 @@ const KOT = () => {
     updateOrderStatus,
     isLoading: ordersLoading 
   } = useOrders({ restaurantId })
+
+  // Use Notifications hook for waiter notifications
+  const { createNotification } = useNotifications({
+    restaurantId: currentRestaurant?.id,
+  })
 
   const [filterStatus, setFilterStatus] = useState<string>('all')
   const [filterCategory, setFilterCategory] = useState<string>('all')
@@ -255,36 +260,116 @@ const KOT = () => {
       }
     }
 
+    // Update KOT status to completed (this also updates order to 'ready')
     const success = await updateKOTStatus(kotId, 'completed', currentUser.id || undefined)
-    if (success) {
-      fetchKOT()
-    }
-  }, [updateKOTStatus, fetchKOT, currentUser])
-
-  const handleMarkReady = useCallback(async (kotId: string) => {
-    // Check authentication
-    if (!currentUser.isAuthenticated) {
+    if (!success) {
+      toast.error('Failed to mark order as completed')
       return
     }
 
-    // Check permissions (staff only)
-    if (currentUser.type === 'staff') {
-      if (!currentUser.canPerformAction('kot', 'mark_ready')) {
-        return
+    // Get KOT with order info
+    const kot = kotList.find(k => k.id === kotId)
+    if (!kot?.order_id || !currentRestaurant?.id) {
+      fetchKOT()
+      return
+    }
+
+    // Get order details
+    const { data: order } = await supabase
+      .from('orders')
+      .select('order_type, order_number, table:tables(table_number, name)')
+      .eq('id', kot.order_id)
+      .single()
+
+    if (!order) {
+      fetchKOT()
+      return
+    }
+
+    // For delivery/takeaway orders, create/update delivery tracking
+    if (order.order_type === 'delivery' || order.order_type === 'takeaway') {
+      const { data: existingTracking } = await supabase
+        .from('order_delivery_tracking')
+        .select('*')
+        .eq('order_id', kot.order_id)
+        .maybeSingle()
+
+      if (!existingTracking) {
+        await supabase
+          .from('order_delivery_tracking')
+          .insert({
+            order_id: kot.order_id,
+            restaurant_id: currentRestaurant.id,
+            status: 'ready_for_pickup',
+          })
+      } else {
+        await supabase
+          .from('order_delivery_tracking')
+          .update({
+            status: 'ready_for_pickup',
+            picked_up_by: null,
+            picked_up_at: null,
+            delivered_by: null,
+            delivered_at: null,
+            released_by: null,
+            released_at: null,
+            release_reason: null,
+          })
+          .eq('id', existingTracking.id)
       }
     }
 
-    const success = await markKOTReady(kotId, currentUser.id || undefined)
-    if (success) {
-      fetchKOT()
-      // Show success message
-      if (window.confirm) {
-        alert('Order marked as ready! Waiters have been notified.')
+    // MANDATORY: Notify ALL waiters using permission matrix
+    try {
+      // Get waiter role ID from roles table
+      const { data: waiterRole } = await supabase
+        .from('roles')
+        .select('id')
+        .eq('name', 'Waiter')
+        .maybeSingle()
+
+      if (waiterRole) {
+        // Get all active waiters for this restaurant
+        const { data: waiters } = await supabase
+          .from('staff')
+          .select('id, user_id')
+          .eq('restaurant_id', currentRestaurant.id)
+          .eq('role_id', waiterRole.id)
+          .eq('status', 'active')
+
+        if (waiters && waiters.length > 0) {
+          const orderNumber = order.order_number || 'Order'
+          const tableInfo = order.table?.table_number
+            ? `Table ${order.table.table_number}`
+            : order.order_type === 'delivery'
+              ? 'Delivery'
+              : 'Takeaway'
+
+          // Create notifications for ALL waiters
+          for (const waiter of waiters) {
+            await createNotification({
+              title: 'New Order Ready',
+              message: `${orderNumber} is ready for pickup (${tableInfo})`,
+              type: 'order_ready',
+              priority: 'high',
+              action_url: '/dinedex/staff-portal/dashboard',
+              action_data: { order_id: kot.order_id },
+              user_id: waiter.user_id || waiter.id,
+              restaurant_id: currentRestaurant.id,
+            })
+          }
+        }
       }
-    } else {
-      alert('Failed to mark order as ready. Please try again.')
+    } catch (error) {
+      console.error('Failed to notify waiters:', error)
+      // Don't fail the whole operation, but log the error
     }
-  }, [markKOTReady, fetchKOT, currentUser])
+
+    // Show success message
+    toast.success('Order marked as ready! Waiters have been notified.')
+    fetchKOT()
+  }, [updateKOTStatus, fetchKOT, currentUser, kotList, currentRestaurant, createNotification, toast])
+
 
   const handlePrintKOT = useCallback(async (kotId: string) => {
     // Find the KOT data
@@ -711,15 +796,14 @@ const KOT = () => {
                       </button>
                     )}
                     {kot.status === 'completed' && (
-                      <button
-                        onClick={() => handleMarkReady(kot.kotId)}
-                        className="w-full px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors font-medium flex items-center justify-center gap-2"
-                      >
+                      <div className="w-full px-3 py-2 bg-green-100 text-green-700 rounded-lg text-center font-semibold flex items-center justify-center gap-2">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                         </svg>
-                        Mark Ready for Pickup
-                      </button>
+                        {kot.orderType === 'delivery' || kot.orderType === 'takeaway' 
+                          ? 'Ready for Pickup' 
+                          : 'Ready to Serve'}
+                      </div>
                     )}
                     {kot.status === 'served' && (
                       <div className="w-full px-3 py-2 bg-emerald-100 text-emerald-700 rounded-lg text-center font-semibold flex items-center justify-center gap-2">
