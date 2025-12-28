@@ -525,7 +525,7 @@ const MenuManagement = () => {
               </svg>
             }
             label="Avg Price"
-            value={`रू${menuStats.avgPrice}`}
+            value={`Rs. ${menuStats.avgPrice}`}
             iconBg="bg-gradient-to-br from-blue-500 to-indigo-600"
           />
         </div>
@@ -726,7 +726,7 @@ const MenuManagement = () => {
                   <div className="flex items-center justify-between mb-4">
                     <div>
                       <div className="text-xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
-                        रू{item.price}
+                        Rs. {item.price}
                       </div>
                       {item.prep_time_minutes && (
                         <div className="text-xs text-gray-400">
@@ -929,7 +929,7 @@ const MenuManagement = () => {
                       </div>
                       <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-2">
-                          Price (रू) <span className="text-red-500">*</span>
+                          Price (Rs. ) <span className="text-red-500">*</span>
                         </label>
                         <input
                           type="number"
@@ -1309,7 +1309,7 @@ const MenuManagement = () => {
                                     <h4 className="font-semibold text-gray-900">{addon.name}</h4>
                                     <p className="text-sm text-gray-500">
                                       {addon.category && <span className="capitalize">{addon.category}</span>}
-                                      {addon.price > 0 && <span className="ml-2">• रू{addon.price}</span>}
+                                      {addon.price > 0 && <span className="ml-2">• Rs. {addon.price}</span>}
                                       {addon.price === 0 && <span className="ml-2 text-green-600">• FREE</span>}
                                     </p>
                                   </div>
@@ -1385,7 +1385,7 @@ const MenuManagement = () => {
                                       </div>
                                       <div>
                                         <label className="block text-xs font-medium text-gray-700 mb-1">
-                                          Price Override (रू)
+                                          Price Override (Rs. )
                                         </label>
                                         <input
                                           type="number"

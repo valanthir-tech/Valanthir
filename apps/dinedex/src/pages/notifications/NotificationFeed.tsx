@@ -231,7 +231,7 @@ const NotificationFeed = () => {
                               )}
                               {actionData.amount && (
                                 <span className="px-2 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-lg">
-                                  रू {actionData.amount.toLocaleString()}
+                                  Rs. {actionData.amount.toLocaleString()}
                                 </span>
                               )}
                               {actionData.customerName && (

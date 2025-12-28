@@ -188,7 +188,7 @@ export default function JournalVoucher() {
           <StatsCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>}
             label="Total Debit"
-            value={`रू ${stats.totalDebit.toLocaleString()}`}
+            value={`Rs. ${stats.totalDebit.toLocaleString()}`}
             trend="Debit side"
             trendType="neutral"
             iconBg="bg-gradient-to-br from-blue-500 to-blue-600"
@@ -196,7 +196,7 @@ export default function JournalVoucher() {
           <StatsCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" /></svg>}
             label="Total Credit"
-            value={`रू ${stats.totalCredit.toLocaleString()}`}
+            value={`Rs. ${stats.totalCredit.toLocaleString()}`}
             trend="Credit side"
             trendType="neutral"
             iconBg="bg-gradient-to-br from-orange-500 to-orange-600"
@@ -270,8 +270,8 @@ export default function JournalVoucher() {
                           <th className="text-left py-3 px-3 text-xs font-semibold text-gray-600">Account Name</th>
                           <th className="text-left py-3 px-3 text-xs font-semibold text-gray-600">Type</th>
                           <th className="text-left py-3 px-3 text-xs font-semibold text-gray-600">Narration</th>
-                          <th className="text-right py-3 px-3 text-xs font-semibold text-gray-600">Debit (रू)</th>
-                          <th className="text-right py-3 px-3 text-xs font-semibold text-gray-600">Credit (रू)</th>
+                          <th className="text-right py-3 px-3 text-xs font-semibold text-gray-600">Debit (Rs. )</th>
+                          <th className="text-right py-3 px-3 text-xs font-semibold text-gray-600">Credit (Rs. )</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-100">
@@ -296,8 +296,8 @@ export default function JournalVoucher() {
                       <tfoot>
                         <tr className="bg-gray-50 font-bold border-t-2 border-gray-300">
                           <td colSpan={3} className="py-3 px-3 text-right">Total:</td>
-                          <td className="py-3 px-3 text-right text-blue-600">रू {entry.totalDebit.toLocaleString()}</td>
-                          <td className="py-3 px-3 text-right text-orange-600">रू {entry.totalCredit.toLocaleString()}</td>
+                          <td className="py-3 px-3 text-right text-blue-600">Rs. {entry.totalDebit.toLocaleString()}</td>
+                          <td className="py-3 px-3 text-right text-orange-600">Rs. {entry.totalCredit.toLocaleString()}</td>
                         </tr>
                       </tfoot>
                     </table>

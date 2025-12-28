@@ -38,7 +38,7 @@ export const HorizontalBarChart = ({
                   isHovered ? 'text-gray-900 scale-105' : 'text-gray-600'
                 }`}>
                   {typeof item.value === 'number' && item.value >= 1000 
-                    ? `रू${item.value.toLocaleString()}`
+                    ? `Rs. ${item.value.toLocaleString()}`
                     : item.value.toLocaleString()
                   }
                 </span>

@@ -787,7 +787,7 @@ const StaffDashboard = () => {
     },
     { 
       label: "Today's Sales", 
-      value: `रू${(stats?.todaySales || 0).toLocaleString()}`, 
+      value: `Rs. ${(stats?.todaySales || 0).toLocaleString()}`, 
       icon: (
         <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -1195,7 +1195,7 @@ const StaffDashboard = () => {
                                 {order.status}
                               </span>
                             </div>
-                            <span className={`font-bold text-sm md:text-base ${colors.text.primaryDark} ml-2 shrink-0`}>₹{order.total.toLocaleString()}</span>
+                            <span className={`font-bold text-sm md:text-base ${colors.text.primaryDark} ml-2 shrink-0`}>Rs. {order.total.toLocaleString()}</span>
                           </div>
                           <div className="flex items-center justify-between text-xs md:text-sm text-gray-600">
                             <span className="truncate flex-1">
@@ -1430,7 +1430,7 @@ const StaffDashboard = () => {
                           border-gray-200
                         `}
                       >
-                        <span className="font-bold text-sm md:text-base text-purple-600">रू{delivery.total.toLocaleString()}</span>
+                        <span className="font-bold text-sm md:text-base text-purple-600">Rs. {delivery.total.toLocaleString()}</span>
                         {delivery.status === 'assigned' && (
                           <button className={`px-3 md:px-4 py-2.5 md:py-2 ${colors.button.primary} font-semibold rounded-lg text-xs md:text-sm transition-all touch-manipulation`}>
                             Pick Up
@@ -1488,7 +1488,7 @@ const StaffDashboard = () => {
                       bg-green-50 border-green-200
                     `}
                   >
-                    <div className="text-2xl md:text-3xl font-bold text-green-600">रू52,400</div>
+                    <div className="text-2xl md:text-3xl font-bold text-green-600">Rs. 52,400</div>
                     <div className="text-xs text-green-600 mt-1">Total Collected</div>
                   </div>
                   <div
@@ -1516,7 +1516,7 @@ const StaffDashboard = () => {
                       </div>
                       <span className="text-sm font-medium text-gray-700">Cash</span>
                     </div>
-                    <span className="font-bold text-gray-900">रू32,150</span>
+                    <span className="font-bold text-gray-900">Rs. 32,150</span>
                   </div>
                   <div
                     className={`
@@ -1532,7 +1532,7 @@ const StaffDashboard = () => {
                       </div>
                       <span className="text-sm font-medium text-gray-700">Card</span>
                     </div>
-                    <span className="font-bold text-gray-900">रू15,250</span>
+                    <span className="font-bold text-gray-900">Rs. 15,250</span>
                   </div>
                   <div
                     className={`
@@ -1548,7 +1548,7 @@ const StaffDashboard = () => {
                       </div>
                       <span className="text-sm font-medium text-gray-700">Digital Wallet</span>
                     </div>
-                    <span className="font-bold text-gray-900">रू5,000</span>
+                    <span className="font-bold text-gray-900">Rs. 5,000</span>
                   </div>
                 </div>
               </div>

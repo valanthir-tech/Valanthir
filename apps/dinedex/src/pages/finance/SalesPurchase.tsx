@@ -167,13 +167,13 @@ export default function SalesPurchase() {
           <StatsCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>}
             label={activeTab === 'sale' ? 'Total Sales' : 'Total Purchases'}
-            value={`रू ${currentStats.total.toLocaleString()}`}
+            value={`Rs. ${currentStats.total.toLocaleString()}`}
             iconBg={activeTab === 'sale' ? 'bg-gradient-to-br from-green-500 to-emerald-600' : 'bg-gradient-to-br from-blue-500 to-blue-600'}
           />
           <StatsCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Paid Amount"
-            value={`रू ${currentStats.paid.toLocaleString()}`}
+            value={`Rs. ${currentStats.paid.toLocaleString()}`}
             trend="Received"
             trendType="neutral"
             iconBg="bg-gradient-to-br from-teal-500 to-cyan-600"
@@ -181,7 +181,7 @@ export default function SalesPurchase() {
           <StatsCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Due Amount"
-            value={`रू ${currentStats.due.toLocaleString()}`}
+            value={`Rs. ${currentStats.due.toLocaleString()}`}
             trend={currentStats.due > 0 ? 'Outstanding' : undefined}
             trendType="neutral"
             iconBg="bg-gradient-to-br from-yellow-500 to-amber-600"
@@ -189,7 +189,7 @@ export default function SalesPurchase() {
           <StatsCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" /></svg>}
             label="Tax Collected"
-            value={`रू ${currentStats.tax.toLocaleString()}`}
+            value={`Rs. ${currentStats.tax.toLocaleString()}`}
             trend="VAT/GST (13%)"
             trendType="neutral"
             iconBg="bg-gradient-to-br from-orange-500 to-orange-600"
@@ -234,11 +234,11 @@ export default function SalesPurchase() {
                     <th className="text-left py-4 px-6 text-xs font-semibold text-gray-600">Date</th>
                     <th className="text-left py-4 px-6 text-xs font-semibold text-gray-600">Party</th>
                     <th className="text-left py-4 px-6 text-xs font-semibold text-gray-600">Phone</th>
-                    <th className="text-right py-4 px-6 text-xs font-semibold text-gray-600">Subtotal (रू)</th>
-                    <th className="text-right py-4 px-6 text-xs font-semibold text-gray-600">Tax (रू)</th>
-                    <th className="text-right py-4 px-6 text-xs font-semibold text-gray-600">Total (रू)</th>
-                    <th className="text-right py-4 px-6 text-xs font-semibold text-gray-600">Paid (रू)</th>
-                    <th className="text-right py-4 px-6 text-xs font-semibold text-gray-600">Due (रू)</th>
+                    <th className="text-right py-4 px-6 text-xs font-semibold text-gray-600">Subtotal (Rs. )</th>
+                    <th className="text-right py-4 px-6 text-xs font-semibold text-gray-600">Tax (Rs. )</th>
+                    <th className="text-right py-4 px-6 text-xs font-semibold text-gray-600">Total (Rs. )</th>
+                    <th className="text-right py-4 px-6 text-xs font-semibold text-gray-600">Paid (Rs. )</th>
+                    <th className="text-right py-4 px-6 text-xs font-semibold text-gray-600">Due (Rs. )</th>
                     <th className="text-center py-4 px-6 text-xs font-semibold text-gray-600">Status</th>
                     <th className="text-center py-4 px-6 text-xs font-semibold text-gray-600">Actions</th>
                   </tr>

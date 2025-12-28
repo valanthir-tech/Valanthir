@@ -169,7 +169,7 @@ const ServiceDineIn = () => {
               </svg>
             }
             label="Revenue"
-            value={isLoading ? '...' : `रू${totalAmount.toLocaleString()}`}
+            value={isLoading ? '...' : `Rs. ${totalAmount.toLocaleString()}`}
             iconBg="bg-gradient-to-br from-blue-500 to-indigo-600"
           />
           <StatsCard
@@ -179,7 +179,7 @@ const ServiceDineIn = () => {
               </svg>
             }
             label="Avg Order"
-            value={isLoading ? '...' : `रू${avgOrderValue}`}
+            value={isLoading ? '...' : `Rs. ${avgOrderValue}`}
             iconBg="bg-gradient-to-br from-purple-500 to-pink-600"
           />
         </div>
@@ -234,7 +234,7 @@ const ServiceDineIn = () => {
                   {/* Amount & Items */}
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-2xl font-bold text-orange-600">रू{order.amount.toLocaleString()}</p>
+                      <p className="text-2xl font-bold text-orange-600">Rs. {order.amount.toLocaleString()}</p>
                       <p className="text-xs text-gray-500">{order.items} items</p>
                     </div>
                     <div className="text-right">

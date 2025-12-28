@@ -41,7 +41,7 @@ const FAQSection = () => {
     },
     {
       question: 'What hardware is included in the Hard Setup?',
-      answer: 'Hard Setup includes a complete POS terminal, receipt printer, and cash drawer. All hardware is included in the रू30,000 setup fee.',
+      answer: 'Hard Setup includes a complete POS terminal, receipt printer, and cash drawer. All hardware is included in the Rs. 30,000 setup fee.',
     },
     {
       question: 'Can I upgrade from Soft Setup to Hard Setup later?',
@@ -49,7 +49,7 @@ const FAQSection = () => {
     },
     {
       question: 'Is there a contract period for the monthly subscription?',
-      answer: 'No long-term contracts required. Pay month-to-month at रू7,500. Cancel anytime with 30 days notice.',
+      answer: 'No long-term contracts required. Pay month-to-month at Rs. 7,500. Cancel anytime with 30 days notice.',
     },
     {
       question: 'What payment methods do you accept?',
@@ -253,7 +253,7 @@ const DineDexHome = () => {
                 <div className="grid grid-cols-3 gap-3 mb-6">
                   {[
                     { label: 'Orders', value: '156', change: '+12%', color: 'orange' },
-                    { label: 'Revenue', value: 'रू89K', change: '+23%', color: 'green' },
+                    { label: 'Revenue', value: 'Rs. 89K', change: '+23%', color: 'green' },
                     { label: 'Tables', value: '18/24', change: '75%', color: 'blue' },
                   ].map((item, i) => (
                     <div key={i} className="bg-gray-50 rounded-xl p-4">
@@ -305,7 +305,7 @@ const DineDexHome = () => {
                     </svg>
                   </div>
                   <div>
-                    <div className="text-sm font-medium text-gray-900">+रू12,500</div>
+                    <div className="text-sm font-medium text-gray-900">+Rs. 12,500</div>
                     <div className="text-xs text-gray-500">Today's Sales</div>
                   </div>
                 </div>
@@ -453,7 +453,7 @@ const DineDexHome = () => {
               
               <div className="mb-8">
                 <div className="flex items-baseline gap-1">
-                  <span className="text-5xl font-light text-gray-900">रू15,000</span>
+                  <span className="text-5xl font-light text-gray-900">Rs. 15,000</span>
                 </div>
                 <p className="text-sm text-gray-500 mt-2">One-time setup fee</p>
               </div>
@@ -499,7 +499,7 @@ const DineDexHome = () => {
               
               <div className="mb-8">
                 <div className="flex items-baseline gap-1">
-                  <span className="text-5xl font-light">रू30,000</span>
+                  <span className="text-5xl font-light">Rs. 30,000</span>
                 </div>
                 <p className="text-sm text-orange-100 mt-2">One-time setup fee</p>
               </div>
@@ -539,7 +539,7 @@ const DineDexHome = () => {
               
               <div className="mb-8">
                 <div className="flex items-baseline gap-1">
-                  <span className="text-5xl font-light text-gray-900">रू7,500</span>
+                  <span className="text-5xl font-light text-gray-900">Rs. 7,500</span>
                   <span className="text-gray-500">/mo</span>
                 </div>
                 <p className="text-sm text-gray-500 mt-2">Billed monthly</p>

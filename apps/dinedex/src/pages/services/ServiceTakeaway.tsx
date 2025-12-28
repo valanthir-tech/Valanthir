@@ -153,7 +153,7 @@ const ServiceTakeaway = () => {
           <StatsCard
             icon={<svg className="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Revenue"
-            value={isLoading ? '...' : `Rs.${totalRevenue.toLocaleString()}`}
+            value={isLoading ? '...' : `Rs. ${totalRevenue.toLocaleString()}`}
             iconBg="bg-gradient-to-br from-blue-500 to-indigo-600"
           />
           <StatsCard
@@ -207,7 +207,7 @@ const ServiceTakeaway = () => {
                   {/* Amount & Payment */}
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-2xl font-bold text-orange-600">Rs.{order.amount.toLocaleString()}</p>
+                      <p className="text-2xl font-bold text-orange-600">Rs. {order.amount.toLocaleString()}</p>
                       <p className="text-xs text-gray-500">{order.items} items</p>
                     </div>
                     <span className={`px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1 ${order.paymentStatus === 'paid' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>

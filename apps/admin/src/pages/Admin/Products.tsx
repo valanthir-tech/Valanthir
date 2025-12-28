@@ -27,7 +27,7 @@ const Products = () => {
       description: 'Complete restaurant management system',
       icon: '🍽️',
       color: 'from-orange-500 to-orange-600',
-      stats: { tenants: 6, revenue: 'NPR 59,500' }
+      stats: { tenants: 6, revenue: 'Rs. 59,500' }
     },
     {
       id: 'inventoriq',
@@ -35,7 +35,7 @@ const Products = () => {
       description: 'Smart inventory management solution',
       icon: '📦',
       color: 'from-blue-500 to-blue-600',
-      stats: { tenants: 3, revenue: 'NPR 18,000' }
+      stats: { tenants: 3, revenue: 'Rs. 18,000' }
     },
     {
       id: 'clientconnect',
@@ -43,7 +43,7 @@ const Products = () => {
       description: 'Customer relationship management',
       icon: '🤝',
       color: 'from-purple-500 to-purple-600',
-      stats: { tenants: 2, revenue: 'NPR 10,000' }
+      stats: { tenants: 2, revenue: 'Rs. 10,000' }
     },
   ]
 

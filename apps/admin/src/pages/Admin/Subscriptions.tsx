@@ -281,7 +281,7 @@ const Subscriptions = () => {
                 </div>
                 <div>
                   <span className="text-gray-500">Amount:</span>
-                  <div className="font-medium">NPR {((selectedSubscription.plan?.price || 0) / 100).toLocaleString()}</div>
+                  <div className="font-medium">Rs. {((selectedSubscription.plan?.price || 0) / 100).toLocaleString()}</div>
                 </div>
               </div>
             </div>

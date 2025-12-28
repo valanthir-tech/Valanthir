@@ -118,7 +118,7 @@ export const RecentOrdersTable = ({
                   <StatusBadge status={order.status} />
                 </td>
                 <td className="py-4 text-right">
-                  <span className="font-bold text-gray-800">रू{Math.round(getTotal(order)).toLocaleString()}</span>
+                  <span className="font-bold text-gray-800">Rs. {Math.round(getTotal(order)).toLocaleString()}</span>
                 </td>
               </tr>
             ))}

@@ -1110,7 +1110,7 @@ const POS = () => {
                     <div className="flex items-center justify-between pt-2 border-t border-gray-100">
                       <span className="text-xs text-gray-600">Total</span>
                        <span className="text-base md:text-lg font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent selection-visible">
-                         ₹{Number(order.total_amount).toLocaleString()}
+                         Rs. {Number(order.total_amount).toLocaleString()}
                        </span>
                     </div>
                     <div className="mt-2 pt-2 border-t border-gray-100">
@@ -1202,7 +1202,7 @@ const POS = () => {
                     
                     <div className="flex items-center justify-between">
                        <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent selection-visible font-bold text-xs md:text-sm">
-                         ₹{item.price}
+                         Rs. {item.price}
                        </span>
                       {item.short_code && (
                         <span className="text-xs text-gray-400">{item.short_code}</span>
@@ -1261,7 +1261,7 @@ const POS = () => {
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex-1 min-w-0">
                         <h4 className="font-medium text-gray-900 text-sm">{item.menuItem.name}</h4>
-                        <p className="text-orange-600 font-semibold text-sm">₹{item.menuItem.price}</p>
+                        <p className="text-orange-600 font-semibold text-sm">Rs. {item.menuItem.price}</p>
                         {item.notes && (
                           <p className="text-xs text-gray-500 mt-1 italic">"{item.notes}"</p>
                         )}
@@ -1303,7 +1303,7 @@ const POS = () => {
                           <EditIcon />
                         </button>
                         <span className="font-bold text-gray-900 text-sm">
-                          ₹{(item.menuItem.price * item.quantity).toLocaleString()}
+                          Rs. {(item.menuItem.price * item.quantity).toLocaleString()}
                         </span>
                       </div>
                     </div>
@@ -1361,22 +1361,22 @@ const POS = () => {
               <div className="space-y-1.5 py-3 border-t border-gray-100 text-sm">
                 <div className="flex justify-between">
                   <span className="text-gray-600">Subtotal</span>
-                  <span className="font-medium">₹{cartSubtotal.toLocaleString()}</span>
+                  <span className="font-medium">Rs. {cartSubtotal.toLocaleString()}</span>
                 </div>
                 {discountAmount > 0 && (
                   <div className="flex justify-between text-green-600">
                     <span>Discount ({discountPercent}%)</span>
-                    <span>-₹{discountAmount.toLocaleString()}</span>
+                    <span>-Rs. {discountAmount.toLocaleString()}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
                   <span className="text-gray-600">VAT ({taxRate}%)</span>
-                  <span>₹{taxAmount.toLocaleString()}</span>
+                  <span>Rs. {taxAmount.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-base font-bold pt-2 border-t border-gray-200">
                   <span>Total</span>
                    <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent selection-visible">
-                     ₹{grandTotal.toLocaleString()}
+                     Rs. {grandTotal.toLocaleString()}
                    </span>
                 </div>
               </div>
@@ -1543,7 +1543,7 @@ const POS = () => {
                   <div className="flex justify-between pt-2 border-t border-gray-200 font-bold">
                     <span>Total</span>
                      <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent selection-visible">
-                       ₹{grandTotal.toLocaleString()}
+                       Rs. {grandTotal.toLocaleString()}
                      </span>
                   </div>
                 </div>
@@ -1609,7 +1609,7 @@ const POS = () => {
                     Placing Order...
                   </>
                 ) : (
-                  `Place Order - ₹${grandTotal.toLocaleString()}`
+                  `Place Order - Rs. ${grandTotal.toLocaleString()}`
                 )}
               </ActionButton>
               <ActionButton
@@ -1639,7 +1639,7 @@ const POS = () => {
               </div>
             </div>
             <div className="text-right">
-              <p className="text-lg font-bold">₹{grandTotal.toLocaleString()}</p>
+              <p className="text-lg font-bold">Rs. {grandTotal.toLocaleString()}</p>
             </div>
           </button>
         </div>
@@ -1681,7 +1681,7 @@ const POS = () => {
                     <div className="flex-1 min-w-0">
                       <h4 className="font-medium text-gray-900 text-sm">{item.menuItem.name}</h4>
                        <p className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent selection-visible font-semibold text-sm">
-                         ₹{item.menuItem.price}
+                         Rs. {item.menuItem.price}
                        </p>
                       {item.notes && (
                         <p className="text-xs text-gray-500 mt-1 italic">"{item.notes}"</p>
@@ -1712,7 +1712,7 @@ const POS = () => {
                       </button>
                     </div>
                     <span className="font-bold text-gray-900 text-sm">
-                      ₹{(item.menuItem.price * item.quantity).toLocaleString()}
+                      Rs. {(item.menuItem.price * item.quantity).toLocaleString()}
                     </span>
                   </div>
                 </div>
@@ -1743,22 +1743,22 @@ const POS = () => {
               <div className="space-y-1.5 text-sm">
                 <div className="flex justify-between">
                   <span className="text-gray-600">Subtotal</span>
-                  <span className="font-medium">₹{cartSubtotal.toLocaleString()}</span>
+                  <span className="font-medium">Rs. {cartSubtotal.toLocaleString()}</span>
                 </div>
                 {discountAmount > 0 && (
                   <div className="flex justify-between text-green-600">
                     <span>Discount ({discountPercent}%)</span>
-                    <span>-₹{discountAmount.toLocaleString()}</span>
+                    <span>-Rs. {discountAmount.toLocaleString()}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
                   <span className="text-gray-600">VAT ({taxRate}%)</span>
-                  <span>₹{taxAmount.toLocaleString()}</span>
+                  <span>Rs. {taxAmount.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-base font-bold pt-2 border-t border-gray-200">
                   <span>Total</span>
                    <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent selection-visible">
-                     ₹{grandTotal.toLocaleString()}
+                     Rs. {grandTotal.toLocaleString()}
                    </span>
                 </div>
               </div>
@@ -1851,7 +1851,7 @@ const POS = () => {
                 <div className="bg-gray-50 rounded-xl p-3 md:p-4 space-y-2 md:space-y-3">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-700 font-medium">Item Total</span>
-                    <span className="font-semibold text-gray-900">₹{Number(selectedOrderForPayment.subtotal).toLocaleString()}</span>
+                    <span className="font-semibold text-gray-900">Rs. {Number(selectedOrderForPayment.subtotal).toLocaleString()}</span>
                     </div>
                   
                   {/* Discount */}
@@ -1891,15 +1891,15 @@ const POS = () => {
 
                   <div className="flex justify-between text-sm pt-2 border-t border-gray-300">
                     <span className="text-gray-700 font-medium">Subtotal</span>
-                    <span className="font-semibold text-gray-900">₹{checkoutTotals.subtotal.toLocaleString()}</span>
+                    <span className="font-semibold text-gray-900">Rs. {checkoutTotals.subtotal.toLocaleString()}</span>
                     </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-700 font-medium">Tax (13% VAT)</span>
-                    <span className="font-semibold text-gray-900">₹{checkoutTotals.tax.toLocaleString()}</span>
+                    <span className="font-semibold text-gray-900">Rs. {checkoutTotals.tax.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-lg font-bold pt-2 border-t-2 border-gray-300">
                     <span className="text-gray-900">Total</span>
-                    <span className="text-gray-900">₹{checkoutTotals.total.toLocaleString()}</span>
+                    <span className="text-gray-900">Rs. {checkoutTotals.total.toLocaleString()}</span>
                 </div>
               </div>
 
@@ -1943,7 +1943,7 @@ const POS = () => {
                   />
                     {tenderAmount && parseFloat(tenderAmount) >= checkoutTotals.total && (
                     <div className="mt-2 text-sm text-green-700 font-semibold">
-                        Change: ₹{(parseFloat(tenderAmount) - checkoutTotals.total).toLocaleString()}
+                        Change: Rs. {(parseFloat(tenderAmount) - checkoutTotals.total).toLocaleString()}
                     </div>
                   )}
                 </div>
@@ -2017,7 +2017,7 @@ const POS = () => {
                         <tr key={idx} className="border-b border-gray-200">
                           <td className="py-2 text-gray-900 font-medium">{item.item_name}</td>
                           <td className="py-2 text-center text-gray-900 font-semibold">{item.quantity}</td>
-                          <td className="py-2 text-right font-bold text-gray-900">₹{Number(item.total_price).toLocaleString()}</td>
+                          <td className="py-2 text-right font-bold text-gray-900">Rs. {Number(item.total_price).toLocaleString()}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -2027,22 +2027,22 @@ const POS = () => {
                   <div className="space-y-2 mb-6 text-sm border-t-2 border-dashed border-gray-300 pt-4">
                     <div className="flex justify-between">
                       <span className="text-gray-700 font-medium">Subtotal</span>
-                      <span className="font-bold text-gray-900">₹{checkoutTotals.subtotal.toLocaleString()}</span>
+                      <span className="font-bold text-gray-900">Rs. {checkoutTotals.subtotal.toLocaleString()}</span>
                     </div>
                     {checkoutTotals.discount > 0 && (
                       <div className="flex justify-between text-green-700">
                         <span className="font-medium">Discount{checkoutDiscountPercent ? ` (${checkoutDiscountPercent}%)` : ''}</span>
-                        <span className="font-bold">-₹{checkoutTotals.discount.toLocaleString()}</span>
+                        <span className="font-bold">-Rs. {checkoutTotals.discount.toLocaleString()}</span>
                       </div>
                     )}
                     <div className="flex justify-between">
                       <span className="text-gray-700 font-medium">VAT (13%)</span>
-                      <span className="font-bold text-gray-900">₹{checkoutTotals.tax.toLocaleString()}</span>
+                      <span className="font-bold text-gray-900">Rs. {checkoutTotals.tax.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between text-lg font-bold pt-2 border-t-2 border-gray-300">
                       <span className="text-gray-900">Total</span>
                        <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent selection-visible">
-                         ₹{checkoutTotals.total.toLocaleString()}
+                         Rs. {checkoutTotals.total.toLocaleString()}
                        </span>
                     </div>
                   </div>
@@ -2057,11 +2057,11 @@ const POS = () => {
                       <>
                         <div className="flex justify-between mb-1">
                           <span className="text-gray-700 font-medium">Tender:</span>
-                          <span className="font-bold text-gray-900">₹{parseFloat(tenderAmount).toLocaleString()}</span>
+                          <span className="font-bold text-gray-900">Rs. {parseFloat(tenderAmount).toLocaleString()}</span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-gray-700 font-medium">Change:</span>
-                          <span className="font-bold text-green-700">₹{(parseFloat(tenderAmount) - checkoutTotals.total).toLocaleString()}</span>
+                          <span className="font-bold text-green-700">Rs. {(parseFloat(tenderAmount) - checkoutTotals.total).toLocaleString()}</span>
                         </div>
                       </>
                     )}
@@ -2085,7 +2085,7 @@ const POS = () => {
                 <div className="text-base md:text-lg font-bold text-gray-900">
                    Total:{' '}
                    <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent selection-visible">
-                     ₹{checkoutTotals.total.toLocaleString()}
+                     Rs. {checkoutTotals.total.toLocaleString()}
                    </span>
                 </div>
                 <div className="flex flex-col md:flex-row gap-2 md:gap-3">
@@ -2151,7 +2151,7 @@ const POS = () => {
                 <div className="bg-gray-50 rounded-xl p-3 space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-700 font-medium">Item Total</span>
-                    <span className="font-semibold text-gray-900">₹{Number(selectedOrderForPayment.subtotal).toLocaleString()}</span>
+                    <span className="font-semibold text-gray-900">Rs. {Number(selectedOrderForPayment.subtotal).toLocaleString()}</span>
                   </div>
                   
                   {/* Discount */}
@@ -2191,15 +2191,15 @@ const POS = () => {
 
                   <div className="flex justify-between text-sm pt-2 border-t border-gray-300">
                     <span className="text-gray-700 font-medium">Subtotal</span>
-                    <span className="font-semibold text-gray-900">₹{checkoutTotals.subtotal.toLocaleString()}</span>
+                    <span className="font-semibold text-gray-900">Rs. {checkoutTotals.subtotal.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-700 font-medium">Tax (13% VAT)</span>
-                    <span className="font-semibold text-gray-900">₹{checkoutTotals.tax.toLocaleString()}</span>
+                    <span className="font-semibold text-gray-900">Rs. {checkoutTotals.tax.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-base font-bold pt-2 border-t-2 border-gray-300">
                     <span className="text-gray-900">Total</span>
-                    <span className="text-gray-900">₹{checkoutTotals.total.toLocaleString()}</span>
+                    <span className="text-gray-900">Rs. {checkoutTotals.total.toLocaleString()}</span>
                   </div>
                 </div>
 
@@ -2243,7 +2243,7 @@ const POS = () => {
                     />
                     {tenderAmount && parseFloat(tenderAmount) >= checkoutTotals.total && (
                       <div className="mt-2 text-sm text-green-700 font-semibold">
-                        Change: ₹{(parseFloat(tenderAmount) - checkoutTotals.total).toLocaleString()}
+                        Change: Rs. {(parseFloat(tenderAmount) - checkoutTotals.total).toLocaleString()}
                       </div>
                     )}
                   </div>
@@ -2270,7 +2270,7 @@ const POS = () => {
               <div className="flex items-center justify-between">
                 <span className="text-base font-bold text-gray-900">Total:</span>
                  <span className="text-lg font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent selection-visible">
-                   ₹{checkoutTotals.total.toLocaleString()}
+                   Rs. {checkoutTotals.total.toLocaleString()}
                  </span>
               </div>
               <div className="flex gap-2">

@@ -90,7 +90,7 @@ const Analytics = () => {
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="text-xs font-medium opacity-90 mb-1">Total Revenue</div>
-                  <div className="text-2xl md:text-3xl font-bold mb-1">NPR {platformMetrics.totalRevenue.toLocaleString()}</div>
+                  <div className="text-2xl md:text-3xl font-bold mb-1">Rs. {platformMetrics.totalRevenue.toLocaleString()}</div>
                   <div className="flex items-center gap-1 text-xs">
                     <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clipRule="evenodd" />
@@ -175,7 +175,7 @@ const Analytics = () => {
                       </div>
                       <div className="flex items-center gap-3 md:gap-4 text-xs md:text-sm">
                         <span className="text-gray-600">{product.tenants} tenants</span>
-                        <span className="font-semibold text-brand-primary">NPR {product.revenue.toLocaleString()}</span>
+                        <span className="font-semibold text-brand-primary">Rs. {product.revenue.toLocaleString()}</span>
                         <span className="font-semibold text-green-600">+{product.growth}%</span>
                       </div>
                     </div>
@@ -208,7 +208,7 @@ const Analytics = () => {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="font-bold text-xs md:text-sm text-brand-primary">NPR {item.revenue.toLocaleString()}</div>
+                      <div className="font-bold text-xs md:text-sm text-brand-primary">Rs. {item.revenue.toLocaleString()}</div>
                     </div>
                   </div>
                 ))}

@@ -134,7 +134,7 @@ export const MenuItemCard = ({
         <div className="flex items-center justify-between mb-4">
           <div>
             <div className="text-xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
-              रू{item.price}
+              Rs. {item.price}
             </div>
             {item.prep_time_minutes && (
               <div className="text-xs text-gray-400">

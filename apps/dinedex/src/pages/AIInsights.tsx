@@ -15,7 +15,7 @@ const AIInsights = () => {
     { id: '1', type: 'info', title: 'Peak Hour Prediction', description: 'Your busiest hours are between 12-2 PM and 7-9 PM. Consider increasing staff during these times.', icon: 'clock', action: 'View Schedule' },
     { id: '2', type: 'warning', title: 'Low Stock Alert', description: 'Chicken stock is running low based on current usage. Recommend reordering 15kg for next week.', icon: 'box', action: 'Order Now' },
     { id: '3', type: 'suggestion', title: 'Menu Optimization', description: 'Gulab Jamun has low sales (23 orders). Consider replacing or promoting this item.', icon: 'bulb', action: 'View Details' },
-    { id: '4', type: 'info', title: 'Revenue Forecast', description: 'Based on trends, expected revenue for next week is रू520,000 (↑ 15% from this week).', icon: 'chart', action: 'View Report' },
+    { id: '4', type: 'info', title: 'Revenue Forecast', description: 'Based on trends, expected revenue for next week is Rs. 520,000 (↑ 15% from this week).', icon: 'chart', action: 'View Report' },
     { id: '5', type: 'warning', title: 'Customer Retention', description: 'Customer visit frequency has decreased by 8%. Consider launching a loyalty program.', icon: 'users', action: 'Setup Program' },
     { id: '6', type: 'suggestion', title: 'Pricing Strategy', description: 'Butter Naan is priced 12% below market average. Consider a small price increase.', icon: 'tag', action: 'Adjust Price' },
   ])

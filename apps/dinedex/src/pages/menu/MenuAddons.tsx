@@ -217,7 +217,7 @@ const MenuAddons = () => {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
           <StatsCard icon={<PlusIcon className="w-5 h-5" />} label="Total" value={stats.total} iconBg="bg-gradient-to-br from-orange-500 to-red-600" />
           <StatsCard icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>} label="Active" value={stats.active} iconBg="bg-gradient-to-br from-green-500 to-emerald-600" />
-          <StatsCard icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>} label="Avg Price" value={`रू${stats.avgPrice}`} iconBg="bg-gradient-to-br from-blue-500 to-indigo-600" />
+          <StatsCard icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>} label="Avg Price" value={`Rs. ${stats.avgPrice}`} iconBg="bg-gradient-to-br from-blue-500 to-indigo-600" />
           <StatsCard icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" /></svg>} label="Free" value={stats.free} iconBg="bg-gradient-to-br from-purple-500 to-pink-600" />
         </div>
 
@@ -249,7 +249,7 @@ const MenuAddons = () => {
                         <h3 className="font-bold text-gray-900 truncate">{addon.name}</h3>
                       </div>
                       <p className="text-2xl font-black text-orange-600">
-                        {addon.price === 0 ? 'FREE' : `रू${addon.price}`}
+                        {addon.price === 0 ? 'FREE' : `Rs. ${addon.price}`}
                       </p>
                     </div>
                     <span className={`px-2 py-1 rounded-full text-xs font-bold ${addon.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
@@ -310,7 +310,7 @@ const MenuAddons = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Price (रू)</label>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Price (Rs. )</label>
                     <input 
                       type="number" 
                       value={formData.price} 

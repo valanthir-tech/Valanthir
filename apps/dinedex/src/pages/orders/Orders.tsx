@@ -131,7 +131,7 @@ const Orders = () => {
       if (result.refund_created && result.refund_amount) {
         toast.success(
           'Order cancelled and refund processed',
-          `Refund of ₹${result.refund_amount.toLocaleString()} has been created`
+          `Refund of Rs. ${result.refund_amount.toLocaleString()} has been created`
         )
       } else {
         toast.success('Order cancelled successfully')
@@ -538,7 +538,7 @@ const Orders = () => {
               </svg>
             }
             label="Revenue"
-            value={`रू${Math.round(totalRevenue).toLocaleString()}`}
+            value={`Rs. ${Math.round(totalRevenue).toLocaleString()}`}
             trend="+15.3% today"
             trendType="up"
             iconBg="bg-gradient-to-br from-orange-500 to-red-600"
@@ -945,7 +945,7 @@ const Orders = () => {
                       <div className="flex items-center justify-between mb-3">
                         <span className="text-sm text-gray-500">{orderItems.length} items</span>
                         <span className="text-xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
-                          रू{Math.round(order.total_amount || 0).toLocaleString()}
+                          Rs. {Math.round(order.total_amount || 0).toLocaleString()}
                         </span>
                       </div>
                       

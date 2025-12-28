@@ -153,14 +153,14 @@ export const CashflowChart = ({
           <div className="w-3 h-3 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 ring-4 ring-emerald-500/20"></div>
           <div>
             <span className="text-gray-500 text-xs block">Money In</span>
-            <span className="text-emerald-600 font-bold text-base">रू{totalMoneyIn.toLocaleString()}</span>
+            <span className="text-emerald-600 font-bold text-base">Rs. {totalMoneyIn.toLocaleString()}</span>
           </div>
         </div>
         <div className="flex items-center gap-4 px-5 py-3 bg-red-50/50 rounded-xl border border-red-100 hover:bg-red-50 transition-colors">
           <div className="w-3 h-3 rounded-full bg-gradient-to-br from-red-400 to-red-600 ring-4 ring-red-500/20"></div>
           <div>
             <span className="text-gray-500 text-xs block">Money Out</span>
-            <span className="text-red-600 font-bold text-base">रू{totalMoneyOut.toLocaleString()}</span>
+            <span className="text-red-600 font-bold text-base">Rs. {totalMoneyOut.toLocaleString()}</span>
           </div>
         </div>
       </div>

@@ -115,7 +115,7 @@ export const POSMenuGrid = ({
                 </div>
                 
                 <div className="flex items-center justify-between">
-                  <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent font-bold text-xs md:text-sm">₹{item.price}</span>
+                  <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent font-bold text-xs md:text-sm">Rs. {item.price}</span>
                   {item.short_code && (
                     <span className="text-xs text-gray-400">{item.short_code}</span>
                   )}

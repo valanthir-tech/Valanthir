@@ -86,7 +86,7 @@ export const POSCheckoutModal = ({
               </div>
               <div className="flex justify-between pt-2 border-t border-gray-200 font-bold">
                 <span>Total</span>
-                <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">₹{grandTotal.toLocaleString()}</span>
+                <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">Rs. {grandTotal.toLocaleString()}</span>
               </div>
             </div>
           </div>
@@ -151,7 +151,7 @@ export const POSCheckoutModal = ({
                 Placing Order...
               </>
             ) : (
-              `Place Order - ₹${grandTotal.toLocaleString()}`
+              `Place Order - Rs. ${grandTotal.toLocaleString()}`
             )}
           </ActionButton>
           <ActionButton

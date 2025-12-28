@@ -216,7 +216,7 @@ const Dashboard = () => {
                 }
                 iconBg="bg-orange-500"
                 label="Today's Revenue"
-                value={`रू${Math.round(todayRevenue).toLocaleString()}`}
+                value={`Rs. ${Math.round(todayRevenue).toLocaleString()}`}
                 trend="+15.3%"
                 trendType="up"
               />
@@ -570,7 +570,7 @@ const Dashboard = () => {
                   <span className="text-sm text-gray-600 font-medium">Avg Order Value</span>
                 </div>
                 <div className="text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
-                  रू{Math.round(dashboardStats.avgOrderValue || totalRevenue / (orderStats.totalOrders || 1)).toLocaleString()}
+                  Rs. {Math.round(dashboardStats.avgOrderValue || totalRevenue / (orderStats.totalOrders || 1)).toLocaleString()}
                 </div>
                 <div className="flex items-center gap-1 mt-2">
                   <SparklineChart data={[120, 145, 130, 155, 170, 165, 180]} color="#f97316" height={24} />
@@ -663,7 +663,7 @@ const Dashboard = () => {
                       <span className={`inline-block px-3 py-1 rounded-lg text-xs font-bold uppercase mb-1 ${getStatusColor(order.status)}`}>
                         {order.status}
                       </span>
-                      <div className="text-lg font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">रू{Math.round(order.total || order.total_amount || 0).toLocaleString()}</div>
+                      <div className="text-lg font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">Rs. {Math.round(order.total || order.total_amount || 0).toLocaleString()}</div>
                     </div>
                   </Link>
                 ))}
@@ -685,7 +685,7 @@ const Dashboard = () => {
               <div className="relative z-10 flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-medium mb-2 text-white/80 uppercase tracking-wide">Total Revenue</h3>
-                  <div className="text-5xl font-bold mb-2 group-hover:scale-105 transition-transform origin-left">रू{Math.round(totalRevenue).toLocaleString()}</div>
+                  <div className="text-5xl font-bold mb-2 group-hover:scale-105 transition-transform origin-left">Rs. {Math.round(totalRevenue).toLocaleString()}</div>
                   <div className="text-orange-100 text-sm flex items-center gap-2">
                     <span className="bg-white/20 px-2 py-0.5 rounded-full text-xs font-medium">{orders.length} orders</span>
                     <span>•</span>
@@ -771,7 +771,7 @@ const Dashboard = () => {
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-lg font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">रू{Math.round(serviceRevenue.dineIn).toLocaleString()}</div>
+                    <div className="text-lg font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">Rs. {Math.round(serviceRevenue.dineIn).toLocaleString()}</div>
                     <div className="text-xs text-gray-500">{totalRevenue > 0 ? Math.round((serviceRevenue.dineIn / totalRevenue) * 100) : 0}% of total</div>
                   </div>
                 </div>
@@ -789,7 +789,7 @@ const Dashboard = () => {
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-lg font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">रू{Math.round(serviceRevenue.delivery).toLocaleString()}</div>
+                    <div className="text-lg font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">Rs. {Math.round(serviceRevenue.delivery).toLocaleString()}</div>
                     <div className="text-xs text-gray-500">{totalRevenue > 0 ? Math.round((serviceRevenue.delivery / totalRevenue) * 100) : 0}% of total</div>
                   </div>
                 </div>
@@ -807,7 +807,7 @@ const Dashboard = () => {
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">रू{Math.round(serviceRevenue.takeaway).toLocaleString()}</div>
+                    <div className="text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Rs. {Math.round(serviceRevenue.takeaway).toLocaleString()}</div>
                     <div className="text-xs text-gray-500">{totalRevenue > 0 ? Math.round((serviceRevenue.takeaway / totalRevenue) * 100) : 0}% of total</div>
                   </div>
                 </div>
@@ -824,7 +824,7 @@ const Dashboard = () => {
                     </svg>
                   </div>
                 </div>
-                <div className="text-lg font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">रू{Math.round(totalRevenue / (orders.length || 1)).toLocaleString()}</div>
+                <div className="text-lg font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">Rs. {Math.round(totalRevenue / (orders.length || 1)).toLocaleString()}</div>
                 <div className="text-xs text-gray-500">Avg. Order Value</div>
                 <div className="mt-2">
                   <SparklineChart data={[850, 920, 880, 950, 1020, 980, 1050]} color="#f97316" height={24} />

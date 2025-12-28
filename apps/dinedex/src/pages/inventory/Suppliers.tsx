@@ -5,6 +5,7 @@ import { FilterBar, FilterSearch } from '@/components/ui/FilterBar'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useInventory } from '@/hooks/api'
 import type { Supplier } from '@/lib/database.types'
+import { formatCurrency } from '@/utils/currencyFormatter'
 
 const Suppliers = () => {
   const { currentRestaurant } = useSupabaseAuth()
@@ -128,9 +129,7 @@ const Suppliers = () => {
     }
   }
 
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value)
-  }
+  // Use centralized formatter (no decimals for inventory displays)
 
   const availableCategories = ['Vegetables', 'Fruits', 'Meat', 'Seafood', 'Dairy', 'Grains', 'Spices', 'Beverages', 'Equipment', 'Packaging']
 
@@ -407,7 +406,7 @@ const Suppliers = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Credit Limit (₹)</label>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Credit Limit (Rs.)</label>
                     <input 
                       type="number" 
                       placeholder="e.g., 50000" 

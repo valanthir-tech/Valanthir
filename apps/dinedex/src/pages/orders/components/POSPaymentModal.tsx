@@ -146,7 +146,7 @@ export const POSPaymentModal = ({
               <div className="bg-gray-50 rounded-xl p-3 md:p-4 space-y-2 md:space-y-3">
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-700 font-medium">Item Total</span>
-                  <span className="font-semibold text-gray-900">₹{Number(selectedOrder.subtotal).toLocaleString()}</span>
+                  <span className="font-semibold text-gray-900">Rs. {Number(selectedOrder.subtotal).toLocaleString()}</span>
                 </div>
                 
                 {/* Discount */}
@@ -186,15 +186,15 @@ export const POSPaymentModal = ({
 
                 <div className="flex justify-between text-sm pt-2 border-t border-gray-300">
                   <span className="text-gray-700 font-medium">Subtotal</span>
-                  <span className="font-semibold text-gray-900">₹{checkoutTotals.subtotal.toLocaleString()}</span>
+                  <span className="font-semibold text-gray-900">Rs. {checkoutTotals.subtotal.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-700 font-medium">Tax (13% VAT)</span>
-                  <span className="font-semibold text-gray-900">₹{checkoutTotals.tax.toLocaleString()}</span>
+                  <span className="font-semibold text-gray-900">Rs. {checkoutTotals.tax.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-lg font-bold pt-2 border-t-2 border-gray-300">
                   <span className="text-gray-900">Total</span>
-                  <span className="text-gray-900">₹{checkoutTotals.total.toLocaleString()}</span>
+                  <span className="text-gray-900">Rs. {checkoutTotals.total.toLocaleString()}</span>
                 </div>
               </div>
 
@@ -238,7 +238,7 @@ export const POSPaymentModal = ({
                   />
                   {tenderAmount && parseFloat(tenderAmount) >= checkoutTotals.total && (
                     <div className="mt-2 text-sm text-green-700 font-semibold">
-                      Change: ₹{(parseFloat(tenderAmount) - checkoutTotals.total).toLocaleString()}
+                      Change: Rs. {(parseFloat(tenderAmount) - checkoutTotals.total).toLocaleString()}
                     </div>
                   )}
                 </div>
@@ -343,7 +343,7 @@ export const POSPaymentModal = ({
                       <tr key={idx} className="border-b border-gray-200">
                         <td className="py-2 text-gray-900 font-medium">{item.item_name}</td>
                         <td className="py-2 text-center text-gray-900 font-semibold">{item.quantity}</td>
-                        <td className="py-2 text-right font-bold text-gray-900">₹{Number(item.total_price).toLocaleString()}</td>
+                        <td className="py-2 text-right font-bold text-gray-900">Rs. {Number(item.total_price).toLocaleString()}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -353,21 +353,21 @@ export const POSPaymentModal = ({
                 <div className="space-y-2 mb-6 text-sm border-t-2 border-dashed border-gray-300 pt-4">
                   <div className="flex justify-between">
                     <span className="text-gray-700 font-medium">Subtotal</span>
-                    <span className="font-bold text-gray-900">₹{checkoutTotals.subtotal.toLocaleString()}</span>
+                    <span className="font-bold text-gray-900">Rs. {checkoutTotals.subtotal.toLocaleString()}</span>
                   </div>
                   {checkoutTotals.discount > 0 && (
                     <div className="flex justify-between text-green-700">
                       <span className="font-medium">Discount{checkoutDiscountPercent ? ` (${checkoutDiscountPercent}%)` : ''}</span>
-                      <span className="font-bold">-₹{checkoutTotals.discount.toLocaleString()}</span>
+                      <span className="font-bold">-Rs. {checkoutTotals.discount.toLocaleString()}</span>
                     </div>
                   )}
                   <div className="flex justify-between">
                     <span className="text-gray-700 font-medium">VAT (13%)</span>
-                    <span className="font-bold text-gray-900">₹{checkoutTotals.tax.toLocaleString()}</span>
+                    <span className="font-bold text-gray-900">Rs. {checkoutTotals.tax.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-lg font-bold pt-2 border-t-2 border-gray-300">
                     <span className="text-gray-900">Total</span>
-                    <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">₹{checkoutTotals.total.toLocaleString()}</span>
+                    <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">Rs. {checkoutTotals.total.toLocaleString()}</span>
                   </div>
                 </div>
 
@@ -381,11 +381,11 @@ export const POSPaymentModal = ({
                     <>
                       <div className="flex justify-between mb-1">
                         <span className="text-gray-700 font-medium">Tender:</span>
-                        <span className="font-bold text-gray-900">₹{parseFloat(tenderAmount).toLocaleString()}</span>
+                        <span className="font-bold text-gray-900">Rs. {parseFloat(tenderAmount).toLocaleString()}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-gray-700 font-medium">Change:</span>
-                        <span className="font-bold text-green-700">₹{(parseFloat(tenderAmount) - checkoutTotals.total).toLocaleString()}</span>
+                        <span className="font-bold text-green-700">Rs. {(parseFloat(tenderAmount) - checkoutTotals.total).toLocaleString()}</span>
                       </div>
                     </>
                   )}
@@ -407,7 +407,7 @@ export const POSPaymentModal = ({
           {/* Modal Footer */}
           <div className="p-4 md:p-5 border-t border-gray-200 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 md:gap-0 bg-white">
             <div className="text-base md:text-lg font-bold text-gray-900">
-              Total: <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">₹{checkoutTotals.total.toLocaleString()}</span>
+              Total: <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">Rs. {checkoutTotals.total.toLocaleString()}</span>
             </div>
             <div className="flex flex-col md:flex-row gap-2 md:gap-3">
               <Button
@@ -499,7 +499,7 @@ export const POSPaymentModal = ({
             <div className="bg-gray-50 rounded-xl p-3 space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-700 font-medium">Item Total</span>
-                <span className="font-semibold text-gray-900">₹{Number(selectedOrder.subtotal).toLocaleString()}</span>
+                <span className="font-semibold text-gray-900">Rs. {Number(selectedOrder.subtotal).toLocaleString()}</span>
               </div>
               
               {/* Discount */}
@@ -539,15 +539,15 @@ export const POSPaymentModal = ({
 
               <div className="flex justify-between text-sm pt-2 border-t border-gray-300">
                 <span className="text-gray-700 font-medium">Subtotal</span>
-                <span className="font-semibold text-gray-900">₹{checkoutTotals.subtotal.toLocaleString()}</span>
+                <span className="font-semibold text-gray-900">Rs. {checkoutTotals.subtotal.toLocaleString()}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-gray-700 font-medium">Tax (13% VAT)</span>
-                <span className="font-semibold text-gray-900">₹{checkoutTotals.tax.toLocaleString()}</span>
+                <span className="font-semibold text-gray-900">Rs. {checkoutTotals.tax.toLocaleString()}</span>
               </div>
               <div className="flex justify-between text-base font-bold pt-2 border-t-2 border-gray-300">
                 <span className="text-gray-900">Total</span>
-                <span className="text-gray-900">₹{checkoutTotals.total.toLocaleString()}</span>
+                <span className="text-gray-900">Rs. {checkoutTotals.total.toLocaleString()}</span>
               </div>
             </div>
 
@@ -591,7 +591,7 @@ export const POSPaymentModal = ({
                 />
                 {tenderAmount && parseFloat(tenderAmount) >= checkoutTotals.total && (
                   <div className="mt-2 text-sm text-green-700 font-semibold">
-                    Change: ₹{(parseFloat(tenderAmount) - checkoutTotals.total).toLocaleString()}
+                    Change: Rs. {(parseFloat(tenderAmount) - checkoutTotals.total).toLocaleString()}
                   </div>
                 )}
               </div>
@@ -648,7 +648,7 @@ export const POSPaymentModal = ({
         <div className="p-4 border-t border-gray-200 bg-white space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-base font-bold text-gray-900">Total:</span>
-            <span className="text-lg font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">₹{checkoutTotals.total.toLocaleString()}</span>
+            <span className="text-lg font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">Rs. {checkoutTotals.total.toLocaleString()}</span>
           </div>
           <div className="flex gap-2">
             <Button

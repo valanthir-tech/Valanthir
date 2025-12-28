@@ -266,7 +266,7 @@ const CustomerMenu = () => {
                   
                   <div className="flex items-center justify-between pt-1">
                     <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent font-bold text-sm md:text-base">
-                      रू{item.price}
+                      Rs. {item.price}
                     </span>
                     {item.prep_time_minutes && (
                       <span className="text-[9px] text-gray-400 flex items-center gap-0.5">
@@ -363,7 +363,7 @@ const CustomerMenu = () => {
               </div>
             </div>
             <div className="text-right">
-              <div className="text-xl font-black">रू{cartTotal.toLocaleString()}</div>
+              <div className="text-xl font-black">Rs. {cartTotal.toLocaleString()}</div>
             </div>
           </button>
         </div>
@@ -446,9 +446,9 @@ const CustomerMenu = () => {
                       </div>
                       <div className="text-right">
                         <span className="font-bold text-gray-900">
-                          रू{(item.price * item.quantity).toLocaleString()}
+                          Rs. {(item.price * item.quantity).toLocaleString()}
                         </span>
-                        <p className="text-xs text-gray-500">रू{item.price} each</p>
+                        <p className="text-xs text-gray-500">Rs. {item.price} each</p>
                       </div>
                     </div>
                   ))}
@@ -463,19 +463,19 @@ const CustomerMenu = () => {
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Subtotal</span>
-                    <span className="text-gray-900">रू{cartTotal.toLocaleString()}</span>
+                    <span className="text-gray-900">Rs. {cartTotal.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Service Charge (10%)</span>
-                    <span className="text-gray-900">रू{Math.round(cartTotal * 0.1).toLocaleString()}</span>
+                    <span className="text-gray-900">Rs. {Math.round(cartTotal * 0.1).toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">VAT (13%)</span>
-                    <span className="text-gray-900">रू{Math.round(cartTotal * 0.13).toLocaleString()}</span>
+                    <span className="text-gray-900">Rs. {Math.round(cartTotal * 0.13).toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between font-bold text-lg pt-2 border-t border-gray-200">
                     <span className="text-gray-900">Total</span>
-                    <span className="text-orange-600">रू{Math.round(cartTotal * 1.23).toLocaleString()}</span>
+                    <span className="text-orange-600">Rs. {Math.round(cartTotal * 1.23).toLocaleString()}</span>
                   </div>
                 </div>
 
@@ -485,7 +485,7 @@ const CustomerMenu = () => {
                   state={{ cart, total: Math.round(cartTotal * 1.23) }}
                   className="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-xl py-4 font-bold text-center block hover:shadow-lg hover:shadow-orange-500/30 transition-all active:scale-[0.98]"
                 >
-                  Place Order - रू{Math.round(cartTotal * 1.23).toLocaleString()}
+                  Place Order - Rs. {Math.round(cartTotal * 1.23).toLocaleString()}
                 </Link>
               </div>
             )}

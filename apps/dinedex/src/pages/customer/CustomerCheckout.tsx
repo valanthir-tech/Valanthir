@@ -101,14 +101,14 @@ const CustomerCheckout = () => {
               {cart.map(item => (
                 <div key={item.id} className="flex justify-between text-sm">
                   <span className="text-gray-600">{item.quantity}x {item.name}</span>
-                  <span className="text-gray-900 font-medium">रू{(item.price * item.quantity).toLocaleString()}</span>
+                  <span className="text-gray-900 font-medium">Rs. {(item.price * item.quantity).toLocaleString()}</span>
                 </div>
               ))}
             </div>
             
             <div className="flex justify-between font-bold text-lg pt-4 border-t border-gray-100">
               <span>Total</span>
-              <span className="text-orange-600">रू{total.toLocaleString()}</span>
+              <span className="text-orange-600">Rs. {total.toLocaleString()}</span>
             </div>
           </div>
           
@@ -190,7 +190,7 @@ const CustomerCheckout = () => {
                     <p className="text-xs text-gray-500 ml-9 mt-0.5">Note: {item.notes}</p>
                   )}
                 </div>
-                <span className="font-semibold text-gray-900">रू{(item.price * item.quantity).toLocaleString()}</span>
+                <span className="font-semibold text-gray-900">Rs. {(item.price * item.quantity).toLocaleString()}</span>
               </div>
             ))}
           </div>
@@ -199,19 +199,19 @@ const CustomerCheckout = () => {
           <div className="p-4 bg-gray-50 border-t border-gray-100 space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Subtotal</span>
-              <span className="text-gray-900">रू{Math.round(total / 1.23).toLocaleString()}</span>
+              <span className="text-gray-900">Rs. {Math.round(total / 1.23).toLocaleString()}</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Service Charge (10%)</span>
-              <span className="text-gray-900">रू{Math.round(total / 1.23 * 0.1).toLocaleString()}</span>
+              <span className="text-gray-900">Rs. {Math.round(total / 1.23 * 0.1).toLocaleString()}</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">VAT (13%)</span>
-              <span className="text-gray-900">रू{Math.round(total / 1.23 * 0.13).toLocaleString()}</span>
+              <span className="text-gray-900">Rs. {Math.round(total / 1.23 * 0.13).toLocaleString()}</span>
             </div>
             <div className="flex justify-between font-bold text-lg pt-2 border-t border-gray-200">
               <span className="text-gray-900">Total</span>
-              <span className="text-orange-600">रू{total.toLocaleString()}</span>
+              <span className="text-orange-600">Rs. {total.toLocaleString()}</span>
             </div>
           </div>
         </div>
@@ -285,7 +285,7 @@ const CustomerCheckout = () => {
               Placing Order...
             </>
           ) : (
-            <>Confirm Order - रू{total.toLocaleString()}</>
+            <>Confirm Order - Rs. {total.toLocaleString()}</>
           )}
         </button>
       </div>

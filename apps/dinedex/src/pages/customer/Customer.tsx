@@ -273,7 +273,7 @@ const Customer = () => {
               </svg>
             }
             label="Revenue"
-            value={`??${(totalRevenue / 1000).toFixed(0)}K`}
+            value={totalRevenue > 0 ? `Rs. ${totalRevenue.toLocaleString()}` : 'Rs. 0'}
             iconBg="bg-gradient-to-br from-orange-500 to-red-600"
           />
           <StatsCard
@@ -403,7 +403,7 @@ const Customer = () => {
                       </div>
                       <div className="bg-orange-50 rounded-xl p-3">
                         <div className="text-xs text-orange-600 mb-0.5">Total Spent</div>
-                        <div className="font-bold text-orange-700 text-sm">??{((customer.total_spent || 0) / 1000).toFixed(0)}K</div>
+                        <div className="font-bold text-orange-700 text-sm">Rs. {((customer.total_spent || 0)).toLocaleString()}</div>
                       </div>
                     </div>
 
@@ -823,7 +823,7 @@ const Customer = () => {
                     <div className="text-xs text-blue-600">Total Orders</div>
                   </div>
                   <div className="bg-orange-50 rounded-xl p-4 text-center">
-                    <div className="text-2xl font-bold text-orange-700">??{((selectedCustomer.total_spent || 0) / 1000).toFixed(1)}K</div>
+                    <div className="text-2xl font-bold text-orange-700">Rs. {((selectedCustomer.total_spent || 0)).toLocaleString()}</div>
                     <div className="text-xs text-orange-600">Total Spent</div>
                   </div>
                   <div className="bg-purple-50 rounded-xl p-4 text-center">

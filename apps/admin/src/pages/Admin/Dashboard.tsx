@@ -194,7 +194,7 @@ export default function Dashboard() {
             />
             <StatsCard
               title="Monthly Revenue"
-              value={`NPR ${((stats?.monthlyRevenue ?? calculatedStats?.totalRevenue ?? 0) / 100).toLocaleString()}`}
+              value={`Rs. ${((stats?.monthlyRevenue ?? calculatedStats?.totalRevenue ?? 0) / 100).toLocaleString()}`}
               icon={<DollarSign className="w-5 h-5 text-purple-600" />}
               loading={statsLoading}
               trend="+15.3%"
@@ -340,7 +340,7 @@ export default function Dashboard() {
                               </div>
                               <div className="text-right">
                                 <p className="font-semibold text-gray-900">
-                                  NPR {(item.total_revenue / 100).toLocaleString()}
+                                  Rs. {(item.total_revenue / 100).toLocaleString()}
                                 </p>
                                 <p className="text-sm text-gray-500">/ month</p>
                               </div>
@@ -355,13 +355,13 @@ export default function Dashboard() {
                       <div className="grid grid-cols-3 gap-4 pt-4 border-t">
                         <div className="text-center">
                           <p className="text-2xl font-bold text-gray-900">
-                            NPR {((revenueData?.total || 0) / 100).toLocaleString()}
+                            Rs. {((revenueData?.total || 0) / 100).toLocaleString()}
                           </p>
                           <p className="text-sm text-gray-500">Total MRR</p>
                         </div>
                         <div className="text-center">
                           <p className="text-2xl font-bold text-gray-900">
-                            NPR {((revenueData?.total || 0) / 100 / Math.max(stats?.activeSubscriptions || 1, 1)).toFixed(0)}
+                            Rs. {((revenueData?.total || 0) / 100 / Math.max(stats?.activeSubscriptions || 1, 1)).toFixed(0)}
                           </p>
                           <p className="text-sm text-gray-500">Avg. Revenue / Customer</p>
                         </div>

@@ -26,7 +26,7 @@ const Revenue = () => {
                   </svg>
                   <span className="text-sm md:text-base opacity-90">Total Revenue</span>
                 </div>
-                <div className="text-3xl md:text-5xl font-bold mb-2">NPR 87,500</div>
+                <div className="text-3xl md:text-5xl font-bold mb-2">Rs. 87,500</div>
                 <div className="flex items-center gap-2">
                   <div className="flex items-center gap-1 bg-white/20 backdrop-blur-sm px-2 py-1 rounded-full">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -57,7 +57,7 @@ const Revenue = () => {
                 </div>
                 <span className="text-xs md:text-sm text-gray-600">Monthly</span>
               </div>
-              <div className="text-xl md:text-2xl font-bold text-gray-900 mb-1">NPR 59.5K</div>
+              <div className="text-xl md:text-2xl font-bold text-gray-900 mb-1">Rs. 59.5K</div>
               <div className="text-xs text-blue-600 font-semibold">Active subscriptions</div>
             </div>
 
@@ -71,7 +71,7 @@ const Revenue = () => {
                 </div>
                 <span className="text-xs md:text-sm text-gray-600">Avg/Tenant</span>
               </div>
-              <div className="text-xl md:text-2xl font-bold text-gray-900 mb-1">NPR 14.6K</div>
+              <div className="text-xl md:text-2xl font-bold text-gray-900 mb-1">Rs. 14.6K</div>
               <div className="text-xs text-purple-600 font-semibold">6 active tenants</div>
             </div>
 
@@ -85,7 +85,7 @@ const Revenue = () => {
                 </div>
                 <span className="text-xs md:text-sm text-orange-700">Pending</span>
               </div>
-              <div className="text-xl md:text-2xl font-bold text-orange-900 mb-1">NPR 28K</div>
+              <div className="text-xl md:text-2xl font-bold text-orange-900 mb-1">Rs. 28K</div>
               <div className="text-xs text-orange-700 font-semibold">3 awaiting approval</div>
             </div>
           </div>
@@ -143,7 +143,7 @@ const Revenue = () => {
                     {/* Amount */}
                     <div className="text-right flex-shrink-0">
                       <div className="text-base md:text-lg font-bold text-green-600">
-                        NPR {txn.amount.toLocaleString()}
+                        Rs. {txn.amount.toLocaleString()}
                       </div>
                       <div className={`text-xs font-semibold ${
                         txn.status === 'completed' ? 'text-green-600' : 'text-orange-600'

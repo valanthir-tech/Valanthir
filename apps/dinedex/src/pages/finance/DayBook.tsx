@@ -197,7 +197,7 @@ const DayBook = () => {
           <StatsCard
             icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 11l5-5m0 0l5 5m-5-5v12" /></svg>}
             label="Total Receipts"
-            value={`रू${dayBookData.accountTotals['Total'].receipts.toLocaleString()}`}
+            value={`Rs. ${dayBookData.accountTotals['Total'].receipts.toLocaleString()}`}
             trend="+12% from yesterday"
             trendType="up"
             iconBg="bg-gradient-to-br from-green-500 to-emerald-600"
@@ -205,7 +205,7 @@ const DayBook = () => {
           <StatsCard
             icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 13l-5 5m0 0l-5-5m5 5V6" /></svg>}
             label="Total Payments"
-            value={`रू${dayBookData.accountTotals['Total'].payments.toLocaleString()}`}
+            value={`Rs. ${dayBookData.accountTotals['Total'].payments.toLocaleString()}`}
             trend="+5% from yesterday"
             trendType="neutral"
             iconBg="bg-gradient-to-br from-red-500 to-rose-600"
@@ -213,7 +213,7 @@ const DayBook = () => {
           <StatsCard
             icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>}
             label="Net Balance"
-            value={`रू${dayBookData.accountTotals['Total'].balance.toLocaleString()}`}
+            value={`Rs. ${dayBookData.accountTotals['Total'].balance.toLocaleString()}`}
             trend={dayBookData.accountTotals['Total'].balance >= 0 ? "Positive" : "Negative"}
             trendType={dayBookData.accountTotals['Total'].balance >= 0 ? "up" : "down"}
             iconBg="bg-gradient-to-br from-blue-500 to-indigo-600"
@@ -250,14 +250,14 @@ const DayBook = () => {
                         <span className="font-semibold text-gray-900">{account}</span>
                       </td>
                       <td className="px-6 py-4 text-right text-green-600 font-semibold">
-                        रू{totals.receipts.toLocaleString()}
+                        Rs. {totals.receipts.toLocaleString()}
                       </td>
                       <td className="px-6 py-4 text-right text-red-600 font-semibold">
-                        रू{totals.payments.toLocaleString()}
+                        Rs. {totals.payments.toLocaleString()}
                       </td>
                       <td className="px-6 py-4 text-right">
                         <span className={`font-bold ${totals.balance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                          रू{totals.balance.toLocaleString()}
+                          Rs. {totals.balance.toLocaleString()}
                         </span>
                       </td>
                     </tr>
@@ -265,14 +265,14 @@ const DayBook = () => {
                 <tr className="bg-orange-50 font-bold border-t-2 border-orange-200">
                   <td className="px-6 py-4 text-gray-900">Total</td>
                   <td className="px-6 py-4 text-right text-green-700">
-                    रू{dayBookData.accountTotals['Total'].receipts.toLocaleString()}
+                    Rs. {dayBookData.accountTotals['Total'].receipts.toLocaleString()}
                   </td>
                   <td className="px-6 py-4 text-right text-red-700">
-                    रू{dayBookData.accountTotals['Total'].payments.toLocaleString()}
+                    Rs. {dayBookData.accountTotals['Total'].payments.toLocaleString()}
                   </td>
                   <td className="px-6 py-4 text-right">
                     <span className={dayBookData.accountTotals['Total'].balance >= 0 ? 'text-green-700' : 'text-red-700'}>
-                      रू{dayBookData.accountTotals['Total'].balance.toLocaleString()}
+                      Rs. {dayBookData.accountTotals['Total'].balance.toLocaleString()}
                     </span>
                   </td>
                 </tr>
@@ -335,7 +335,7 @@ const DayBook = () => {
                       <span className={`text-xl font-bold ${
                         entry.type === 'receipt' ? 'text-green-600' : 'text-red-600'
                       }`}>
-                        {entry.type === 'receipt' ? '+' : '-'}रू{entry.amount.toLocaleString()}
+                        {entry.type === 'receipt' ? '+' : '-'}Rs. {entry.amount.toLocaleString()}
                       </span>
                       <p className="text-xs text-gray-500 mt-1">
                         {entry.type === 'receipt' ? 'Receipt' : 'Payment'}

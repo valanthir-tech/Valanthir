@@ -185,37 +185,37 @@ const Transactions = () => {
           <StatsCard
             icon={getTxnTypeIcon('Sales')}
             label="Sales"
-            value={`रू${stats.salesAmount.toLocaleString()}`}
+            value={`Rs. ${stats.salesAmount.toLocaleString()}`}
             iconBg={`bg-gradient-to-br ${getTxnTypeColor('Sales')}`}
           />
           <StatsCard
             icon={getTxnTypeIcon('Purchase')}
             label="Purchase"
-            value="रू0"
+            value="Rs. 0"
             iconBg={`bg-gradient-to-br ${getTxnTypeColor('Purchase')}`}
           />
           <StatsCard
             icon={getTxnTypeIcon('Income')}
             label="Income"
-            value={`रू${stats.incomeAmount.toLocaleString()}`}
+            value={`Rs. ${stats.incomeAmount.toLocaleString()}`}
             iconBg={`bg-gradient-to-br ${getTxnTypeColor('Income')}`}
           />
           <StatsCard
             icon={getTxnTypeIcon('Expense')}
             label="Expenses"
-            value={`रू${stats.expenseAmount.toLocaleString()}`}
+            value={`Rs. ${stats.expenseAmount.toLocaleString()}`}
             iconBg={`bg-gradient-to-br ${getTxnTypeColor('Expense')}`}
           />
           <StatsCard
             icon={getTxnTypeIcon('Payment In')}
             label="Payment In"
-            value={`रू${stats.paymentInAmount.toLocaleString()}`}
+            value={`Rs. ${stats.paymentInAmount.toLocaleString()}`}
             iconBg={`bg-gradient-to-br ${getTxnTypeColor('Payment In')}`}
           />
           <StatsCard
             icon={getTxnTypeIcon('Payment Out')}
             label="Payment Out"
-            value={`रू${stats.paymentOutAmount.toLocaleString()}`}
+            value={`Rs. ${stats.paymentOutAmount.toLocaleString()}`}
             iconBg={`bg-gradient-to-br ${getTxnTypeColor('Payment Out')}`}
           />
         </div>
@@ -308,7 +308,7 @@ const Transactions = () => {
                       <td className="px-6 py-4 text-gray-900">{txn.parties}</td>
                       <td className="px-6 py-4 text-gray-600">{txn.pmtMode}</td>
                       <td className="px-6 py-4 text-right font-bold text-gray-900">
-                        रू{txn.amount.toLocaleString()}
+                        Rs. {txn.amount.toLocaleString()}
                       </td>
                       <td className="px-6 py-4">
                         <span className={`px-3 py-1 rounded-full text-xs font-bold border ${getStatusBadge(txn.status)}`}>

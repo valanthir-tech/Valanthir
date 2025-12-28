@@ -90,7 +90,7 @@ export const POSCart = ({
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex-1 min-w-0">
                     <h4 className="font-medium text-gray-900 text-sm">{item.menuItem.name}</h4>
-                    <p className="text-orange-600 font-semibold text-sm">₹{item.menuItem.price}</p>
+                    <p className="text-orange-600 font-semibold text-sm">Rs. {item.menuItem.price}</p>
                     {item.notes && (
                       <p className="text-xs text-gray-500 mt-1 italic">"{item.notes}"</p>
                     )}
@@ -132,7 +132,7 @@ export const POSCart = ({
                       <EditIcon />
                     </button>
                     <span className="font-bold text-gray-900 text-sm">
-                      ₹{(item.menuItem.price * item.quantity).toLocaleString()}
+                      Rs. {(item.menuItem.price * item.quantity).toLocaleString()}
                     </span>
                   </div>
                 </div>
@@ -190,21 +190,21 @@ export const POSCart = ({
           <div className="space-y-1.5 py-3 border-t border-gray-100 text-sm">
             <div className="flex justify-between">
               <span className="text-gray-600">Subtotal</span>
-              <span className="font-medium">₹{cartSubtotal.toLocaleString()}</span>
+              <span className="font-medium">Rs. {cartSubtotal.toLocaleString()}</span>
             </div>
             {discountAmount > 0 && (
               <div className="flex justify-between text-green-600">
                 <span>Discount ({discountPercent}%)</span>
-                <span>-₹{discountAmount.toLocaleString()}</span>
+                <span>-Rs. {discountAmount.toLocaleString()}</span>
               </div>
             )}
             <div className="flex justify-between">
               <span className="text-gray-600">VAT ({taxRate}%)</span>
-              <span>₹{taxAmount.toLocaleString()}</span>
+              <span>Rs. {taxAmount.toLocaleString()}</span>
             </div>
             <div className="flex justify-between text-base font-bold pt-2 border-t border-gray-200">
               <span>Total</span>
-              <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">₹{grandTotal.toLocaleString()}</span>
+              <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">Rs. {grandTotal.toLocaleString()}</span>
             </div>
           </div>
 

@@ -81,8 +81,8 @@ export function formatBillToESC_POS(billData, options = {}) {
     const sn = String(index + 1).padStart(2, '0');
     const name = item.name.substring(0, width - 20);
     const qty = String(item.quantity);
-    const price = `₹${item.price.toFixed(2)}`;
-    const total = `₹${(item.quantity * item.price).toFixed(2)}`;
+    const price = `Rs. ${item.price.toFixed(2)}`;
+    const total = `Rs. ${(item.quantity * item.price).toFixed(2)}`;
     
     commands.push(`${sn}. ${name}\n`);
     commands.push(`   ${qty} x ${price} = ${total}\n`);
@@ -100,28 +100,28 @@ export function formatBillToESC_POS(billData, options = {}) {
   
   // Totals
   commands.push('\x1B\x61\x02'); // Right align
-  commands.push(`Subtotal: ₹${billData.subtotal.toFixed(2)}\n`);
+  commands.push(`Subtotal: Rs. ${billData.subtotal.toFixed(2)}\n`);
   
   if (billData.discount > 0) {
     const discountText = billData.discountPercent
       ? `Discount (${billData.discountPercent}%):`
       : 'Discount:';
-    commands.push(`${discountText} -₹${billData.discount.toFixed(2)}\n`);
+    commands.push(`${discountText} -Rs. ${billData.discount.toFixed(2)}\n`);
   }
   
   if (billData.serviceCharge) {
-    commands.push(`Service Charge: ₹${billData.serviceCharge.toFixed(2)}\n`);
+    commands.push(`Service Charge: Rs. ${billData.serviceCharge.toFixed(2)}\n`);
   }
   
   if (billData.tax > 0) {
     const taxText = billData.taxPercent
       ? `Tax (${billData.taxPercent}%):`
       : 'Tax:';
-    commands.push(`${taxText} ₹${billData.tax.toFixed(2)}\n`);
+    commands.push(`${taxText} Rs. ${billData.tax.toFixed(2)}\n`);
   }
   
   commands.push('\x1B\x21\x10'); // Bold + Double
-  commands.push(`TOTAL: ₹${billData.total.toFixed(2)}\n`);
+  commands.push(`TOTAL: Rs. ${billData.total.toFixed(2)}\n`);
   commands.push('\x1B\x21\x00');
   
   commands.push('\x1D\x21\x01');
@@ -134,11 +134,11 @@ export function formatBillToESC_POS(billData, options = {}) {
   commands.push(`Status: ${billData.paymentStatus.toUpperCase()}\n`);
   
   if (billData.tenderAmount) {
-    commands.push(`Tendered: ₹${billData.tenderAmount.toFixed(2)}\n`);
+    commands.push(`Tendered: Rs. ${billData.tenderAmount.toFixed(2)}\n`);
   }
   
   if (billData.changeAmount) {
-    commands.push(`Change: ₹${billData.changeAmount.toFixed(2)}\n`);
+    commands.push(`Change: Rs. ${billData.changeAmount.toFixed(2)}\n`);
   }
   
   if (billData.waiter) {
@@ -180,7 +180,7 @@ export function formatBillToHTML(billData, options = {}) {
           <span class="item-name">${item.name}</span>
         </div>
         <div class="item-details">
-          <span>${item.quantity} x ₹${item.price.toFixed(2)} = ₹${total}</span>
+          <span>${item.quantity} x Rs. ${item.price.toFixed(2)} = Rs. ${total}</span>
         </div>
       </div>
     `;
@@ -244,37 +244,37 @@ export function formatBillToHTML(billData, options = {}) {
   <div class="totals">
     <div class="total-row">
       <span>Subtotal:</span>
-      <span>₹${billData.subtotal.toFixed(2)}</span>
+      <span>Rs. ${billData.subtotal.toFixed(2)}</span>
     </div>
     ${billData.discount > 0 ? `
     <div class="total-row">
       <span>Discount${billData.discountPercent ? ` (${billData.discountPercent}%)` : ''}:</span>
-      <span>-₹${billData.discount.toFixed(2)}</span>
+      <span>-Rs. ${billData.discount.toFixed(2)}</span>
     </div>
     ` : ''}
     ${billData.serviceCharge ? `
     <div class="total-row">
       <span>Service Charge:</span>
-      <span>₹${billData.serviceCharge.toFixed(2)}</span>
+      <span>Rs. ${billData.serviceCharge.toFixed(2)}</span>
     </div>
     ` : ''}
     ${billData.tax > 0 ? `
     <div class="total-row">
       <span>Tax${billData.taxPercent ? ` (${billData.taxPercent}%)` : ''}:</span>
-      <span>₹${billData.tax.toFixed(2)}</span>
+      <span>Rs. ${billData.tax.toFixed(2)}</span>
     </div>
     ` : ''}
     <div class="total-row total-final">
       <span>TOTAL:</span>
-      <span>₹${billData.total.toFixed(2)}</span>
+      <span>Rs. ${billData.total.toFixed(2)}</span>
     </div>
   </div>
   <div class="divider"></div>
   <div class="order-details">
     <div>Payment: ${billData.paymentMethod.toUpperCase()}</div>
     <div>Status: ${billData.paymentStatus.toUpperCase()}</div>
-    ${billData.tenderAmount ? `<div>Tendered: ₹${billData.tenderAmount.toFixed(2)}</div>` : ''}
-    ${billData.changeAmount ? `<div>Change: ₹${billData.changeAmount.toFixed(2)}</div>` : ''}
+    ${billData.tenderAmount ? `<div>Tendered: Rs. ${billData.tenderAmount.toFixed(2)}</div>` : ''}
+    ${billData.changeAmount ? `<div>Change: Rs. ${billData.changeAmount.toFixed(2)}</div>` : ''}
     ${billData.waiter ? `<div>Waiter: ${billData.waiter}</div>` : ''}
     ${billData.remarks ? `<div>Remarks: ${billData.remarks}</div>` : ''}
   </div>

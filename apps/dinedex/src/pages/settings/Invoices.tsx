@@ -6,6 +6,7 @@ import { useToast } from '@/contexts/ToastContext'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useInvoices } from '@/hooks/api'
 import type { RestaurantInvoice } from '@/hooks/api/useInvoices'
+import { formatCurrency } from '@/utils/currencyFormatter'
 
 const Invoices = () => {
   const navigate = useNavigate()
@@ -90,8 +91,9 @@ const Invoices = () => {
     })
   }
 
-  const formatCurrency = (amount: number) => {
-    return `रू${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  // Use centralized formatter with two decimals for invoices (precision required)
+  const formatInvoiceCurrency = (amount: number) => {
+    return formatCurrency(amount, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
   }
 
   const totalPages = Math.ceil(totalCount / itemsPerPage)
@@ -205,9 +207,9 @@ const Invoices = () => {
                           )}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right">
-                          <div className="text-sm font-medium text-gray-900">{formatCurrency(invoice.total_amount)}</div>
+                          <div className="text-sm font-medium text-gray-900">{formatInvoiceCurrency(invoice.total_amount)}</div>
                           {invoice.discount_amount > 0 && (
-                            <div className="text-xs text-gray-500">Disc: {formatCurrency(invoice.discount_amount)}</div>
+                            <div className="text-xs text-gray-500">Disc: {formatInvoiceCurrency(invoice.discount_amount)}</div>
                           )}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">

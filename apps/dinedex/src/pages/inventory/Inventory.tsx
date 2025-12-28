@@ -279,7 +279,7 @@ const Inventory = () => {
           <StatsCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Total Value"
-            value={`Rs.${totalValue.toLocaleString()}`}
+            value={`Rs. ${totalValue.toLocaleString()}`}
             iconBg="bg-gradient-to-br from-green-500 to-emerald-600"
           />
         </div>
@@ -377,7 +377,7 @@ const Inventory = () => {
                         <p className="text-xs text-gray-500">Min: {item.min_stock_level} {item.unit}</p>
                       </td>
                       <td className="px-5 py-4">
-                        <span className="font-semibold text-gray-900">Rs.{item.cost_per_unit}</span>
+                        <span className="font-semibold text-gray-900">Rs. {item.cost_per_unit}</span>
                         <span className="text-gray-500">/{item.unit}</span>
                       </td>
                       <td className="px-5 py-4">
@@ -471,7 +471,7 @@ const Inventory = () => {
                     </div>
                     <div className="flex justify-between text-xs text-gray-500 mt-1">
                       <span>Min: {item.min_stock_level}</span>
-                      <span>Rs.{item.cost_per_unit}/{item.unit}</span>
+                      <span>Rs. {item.cost_per_unit}/{item.unit}</span>
                     </div>
                   </div>
 

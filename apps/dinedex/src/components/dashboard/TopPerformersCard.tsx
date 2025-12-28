@@ -59,7 +59,7 @@ export const TopPerformersCard = ({
               </div>
             </div>
             <div className="text-sm font-bold text-orange-600">
-              रू{(person.totalSales || 0).toLocaleString()}
+              Rs. {(person.totalSales || 0).toLocaleString()}
             </div>
           </div>
         ))}

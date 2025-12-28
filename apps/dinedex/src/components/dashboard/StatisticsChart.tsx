@@ -94,12 +94,12 @@ export const StatisticsChart = ({
           '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
             '<span style="width:8px;height:8px;background:#10B981;border-radius:50%;display:inline-block;"></span>' +
             '<span style="color:#6b7280;font-size:12px;">Money In:</span>' +
-            '<span style="color:#10B981;font-weight:600;font-size:13px;">रू' + moneyIn.toLocaleString() + '</span>' +
+            '<span style="color:#10B981;font-weight:600;font-size:13px;">Rs. ' + moneyIn.toLocaleString() + '</span>' +
           '</div>' +
           '<div style="display:flex;align-items:center;gap:8px;">' +
             '<span style="width:8px;height:8px;background:#EF4444;border-radius:50%;display:inline-block;"></span>' +
             '<span style="color:#6b7280;font-size:12px;">Money Out:</span>' +
-            '<span style="color:#EF4444;font-weight:600;font-size:13px;">रू' + moneyOut.toLocaleString() + '</span>' +
+            '<span style="color:#EF4444;font-weight:600;font-size:13px;">Rs. ' + moneyOut.toLocaleString() + '</span>' +
           '</div>' +
         '</div>'
       },
@@ -172,14 +172,14 @@ export const StatisticsChart = ({
           <div className="w-3 h-3 rounded-full bg-emerald-500"></div>
           <div>
             <span className="text-gray-500 text-xs block">Money In</span>
-            <span className="text-emerald-600 font-bold text-base">रू{totalMoneyIn.toLocaleString()}</span>
+            <span className="text-emerald-600 font-bold text-base">Rs. {totalMoneyIn.toLocaleString()}</span>
           </div>
         </div>
         <div className="flex items-center gap-3 px-4 py-2.5 bg-red-50 rounded-xl">
           <div className="w-3 h-3 rounded-full bg-red-500"></div>
           <div>
             <span className="text-gray-500 text-xs block">Money Out</span>
-            <span className="text-red-600 font-bold text-base">रू{totalMoneyOut.toLocaleString()}</span>
+            <span className="text-red-600 font-bold text-base">Rs. {totalMoneyOut.toLocaleString()}</span>
           </div>
         </div>
       </div>

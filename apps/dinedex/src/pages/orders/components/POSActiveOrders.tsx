@@ -144,7 +144,7 @@ export const POSActiveOrders = ({
                 </div>
                 <div className="flex items-center justify-between pt-2 border-t border-gray-100">
                   <span className="text-xs text-gray-600">Total</span>
-                  <span className="text-base md:text-lg font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">₹{Number(order.total_amount).toLocaleString()}</span>
+                  <span className="text-base md:text-lg font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">Rs. {Number(order.total_amount).toLocaleString()}</span>
                 </div>
                 <div className="mt-2 pt-2 border-t border-gray-100">
                   <span className="text-xs font-medium text-orange-600">Click to Checkout →</span>

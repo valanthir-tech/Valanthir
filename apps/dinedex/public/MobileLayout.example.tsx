@@ -63,7 +63,7 @@ export const StatsGrid = () => {
   const stats = [
     { 
       label: 'Sales', 
-      value: '₹0', 
+      value: 'Rs. 0', 
       change: '+13.3%', 
       trend: 'up', 
       icon: '📱',
@@ -71,7 +71,7 @@ export const StatsGrid = () => {
     },
     { 
       label: 'Purchases', 
-      value: '₹8,450', 
+      value: 'Rs. 8,450', 
       change: '+5.2%', 
       trend: 'up', 
       icon: '🛒',
@@ -79,7 +79,7 @@ export const StatsGrid = () => {
     },
     { 
       label: 'Income', 
-      value: '₹7,700', 
+      value: 'Rs. 7,700', 
       change: '+18.7%', 
       trend: 'up', 
       icon: '💰',
@@ -87,7 +87,7 @@ export const StatsGrid = () => {
     },
     { 
       label: 'Expenses', 
-      value: '₹3,200', 
+      value: 'Rs. 3,200', 
       change: '-2.5%', 
       trend: 'down', 
       icon: '💳',

@@ -50,7 +50,7 @@ export const MenuStatsCards = ({ stats }: MenuStatsCardsProps) => {
           </svg>
         }
         label="Avg Price"
-        value={`रू${stats.avgPrice}`}
+        value={`Rs. ${stats.avgPrice}`}
         iconBg="bg-gradient-to-br from-blue-500 to-indigo-600"
       />
     </div>

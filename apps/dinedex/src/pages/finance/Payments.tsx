@@ -176,13 +176,13 @@ export default function Payments() {
           <StatsCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label={activeTab === 'in' ? 'Total Received' : 'Total Paid'}
-            value={`रू ${currentStats.total.toLocaleString()}`}
+            value={`Rs. ${currentStats.total.toLocaleString()}`}
             iconBg={activeTab === 'in' ? 'bg-gradient-to-br from-green-500 to-emerald-600' : 'bg-gradient-to-br from-red-500 to-rose-600'}
           />
           <StatsCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Completed"
-            value={`रू ${currentStats.completed.toLocaleString()}`}
+            value={`Rs. ${currentStats.completed.toLocaleString()}`}
             trend="Processed"
             trendType="neutral"
             iconBg="bg-gradient-to-br from-blue-500 to-blue-600"
@@ -190,7 +190,7 @@ export default function Payments() {
           <StatsCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Pending"
-            value={`रू ${currentStats.pending.toLocaleString()}`}
+            value={`Rs. ${currentStats.pending.toLocaleString()}`}
             trend={currentStats.pending > 0 ? 'Requires attention' : undefined}
             trendType="neutral"
             iconBg="bg-gradient-to-br from-yellow-500 to-amber-600"
@@ -198,7 +198,7 @@ export default function Payments() {
           <StatsCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>}
             label="Net Flow"
-            value={`रू ${netFlow.toLocaleString()}`}
+            value={`Rs. ${netFlow.toLocaleString()}`}
             trend={netFlow >= 0 ? 'Positive' : 'Negative'}
             trendType={netFlow >= 0 ? 'up' : 'down'}
             iconBg="bg-gradient-to-br from-purple-500 to-purple-600"
@@ -251,7 +251,7 @@ export default function Payments() {
                     <th className="text-left py-4 px-6 text-xs font-semibold text-gray-600">Phone</th>
                     <th className="text-left py-4 px-6 text-xs font-semibold text-gray-600">Mode</th>
                     <th className="text-left py-4 px-6 text-xs font-semibold text-gray-600">Account</th>
-                    <th className="text-right py-4 px-6 text-xs font-semibold text-gray-600">Amount (रू)</th>
+                    <th className="text-right py-4 px-6 text-xs font-semibold text-gray-600">Amount (Rs. )</th>
                     <th className="text-center py-4 px-6 text-xs font-semibold text-gray-600">Status</th>
                     <th className="text-center py-4 px-6 text-xs font-semibold text-gray-600">Actions</th>
                   </tr>

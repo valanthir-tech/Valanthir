@@ -252,7 +252,7 @@ export const TableSessionModal = ({
       align: 'right',
       render: (order) => (
         <span className="font-semibold text-gray-900">
-          ₹{Number(order.total_amount || 0).toLocaleString()}
+          Rs. {Number(order.total_amount || 0).toLocaleString()}
         </span>
       )
     },
@@ -302,8 +302,8 @@ export const TableSessionModal = ({
             />
             <StatsCard
               title="Total"
-              value={`₹${sessionTotal.toLocaleString()}`}
-              subtitle={unpaidTotal > 0 ? `₹${unpaidTotal.toLocaleString()} unpaid` : 'All paid'}
+              value={`Rs. ${sessionTotal.toLocaleString()}`}
+              subtitle={unpaidTotal > 0 ? `Rs. ${unpaidTotal.toLocaleString()} unpaid` : 'All paid'}
             />
             {session.guest_count && (
               <StatsCard
@@ -370,7 +370,7 @@ export const TableSessionModal = ({
                   </p>
                   <p className="text-sm text-orange-700">
                     {orders.filter(o => o.payment_status !== 'paid' && o.status !== 'cancelled').length} order(s) 
-                    with total ₹{unpaidTotal.toLocaleString()} must be paid before closing the session.
+                    with total Rs. {unpaidTotal.toLocaleString()} must be paid before closing the session.
                   </p>
                 </div>
               </div>

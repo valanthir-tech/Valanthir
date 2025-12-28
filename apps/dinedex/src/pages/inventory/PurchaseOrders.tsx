@@ -5,6 +5,7 @@ import { FilterBar, FilterSelect, FilterSearch } from '@/components/ui/FilterBar
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useInventory } from '@/hooks/api'
 import type { PurchaseOrder, Supplier } from '@/lib/database.types'
+import { formatCurrency } from '@/utils/currencyFormatter'
 
 const PurchaseOrders = () => {
   const { currentRestaurant } = useSupabaseAuth()
@@ -108,9 +109,7 @@ const PurchaseOrders = () => {
     return styles[status] || 'bg-gray-100 text-gray-700 border-gray-200'
   }
 
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value)
-  }
+  // Use centralized formatter (no decimals for purchase order displays)
 
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return '-'

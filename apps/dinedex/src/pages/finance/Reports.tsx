@@ -401,7 +401,7 @@ const Reports = () => {
                   <StatsCard
                     icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
                     label="Total Revenue"
-                    value={`Rs.${salesData.totalRevenue.toLocaleString()}`}
+                    value={`Rs. ${salesData.totalRevenue.toLocaleString()}`}
                     iconBg="bg-gradient-to-br from-orange-500 to-red-600"
                   />
                   <StatsCard
@@ -413,7 +413,7 @@ const Reports = () => {
                   <StatsCard
                     icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>}
                     label="Avg Order Value"
-                    value={`Rs.${salesData.avgOrderValue.toLocaleString()}`}
+                    value={`Rs. ${salesData.avgOrderValue.toLocaleString()}`}
                     iconBg="bg-gradient-to-br from-purple-500 to-pink-600"
                   />
                 </div>
@@ -445,7 +445,7 @@ const Reports = () => {
                               <p className="text-sm text-gray-500">{item.orders} orders</p>
                             </div>
                           </div>
-                          <p className="text-lg font-bold text-orange-600">Rs.{item.revenue.toLocaleString()}</p>
+                          <p className="text-lg font-bold text-orange-600">Rs. {item.revenue.toLocaleString()}</p>
                         </div>
                       ))}
                     </div>
@@ -472,7 +472,7 @@ const Reports = () => {
                                 style={{ width: `${cat.percentage}%` }}
                               ></div>
                             </div>
-                            <p className="text-xs text-gray-500 mt-1">Rs.{cat.amount.toLocaleString()}</p>
+                            <p className="text-xs text-gray-500 mt-1">Rs. {cat.amount.toLocaleString()}</p>
                           </div>
                         ))}
                       </div>
@@ -511,7 +511,7 @@ const Reports = () => {
                                   style={{ width: `${payment.percentage}%` }}
                                 ></div>
                               </div>
-                              <p className="text-xs text-gray-500 mt-1">Rs.{payment.amount.toLocaleString()}</p>
+                              <p className="text-xs text-gray-500 mt-1">Rs. {payment.amount.toLocaleString()}</p>
                             </div>
                           </div>
                         ))}
@@ -530,7 +530,7 @@ const Reports = () => {
                   <StatsCard
                     icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>}
                     label="Total Expenses"
-                    value={`Rs.${expenseData.totalExpenses.toLocaleString()}`}
+                    value={`Rs. ${expenseData.totalExpenses.toLocaleString()}`}
                     iconBg="bg-gradient-to-br from-red-500 to-pink-600"
                   />
                   <StatsCard
@@ -570,7 +570,7 @@ const Reports = () => {
                                 style={{ width: `${cat.percentage}%` }}
                               ></div>
                             </div>
-                            <p className="text-xs text-gray-500 mt-1">Rs.{cat.amount.toLocaleString()}</p>
+                            <p className="text-xs text-gray-500 mt-1">Rs. {cat.amount.toLocaleString()}</p>
                           </div>
                         </div>
                       ))}
@@ -588,19 +588,19 @@ const Reports = () => {
                   <StatsCard
                     icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
                     label="Total Revenue"
-                    value={`Rs.${profitLoss.revenue.toLocaleString()}`}
+                    value={`Rs. ${profitLoss.revenue.toLocaleString()}`}
                     iconBg="bg-gradient-to-br from-green-500 to-emerald-600"
                   />
                   <StatsCard
                     icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>}
                     label="Total Expenses"
-                    value={`Rs.${profitLoss.expenses.toLocaleString()}`}
+                    value={`Rs. ${profitLoss.expenses.toLocaleString()}`}
                     iconBg="bg-gradient-to-br from-red-500 to-pink-600"
                   />
                   <StatsCard
                     icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>}
                     label="Net Profit"
-                    value={`Rs.${profitLoss.profit.toLocaleString()}`}
+                    value={`Rs. ${profitLoss.profit.toLocaleString()}`}
                     trend={profitLoss.profit >= 0 ? 'Profit' : 'Loss'}
                     trendType={profitLoss.profit >= 0 ? 'up' : 'down'}
                     iconBg={profitLoss.profit >= 0 ? "bg-gradient-to-br from-blue-500 to-indigo-600" : "bg-gradient-to-br from-red-500 to-pink-600"}
@@ -619,11 +619,11 @@ const Reports = () => {
                   <div className="space-y-4">
                     <div className="flex justify-between items-center p-4 bg-green-50 rounded-xl">
                       <span className="font-medium text-green-700">Revenue</span>
-                      <span className="text-xl font-bold text-green-600">+Rs.{profitLoss.revenue.toLocaleString()}</span>
+                      <span className="text-xl font-bold text-green-600">+Rs. {profitLoss.revenue.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between items-center p-4 bg-red-50 rounded-xl">
                       <span className="font-medium text-red-700">Expenses</span>
-                      <span className="text-xl font-bold text-red-600">-Rs.{profitLoss.expenses.toLocaleString()}</span>
+                      <span className="text-xl font-bold text-red-600">-Rs. {profitLoss.expenses.toLocaleString()}</span>
                     </div>
                     <div className="border-t-2 border-dashed border-gray-200 pt-4">
                       <div className={`flex justify-between items-center p-4 rounded-xl ${profitLoss.profit >= 0 ? 'bg-blue-50' : 'bg-orange-50'}`}>
@@ -631,7 +631,7 @@ const Reports = () => {
                           Net {profitLoss.profit >= 0 ? 'Profit' : 'Loss'}
                         </span>
                         <span className={`text-2xl font-bold ${profitLoss.profit >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>
-                          Rs.{Math.abs(profitLoss.profit).toLocaleString()}
+                          Rs. {Math.abs(profitLoss.profit).toLocaleString()}
                         </span>
                       </div>
                     </div>

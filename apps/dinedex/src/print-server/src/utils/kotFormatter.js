@@ -77,7 +77,7 @@ export function formatKOTToESC_POS(kotData, options = {}) {
     const name = item.name.substring(0, width - 15);
     
     commands.push(`${sn}. ${name}\n`);
-    commands.push(`   Qty: ${qty} x ₹${item.price.toFixed(2)}\n`);
+    commands.push(`   Qty: ${qty} x Rs. ${item.price.toFixed(2)}\n`);
     
     if (item.notes) {
       commands.push(`   Note: ${item.notes}\n`);
@@ -137,7 +137,7 @@ export function formatKOTToHTML(kotData, options = {}) {
           <span class="item-name">${item.name}</span>
         </div>
         <div class="item-details">
-          <span>Qty: ${item.quantity} x ₹${item.price.toFixed(2)}</span>
+          <span>Qty: ${item.quantity} x Rs. ${item.price.toFixed(2)}</span>
         </div>
         ${notesHtml}
         ${addOnsHtml}
