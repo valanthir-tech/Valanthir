@@ -134,7 +134,6 @@ const KOT = () => {
   const [filterStatus, setFilterStatus] = useState<string>('all')
   const [filterCategory, setFilterCategory] = useState<string>('all')
   const [activeTab, setActiveTab] = useState<string>('kot')
-  const [acknowledgingKotId, setAcknowledgingKotId] = useState<string | null>(null)
 
   // Fetch KOTs with reset date filter
   useEffect(() => {
@@ -193,59 +192,30 @@ const KOT = () => {
   const isLoading = kotLoading || ordersLoading
 
   // Handle status updates - Kitchen workflow
-  const handleAcknowledge = useCallback(async (kotId: string) => {
-    // Prevent double-click
-    if (acknowledgingKotId) return
-
-    // Check authentication
-    if (!currentUser.isAuthenticated) {
-      toast.error('Authentication Required', 'Please log in to acknowledge KOTs')
-      return
-    }
-
-    // Check permissions (staff only)
-    if (currentUser.type === 'staff') {
-      if (!currentUser.canPerformAction('kot', 'update_status')) {
-        toast.error('Permission Denied', 'You do not have permission to acknowledge KOTs')
-        return
-      }
-    }
-
-    setAcknowledgingKotId(kotId)
-    try {
-      const success = await updateKOTStatus(kotId, 'acknowledged', currentUser.id || undefined)
-      if (success) {
-        toast.success('KOT Acknowledged', 'Kitchen has acknowledged the order')
-        fetchKOT()
-      } else {
-        toast.error('Failed', 'Could not acknowledge KOT. Please try again.')
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to acknowledge KOT'
-      toast.error('Error', message)
-    } finally {
-      setAcknowledgingKotId(null)
-    }
-  }, [updateKOTStatus, fetchKOT, currentUser, toast, acknowledgingKotId])
 
   const handleStartPreparing = useCallback(async (kotId: string) => {
     // Check authentication
     if (!currentUser.isAuthenticated) {
+      toast.error('Authentication Required', 'Please log in to start preparing orders')
       return
     }
 
     // Check permissions (staff only)
     if (currentUser.type === 'staff') {
       if (!currentUser.canPerformAction('kot', 'update_status')) {
+        toast.error('Permission Denied', 'You do not have permission to update KOT status')
         return
       }
     }
 
     const success = await updateKOTStatus(kotId, 'preparing', currentUser.id || undefined)
     if (success) {
+      toast.success('Started Preparing', 'Order preparation has started')
       fetchKOT()
+    } else {
+      toast.error('Failed', 'Could not start preparing. Please try again.')
     }
-  }, [updateKOTStatus, fetchKOT, currentUser])
+  }, [updateKOTStatus, fetchKOT, currentUser, toast])
 
   const handleMarkCompleted = useCallback(async (kotId: string) => {
     // Check authentication
@@ -761,19 +731,7 @@ const KOT = () => {
                   {/* Action Buttons - Kitchen Workflow */}
                   <div className="p-4 border-t border-gray-200 flex gap-2 flex-wrap">
                     {/* Kitchen Actions */}
-                    {(kot.status === 'pending' || kot.status === 'sent_to_kitchen') && (
-                      <button
-                        onClick={() => handleAcknowledge(kot.kotId)}
-                        disabled={acknowledgingKotId === kot.kotId}
-                        className="flex-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                        </svg>
-                        {acknowledgingKotId === kot.kotId ? 'Acknowledging...' : 'Acknowledge'}
-                      </button>
-                    )}
-                    {kot.status === 'acknowledged' && (
+                    {(kot.status === 'pending' || kot.status === 'sent_to_kitchen' || kot.status === 'acknowledged') && (
                       <button
                         onClick={() => handleStartPreparing(kot.kotId)}
                         className="flex-1 px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors font-medium flex items-center justify-center gap-2"

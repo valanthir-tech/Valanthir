@@ -335,6 +335,12 @@ export function useKOT({ restaurantId, autoFetch = true, departmentId }: UseKOTO
           break
         case 'preparing':
           updates.started_at = now
+          // If transitioning from pending/sent_to_kitchen, also set acknowledged_at for metrics
+          const currentKot = kotList.find(k => k.id === kotId)
+          if (currentKot && (currentKot.status === 'pending' || currentKot.status === 'sent_to_kitchen')) {
+            updates.acknowledged_at = now
+            updates.acknowledged_by = resolvedStaffId
+          }
           break
         case 'completed':
           updates.completed_at = now
