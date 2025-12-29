@@ -15,7 +15,6 @@ export interface MenuFormData {
   description: string
   is_available: boolean
   spice_level: string
-  image_url: string | null
   allergens: string[]
   is_veg: boolean
   is_vegan: boolean
@@ -40,7 +39,6 @@ export const DEFAULT_FORM_DATA: MenuFormData = {
   description: '',
   is_available: true,
   spice_level: 'medium',
-  image_url: null,
   allergens: [],
   is_veg: false,
   is_vegan: false,

@@ -228,7 +228,7 @@ export function useOrders({ restaurantId, autoFetch = false }: UseOrdersOptions)
         .from('orders')
         .select(`
           *,
-          order_items(*, menu_item:menu_items(name, image_url)),
+          order_items(*, menu_item:menu_items(name)),
           table:tables(table_number, name, space:spaces(name)),
           customer:customers(*),
           staff:staff!orders_staff_id_fkey(display_name, phone)

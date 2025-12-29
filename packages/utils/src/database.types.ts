@@ -1234,7 +1234,6 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
-          image_url: string | null
           inventory_item_id: string | null
           is_available: boolean
           is_featured: boolean
@@ -1262,7 +1261,6 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
-          image_url?: string | null
           inventory_item_id?: string | null
           is_available?: boolean
           is_featured?: boolean
@@ -1290,7 +1288,6 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
-          image_url?: string | null
           inventory_item_id?: string | null
           is_available?: boolean
           is_featured?: boolean

@@ -225,13 +225,6 @@ const CustomerMenu = () => {
                   </div>
                 )}
 
-                {/* Item Image */}
-                {item.image_url && (
-                  <div className="w-full aspect-square bg-gradient-to-br from-orange-50 to-red-50 rounded-lg mb-3 flex items-center justify-center overflow-hidden">
-                    <img src={item.image_url} alt={item.name} className="w-full h-full object-cover" />
-                  </div>
-                )}
-                
                 {/* Item Info */}
                 <div className="space-y-2">
                   <div className="flex items-start justify-between mb-2">

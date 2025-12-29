@@ -54,17 +54,6 @@ export const MenuItemCard = ({
         </div>
       )}
       
-      {/* Image Header */}
-      {item.image_url && (
-        <div className="w-full h-48 bg-gray-100 overflow-hidden">
-          <img 
-            src={item.image_url} 
-            alt={item.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          />
-        </div>
-      )}
-      
       {/* Header with badges */}
       <div className="relative px-4 pt-4 pb-2">
         {/* Top row: Category + Status */}

@@ -15,7 +15,6 @@ interface MenuFormData {
   description: string
   is_available: boolean
   spice_level: string
-  image_url: string | null
   allergens: string[]
   is_veg: boolean
   is_vegan: boolean
@@ -86,7 +85,6 @@ const MenuManagement = () => {
     description: '',
     is_available: true,
     spice_level: 'medium',
-    image_url: null,
     allergens: [],
     is_veg: false,
     is_vegan: false,
@@ -110,7 +108,6 @@ const MenuManagement = () => {
       description: '',
       is_available: true,
       spice_level: 'medium',
-      image_url: null,
       allergens: [],
       is_veg: false,
       is_vegan: false,
@@ -136,7 +133,6 @@ const MenuManagement = () => {
       description: item.description || '',
       is_available: item.is_available,
       spice_level: item.spice_level || 'medium',
-      image_url: item.image_url,
       allergens: item.allergens || [],
       is_veg: item.is_veg,
       is_vegan: item.is_vegan,
@@ -167,7 +163,6 @@ const MenuManagement = () => {
           description: formData.description || null,
           is_available: formData.is_available,
           spice_level: formData.spice_level,
-          image_url: formData.image_url,
           allergens: formData.allergens.length > 0 ? formData.allergens : null,
           is_veg: formData.is_veg,
           is_vegan: formData.is_vegan,
@@ -193,7 +188,6 @@ const MenuManagement = () => {
           description: formData.description || null,
           is_available: formData.is_available,
           spice_level: formData.spice_level,
-          image_url: formData.image_url,
           allergens: formData.allergens.length > 0 ? formData.allergens : null,
           is_veg: formData.is_veg,
           is_vegan: formData.is_vegan,
@@ -624,17 +618,6 @@ const MenuManagement = () => {
                     />
                   </div>
                 )}
-                {/* Image Header */}
-                {item.image_url && (
-                  <div className="w-full h-48 bg-gray-100 overflow-hidden">
-                    <img 
-                      src={item.image_url} 
-                      alt={item.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  </div>
-                )}
-                
                 {/* Header with badges */}
                 <div className="relative px-4 pt-4 pb-2">
                   {/* Top row: Category + Status */}
@@ -836,55 +819,6 @@ const MenuManagement = () => {
               <div className="flex-1 overflow-y-auto p-4 md:p-6">
                 {activeTab === 'basic' && (
                   <div className="space-y-5">
-                    {/* Image URL */}
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Item Image URL
-                      </label>
-                      <div className="space-y-3">
-                        {/* Image Preview */}
-                        {formData.image_url && (
-                          <div className="relative w-full h-48 bg-gray-100 rounded-xl overflow-hidden border-2 border-gray-200">
-                            <img 
-                              src={formData.image_url} 
-                              alt="Menu item preview" 
-                              className="w-full h-full object-cover"
-                              onError={(e) => {
-                                e.currentTarget.style.display = 'none'
-                              }}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setFormData({ ...formData, image_url: null })}
-                              className="absolute top-2 right-2 w-8 h-8 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 transition-colors"
-                            >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                              </svg>
-                            </button>
-                          </div>
-                        )}
-                        
-                        {/* URL Input */}
-                        <input
-                          type="url"
-                          value={formData.image_url || ''}
-                          onChange={(e) => setFormData({ ...formData, image_url: e.target.value || null })}
-                          placeholder="Paste image URL (e.g., https://example.com/image.jpg)"
-                          className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all text-gray-900 placeholder:text-gray-400"
-                        />
-                        <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-1">
-                          <p className="text-xs font-semibold text-amber-800">⚠️ Important Note:</p>
-                          <p className="text-xs text-amber-700">
-                            <strong>Only recommended</strong> for special items that don't belong to any category yet. 
-                            <strong className="block mt-1">⚠️ Warning:</strong> If both the category and individual item have images, 
-                            this may cause display conflicts in the menu. <strong>Best practice:</strong> Upload images at the 
-                            category level instead of individual items to avoid conflicts and save storage space.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
                     {/* Name */}
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 mb-2">
