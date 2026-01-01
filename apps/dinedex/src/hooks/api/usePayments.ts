@@ -109,25 +109,30 @@ export function usePayments({ restaurantId }: UsePaymentsOptions) {
       const dbPaymentMethod = mapPaymentMethod(paymentData.paymentMethod)
 
       // Use RPC function to process payment (bypasses RLS)
-      const { data: rpcResult, error: rpcError } = await supabase.rpc('process_payment', {
+      const { data: rawRpcResult, error: rpcError } = await supabase.rpc('process_payment', {
         p_restaurant_id: restaurantId,
         p_order_id: paymentData.orderId,
         p_payment_method: dbPaymentMethod,
         p_amount: paymentData.amount,
-        p_tender_amount: paymentData.tenderAmount || null,
-        p_change_amount: paymentData.changeAmount || null,
-        p_reference_number: paymentData.referenceNumber || null,
-        p_provider_transaction_id: paymentData.providerTransactionId || null,
-        p_notes: paymentData.notes || null,
-        p_staff_id: receivedByStaffId,
-        p_user_id: userId,
-        p_mark_order_completed: paymentData.markOrderCompleted || false
+        p_staff_id: receivedByStaffId || undefined,
+        p_tip_amount: undefined
       })
 
       if (rpcError) {
         console.error('RPC payment processing error:', rpcError)
         throw new Error(`Payment failed: ${rpcError.message}`)
       }
+
+      interface PaymentRpcResult {
+        success: boolean
+        error?: string
+        payment_id?: string
+        paymentProcessed?: boolean
+        orderCompleted?: boolean
+        payment?: any
+      }
+      
+      const rpcResult = rawRpcResult as unknown as PaymentRpcResult
 
       // Handle complete failure (payment not processed)
       if (!rpcResult || (!rpcResult.success && rpcResult.paymentProcessed === false)) {

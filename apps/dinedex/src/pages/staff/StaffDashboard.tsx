@@ -215,6 +215,7 @@ const StaffDashboard = () => {
     try {
       localStorage.removeItem('staff_id')
       localStorage.removeItem('staff_restaurant_id')
+      localStorage.removeItem('staff_session_expires')
       sessionStorage.removeItem('staff_data')
     } catch (err) {
       if (import.meta.env.DEV) {
@@ -532,7 +533,7 @@ const StaffDashboard = () => {
 
       if (!orderItems || orderItems.length === 0) {
         // Also check if order has items in the orders array from context
-        const orderFromContext = orders.find((o: any) => o.id === orderId)
+        const orderFromContext = orders.find((o: any) => o.id === orderId) as any
         const contextItemsCount = orderFromContext?.order_items?.length || 0
         
         if (import.meta.env.DEV) {

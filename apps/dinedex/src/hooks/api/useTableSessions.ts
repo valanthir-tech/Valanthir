@@ -74,12 +74,11 @@ export function useTableSessions({ restaurantId }: UseOrdersOptions) {
         userId = user.id
       }
 
-      const { data: rpcResult, error: rpcError } = await supabase.rpc('start_table_session', {
+      const { data: rawRpcResult, error: rpcError } = await supabase.rpc('start_table_session', {
         p_restaurant_id: restaurantId,
         p_table_id: tableId,
-        p_guest_count: guestCount || null,
-        p_staff_id: staffId,
-        p_user_id: userId
+        p_party_size: guestCount || 1,
+        p_waiter_id: staffId || undefined
       })
 
       if (rpcError) {
@@ -88,6 +87,14 @@ export function useTableSessions({ restaurantId }: UseOrdersOptions) {
         setError(errorMsg)
         return { success: false, error: errorMsg }
       }
+
+      interface SessionRpcResult {
+        success: boolean
+        session_id?: string
+        error?: string
+      }
+      
+      const rpcResult = rawRpcResult as unknown as SessionRpcResult
 
       if (!rpcResult || !rpcResult.success) {
         const errorMsg = rpcResult?.error || 'Failed to start table session'
@@ -142,10 +149,9 @@ export function useTableSessions({ restaurantId }: UseOrdersOptions) {
         userId = user.id
       }
 
-      const { data: rpcResult, error: rpcError } = await supabase.rpc('close_table_session', {
+      const { data: rawRpcResult, error: rpcError } = await supabase.rpc('close_table_session', {
         p_session_id: sessionId,
-        p_staff_id: staffId,
-        p_user_id: userId
+        p_staff_id: staffId || undefined
       })
 
       if (rpcError) {
@@ -154,6 +160,13 @@ export function useTableSessions({ restaurantId }: UseOrdersOptions) {
         setError(errorMsg)
         return { success: false, error: errorMsg }
       }
+
+      interface SessionRpcResult {
+        success: boolean
+        error?: string
+      }
+      
+      const rpcResult = rawRpcResult as unknown as SessionRpcResult
 
       if (!rpcResult || !rpcResult.success) {
         const errorMsg = rpcResult?.error || 'Failed to close table session'
@@ -194,7 +207,7 @@ export function useTableSessions({ restaurantId }: UseOrdersOptions) {
         return null
       }
 
-      return data || null
+      return (data as unknown as string) || null
     } catch (err) {
       console.error('Get active session error:', err)
       return null

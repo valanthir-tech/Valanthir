@@ -113,19 +113,13 @@ export function usePayments({ restaurantId }: UseOrdersOptions) {
       const dbPaymentMethod = mapPaymentMethod(paymentData.paymentMethod)
 
       // Use RPC function to process payment (bypasses RLS)
-      const { data: rpcResult, error: rpcError } = await supabase.rpc('process_payment', {
+      const { data: rawRpcResult, error: rpcError } = await supabase.rpc('process_payment', {
         p_restaurant_id: restaurantId,
         p_order_id: paymentData.orderId,
         p_payment_method: dbPaymentMethod,
         p_amount: paymentData.amount,
-        p_tender_amount: paymentData.tenderAmount || null,
-        p_change_amount: paymentData.changeAmount || null,
-        p_reference_number: paymentData.referenceNumber || null,
-        p_provider_transaction_id: paymentData.providerTransactionId || null,
-        p_notes: paymentData.notes || null,
-        p_staff_id: receivedByStaffId,
-        p_user_id: userId,
-        p_mark_order_completed: paymentData.markOrderCompleted || false
+        p_staff_id: receivedByStaffId || undefined,
+        p_tip_amount: undefined
       })
 
       if (rpcError) {
@@ -139,6 +133,15 @@ export function usePayments({ restaurantId }: UseOrdersOptions) {
           error: errorMsg
         }
       }
+
+      interface PaymentRpcResult {
+        success: boolean
+        error?: string
+        payment_id?: string
+        payment?: any
+      }
+      
+      const rpcResult = rawRpcResult as unknown as PaymentRpcResult
 
       // Validate RPC result structure
       if (!rpcResult || typeof rpcResult !== 'object') {
@@ -160,8 +163,6 @@ export function usePayments({ restaurantId }: UseOrdersOptions) {
           // Safely extract error message - handle both string and Error object
           const errorMsg = typeof rpcResult.error === 'string' 
             ? rpcResult.error 
-            : rpcResult.error instanceof Error
-            ? rpcResult.error.message
             : String(rpcResult.error || 'Payment processed but order completion failed')
           setError(errorMsg)
           

@@ -38,6 +38,20 @@ export default function StaffProtectedRoute({
   // Check if we have staff credentials in localStorage
   const staffId = localStorage.getItem('staff_id')
   const restaurantId = localStorage.getItem('staff_restaurant_id')
+  const sessionExpires = localStorage.getItem('staff_session_expires')
+  
+  // Check session expiry for staff login
+  if (staffId && sessionExpires) {
+    const expiresAt = parseInt(sessionExpires, 10)
+    if (Date.now() > expiresAt) {
+      // Session expired - clear credentials and redirect
+      localStorage.removeItem('staff_id')
+      localStorage.removeItem('staff_restaurant_id')
+      localStorage.removeItem('staff_session_expires')
+      sessionStorage.removeItem('staff_data')
+      return <Navigate to="/dinedex/staff-login" replace />
+    }
+  }
 
   // Not authenticated (no user session AND no localStorage staff AND no currentStaff)
   if (!user && !staffId && !currentStaff && !contextLoading) {

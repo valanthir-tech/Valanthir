@@ -337,7 +337,7 @@ export function useInvoices({ restaurantId }: UseInvoicesOptions) {
         .eq('id', restaurantId)
         .single()
 
-      if (!restaurant) return 90 // Default
+      if (!restaurant || !restaurant.organization_id) return 90 // Default
 
       const { data: subscription } = await supabase
         .from('subscriptions')

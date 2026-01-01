@@ -11,7 +11,10 @@
  */
 
 import { useMemo } from 'react'
-import { colors, buildColor, type ColorVariant, type ColorType, type ColorUsage } from '@/lib/colors'
+import { colors, buildColor, type ColorType, type ColorUsage } from '@/lib/colors'
+
+// Build color accepts only these variants
+type BuildColorVariant = 'base' | 'light' | 'lighter' | 'dark' | 'darker'
 
 /**
  * Hook that returns the color system
@@ -23,7 +26,7 @@ export function useColors() {
     ...colors,
     
     // Helper function for building custom colors
-    build: (type: ColorUsage, colorKey: ColorType, variant: ColorVariant = 'base') => 
+    build: (type: ColorUsage, colorKey: ColorType, variant: BuildColorVariant = 'base') => 
       buildColor(type, colorKey, variant),
   }), [])
 }

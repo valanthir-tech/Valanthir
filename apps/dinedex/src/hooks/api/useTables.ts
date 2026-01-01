@@ -46,10 +46,16 @@ export function useTables({ restaurantId, autoFetch = true }: UseTablesOptions) 
     try {
       let tablesData: any[] = []
 
+      interface RpcResponse<T = unknown> {
+        success: boolean
+        data?: T
+        error?: string
+      }
+
       // If staff is logged in without user session, use RPC function
       if (currentStaff?.id && !user) {
         console.log('[useTables] Fetching tables via RPC for staff:', currentStaff.id)
-        const { data: rpcData, error: rpcError } = await supabase
+        const { data: rawRpcData, error: rpcError } = await supabase
           .rpc('get_staff_tables', { p_staff_id: currentStaff.id })
           .single()
 
@@ -58,6 +64,8 @@ export function useTables({ restaurantId, autoFetch = true }: UseTablesOptions) 
           throw rpcError
         }
 
+        const rpcData = rawRpcData as unknown as RpcResponse<any[]>
+        
         if (rpcData?.success && rpcData.data) {
           tablesData = rpcData.data
           console.log('[useTables] Tables fetched via RPC:', tablesData.length)
@@ -91,11 +99,13 @@ export function useTables({ restaurantId, autoFetch = true }: UseTablesOptions) 
       if (currentStaff?.id && !user && tablesData.length > 0) {
         // Fetch spaces via RPC for staff
         try {
-          const { data: spacesRpcData, error: spacesRpcError } = await supabase
+          const { data: rawSpacesRpcData, error: spacesRpcError } = await supabase
             .rpc('get_staff_spaces', { p_staff_id: currentStaff.id })
             .single()
 
           let spacesData: Space[] = []
+          const spacesRpcData = rawSpacesRpcData as unknown as RpcResponse<Space[]>
+          
           if (!spacesRpcError && spacesRpcData?.success && spacesRpcData.data) {
             spacesData = spacesRpcData.data
           } else {

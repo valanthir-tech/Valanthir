@@ -2530,7 +2530,8 @@ export type Database = {
           logo_url: string | null
           name: string
           opening_hours: Json
-          organization_id: string
+          organization_id: string | null
+          owner_id: string | null
           pan_number: string | null
           phone: string | null
           settings: Json
@@ -2557,7 +2558,8 @@ export type Database = {
           logo_url?: string | null
           name: string
           opening_hours?: Json
-          organization_id: string
+          organization_id?: string | null
+          owner_id?: string | null
           pan_number?: string | null
           phone?: string | null
           settings?: Json
@@ -2584,7 +2586,8 @@ export type Database = {
           logo_url?: string | null
           name?: string
           opening_hours?: Json
-          organization_id?: string
+          organization_id?: string | null
+          owner_id?: string | null
           pan_number?: string | null
           phone?: string | null
           settings?: Json
@@ -3778,6 +3781,122 @@ export type Database = {
           p_pin?: string | null
         }
         Returns: string
+      }
+      // Staff Portal RPC Functions
+      staff_login: {
+        Args: {
+          p_email: string
+          p_pin: string
+          p_ip_address?: string
+        }
+        Returns: Json
+      }
+      get_staff_permissions: {
+        Args: { p_staff_id: string }
+        Returns: Json
+      }
+      get_staff_restaurant: {
+        Args: { p_staff_id: string }
+        Returns: Json
+      }
+      get_staff_orders: {
+        Args: { p_staff_id: string }
+        Returns: Json
+      }
+      get_staff_tables: {
+        Args: { p_staff_id: string }
+        Returns: Json
+      }
+      get_staff_spaces: {
+        Args: { p_staff_id: string }
+        Returns: Json
+      }
+      get_staff_kots: {
+        Args: { p_staff_id: string }
+        Returns: Json
+      }
+      get_staff_menu_items: {
+        Args: { p_staff_id: string }
+        Returns: Json
+      }
+      get_staff_menu_categories: {
+        Args: { p_staff_id: string }
+        Returns: Json
+      }
+      get_staff_customers: {
+        Args: { p_staff_id: string }
+        Returns: Json
+      }
+      cancel_order: {
+        Args: {
+          p_order_id: string
+          p_cancel_reason: string
+          p_cancelled_by?: string
+        }
+        Returns: Json
+      }
+      create_order: {
+        Args: {
+          p_restaurant_id: string
+          p_table_id?: string
+          p_order_type: string
+          p_items: Json
+          p_customer_id?: string
+          p_notes?: string
+          p_staff_id?: string
+          p_user_id?: string
+        }
+        Returns: Json
+      }
+      process_payment: {
+        Args: {
+          p_restaurant_id: string
+          p_order_id: string
+          p_amount: number
+          p_payment_method: string
+          p_staff_id?: string
+          p_tip_amount?: number
+          p_notes?: string
+        }
+        Returns: Json
+      }
+      start_table_session: {
+        Args: {
+          p_restaurant_id: string
+          p_table_id: string
+          p_party_size: number
+          p_waiter_id?: string
+          p_notes?: string
+        }
+        Returns: Json
+      }
+      close_table_session: {
+        Args: {
+          p_session_id: string
+          p_staff_id?: string
+        }
+        Returns: Json
+      }
+      get_active_session_for_table: {
+        Args: {
+          p_table_id: string
+        }
+        Returns: string
+      }
+      generate_order_number: {
+        Args: {
+          p_restaurant_id: string
+        }
+        Returns: string
+      }
+      complete_staff_signup: {
+        Args: {
+          p_token: string
+          p_email: string
+          p_pin: string
+          p_display_name?: string
+        }
+        Returns: Json
       }
     }
     Enums: {

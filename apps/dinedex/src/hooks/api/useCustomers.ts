@@ -50,7 +50,7 @@ export function useCustomers({ restaurantId }: UseCustomersOptions) {
       // If staff is logged in without user session, use RPC function
       if (currentStaff?.id && !user) {
         console.log('[useCustomers] Fetching customers via RPC for staff:', currentStaff.id)
-        const { data: rpcData, error: rpcError } = await supabase
+        const { data: rawRpcData, error: rpcError } = await supabase
           .rpc('get_staff_customers', { p_staff_id: currentStaff.id })
           .single()
 
@@ -58,6 +58,14 @@ export function useCustomers({ restaurantId }: UseCustomersOptions) {
           console.error('[useCustomers] RPC error fetching customers:', rpcError)
           throw rpcError
         }
+
+        interface RpcResponse<T = unknown> {
+          success: boolean
+          data?: T
+          error?: string
+        }
+        
+        const rpcData = rawRpcData as unknown as RpcResponse<any[]>
 
         if (rpcData?.success && rpcData.data) {
           customersData = rpcData.data

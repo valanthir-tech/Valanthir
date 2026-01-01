@@ -244,7 +244,7 @@ export function useCreateOrder({ restaurantId }: UseOrdersOptions) {
     try {
       // Use database RPC function to generate simple sequential order number
       // Format: ORD-1, ORD-2, ORD-3, etc.
-      const { data: generatedNumber, error: rpcError } = await supabase
+      const { data: rawGeneratedNumber, error: rpcError } = await supabase
         .rpc('generate_order_number', { p_restaurant_id: restaurantId })
         .single()
 
@@ -260,6 +260,7 @@ export function useCreateOrder({ restaurantId }: UseOrdersOptions) {
         return `ORD-${sequence}`
       }
 
+      const generatedNumber = rawGeneratedNumber as unknown as string
       return generatedNumber || `ORD-1`
     } catch (err) {
       console.error('[useCreateOrder] Error generating order number:', err)

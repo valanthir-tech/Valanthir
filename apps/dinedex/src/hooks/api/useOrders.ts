@@ -67,7 +67,7 @@ export function useOrders({ restaurantId, autoFetch = false }: UseOrdersOptions)
       // If staff is logged in without user session, use RPC function
       if (currentStaff?.id && !user) {
         console.log('[useOrders] Fetching orders via RPC for staff:', currentStaff.id)
-        const { data: rpcData, error: rpcError } = await supabase
+        const { data: rawRpcData, error: rpcError } = await supabase
           .rpc('get_staff_orders', { p_staff_id: currentStaff.id })
           .single()
 
@@ -75,6 +75,14 @@ export function useOrders({ restaurantId, autoFetch = false }: UseOrdersOptions)
           console.error('[useOrders] RPC error fetching orders:', rpcError)
           throw rpcError
         }
+
+        interface RpcResponse<T = unknown> {
+          success: boolean
+          data?: T
+          error?: string
+        }
+        
+        const rpcData = rawRpcData as unknown as RpcResponse<any[]>
 
         if (rpcData?.success && rpcData.data) {
           ordersData = rpcData.data
@@ -211,7 +219,7 @@ export function useOrders({ restaurantId, autoFetch = false }: UseOrdersOptions)
     } finally {
       setIsLoading(false)
     }
-  }, [restaurantId])
+  }, [restaurantId, currentStaff?.id, user])
 
   // ============================================================================
   // GET SINGLE ORDER
@@ -251,7 +259,7 @@ export function useOrders({ restaurantId, autoFetch = false }: UseOrdersOptions)
   // ============================================================================
 
   const createOrder = useCallback(async (
-    orderData: Omit<OrderInsert, 'restaurant_id'>,
+    orderData: Omit<OrderInsert, 'restaurant_id' | 'order_number'> & { order_number?: string },
     items?: Omit<OrderItem, 'id' | 'order_id' | 'created_at' | 'updated_at'>[],
     options?: {
       staffId?: string
@@ -267,7 +275,7 @@ export function useOrders({ restaurantId, autoFetch = false }: UseOrdersOptions)
       // If staffId is provided, it's a staff member creating the order
       // If userId is provided (without staffId), it's an owner creating the order
       const staffId = options?.staffId || orderData.staff_id || null
-      const userId = options?.userId || (options?.staffId ? null : orderData.created_by) || null
+      const userId = options?.userId || null
 
       // Prepare order data as JSONB
       const orderDataJsonb = {
@@ -305,20 +313,22 @@ export function useOrders({ restaurantId, autoFetch = false }: UseOrdersOptions)
             addons_total: item.addons_total || 0,
             notes: item.notes || null,
             status: item.status || 'pending',
-            serve_status: item.serve_status || 'NOT_SERVED',
-            served_qty: item.served_qty || 0,
+            serve_status: (item as any).serve_status || 'NOT_SERVED',
+            served_qty: (item as any).served_qty || 0,
           }))
         : null
 
       // Call RPC function to create order (bypasses RLS)
-      const { data: rpcResult, error: rpcError } = await supabase
+      const { data: rawRpcResult, error: rpcError } = await supabase
         .rpc('create_order', {
           p_restaurant_id: restaurantId,
-          p_order_data: orderDataJsonb as any,
-          p_order_items: orderItemsJsonb as any,
-          p_staff_id: staffId,
-          p_user_id: userId,
-          p_auto_create_kot: options?.autoCreateKOT !== false,
+          p_table_id: orderData.table_id || undefined,
+          p_order_type: (orderData.order_type || 'dine_in') as string,
+          p_items: orderItemsJsonb || [],
+          p_customer_id: orderData.customer_id || undefined,
+          p_notes: orderData.notes || undefined,
+          p_staff_id: staffId || undefined,
+          p_user_id: userId || undefined,
         })
         .single()
 
@@ -326,6 +336,14 @@ export function useOrders({ restaurantId, autoFetch = false }: UseOrdersOptions)
         console.error('[useOrders] RPC error creating order:', rpcError)
         throw rpcError
       }
+
+      interface CreateOrderResult {
+        success: boolean
+        error?: string
+        order?: any
+      }
+      
+      const rpcResult = rawRpcResult as unknown as CreateOrderResult
 
       if (!rpcResult || !rpcResult.success) {
         const errorMsg = rpcResult?.error || 'Failed to create order'

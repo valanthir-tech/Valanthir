@@ -541,25 +541,41 @@ export default function DineLinkPublic() {
             {serviceButtons.map((button) => {
               const IconComponent = button.icon;
               const isExternal = 'external' in button && button.external;
-              const ButtonComponent = isExternal ? 'a' : Link;
-              const buttonProps = isExternal
-                ? { href: button.url, target: '_blank', rel: 'noopener noreferrer' }
-                : { to: button.url };
+              const commonClassName = `flex items-center justify-between w-full px-6 py-4 md:py-5 ${getButtonClasses()} text-white font-semibold transition-all hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] shadow-lg group`;
+              const commonStyle = { backgroundColor: primaryColor };
               
-              return (
-                <ButtonComponent
-                  key={button.id}
-                  {...buttonProps}
-                  onClick={() => trackClick('service', button.label)}
-                  className={`flex items-center justify-between w-full px-6 py-4 md:py-5 ${getButtonClasses()} text-white font-semibold transition-all hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] shadow-lg group`}
-                  style={{ backgroundColor: primaryColor }}
-                >
+              const buttonContent = (
+                <>
                   <div className="flex items-center gap-3 md:gap-4">
                     <IconComponent className="w-5 h-5 md:w-6 md:h-6" />
                     <span className="text-base md:text-lg">{button.label}</span>
                   </div>
                   <ChevronRightIcon className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </ButtonComponent>
+                </>
+              );
+              
+              return isExternal ? (
+                <a
+                  key={button.id}
+                  href={button.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackClick('service', button.label)}
+                  className={commonClassName}
+                  style={commonStyle}
+                >
+                  {buttonContent}
+                </a>
+              ) : (
+                <Link
+                  key={button.id}
+                  to={button.url}
+                  onClick={() => trackClick('service', button.label)}
+                  className={commonClassName}
+                  style={commonStyle}
+                >
+                  {buttonContent}
+                </Link>
               );
             })}
 

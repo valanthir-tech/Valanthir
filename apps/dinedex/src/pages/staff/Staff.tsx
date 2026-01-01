@@ -881,18 +881,18 @@ export default function StaffPage() {
     <div className="min-h-screen bg-gray-50">
       <div className="p-4 md:p-6 lg:p-8 space-y-6">
         {/* Header */}
-        <PageHeader title="Staff Management">
-          <p className="text-gray-600 mt-1 mb-4">Manage your restaurant staff, roles, and permissions</p>
-          <div className="flex gap-2">
-            <ActionButton
-              variant="primary"
-              size="md"
-              onClick={() => setShowInviteModal(true)}
-              icon={<UserPlus className="h-5 w-5" />}
-            >
-              Invite Staff
-            </ActionButton>
-          </div>
+        <PageHeader 
+          title="Staff Management"
+          subtitle="Manage your restaurant staff, roles, and permissions"
+        >
+          <ActionButton
+            variant="primary"
+            size="md"
+            onClick={() => setShowInviteModal(true)}
+            icon={<UserPlus className="h-5 w-5" />}
+          >
+            Invite Staff
+          </ActionButton>
         </PageHeader>
 
       {/* Stats Cards */}
@@ -1008,154 +1008,198 @@ export default function StaffPage() {
             </div>
           )}
 
-          {/* Staff Grid */}
-          {!isLoading && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredStaff.map(member => (
-            <div
-              key={member.id}
-              className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden hover:shadow-xl hover:border-orange-200 transition-all duration-300 cursor-pointer group"
-            >
-              {/* Card Header */}
-              <div className="p-4 bg-gradient-to-br from-gray-50 to-white border-b border-gray-100 group-hover:from-orange-50 group-hover:to-white transition-colors">
-                <div className="flex items-center gap-3">
-                  <div 
-                    className="w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold shadow-md"
-                    style={{ backgroundColor: getRoleColor(member.role_id) }}
-                  >
-                    {getInitials(member.display_name)}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-gray-900 group-hover:text-orange-600 transition-colors truncate">{member.display_name}</h3>
-                    <span 
-                      className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium text-white mt-1"
-                      style={{ backgroundColor: getRoleColor(member.role_id) }}
-                    >
-                      {getRoleName(member.role_id)}
-                    </span>
-                  </div>
+          {/* Staff Table - Desktop */}
+          {!isLoading && filteredStaff.length > 0 && (
+            <>
+              {/* Desktop Table View */}
+              <div className="hidden md:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-gray-50 border-b border-gray-200">
+                      <tr>
+                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">SN</th>
+                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">User</th>
+                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Role</th>
+                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Position</th>
+                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Phone Number</th>
+                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Email</th>
+                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Status</th>
+                        <th className="px-6 py-4 text-right text-xs font-bold text-gray-700 uppercase tracking-wider">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {filteredStaff.map((member, index) => {
+                        const isCurrentUser = member.user_id === user?.id
+                        return (
+                          <tr key={member.id} className="hover:bg-gray-50 transition-colors">
+                            <td className="px-6 py-4">
+                              <span className="font-semibold text-gray-900">{index + 1}</span>
+                            </td>
+                            <td className="px-6 py-4">
+                              <div className="flex items-center gap-3">
+                                <div 
+                                  className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-sm"
+                                  style={{ backgroundColor: getRoleColor(member.role_id) }}
+                                >
+                                  {getInitials(member.display_name)}
+                                </div>
+                                <div>
+                                  <span className="font-bold text-gray-900">{member.display_name}</span>
+                                  {isCurrentUser && <span className="text-xs text-gray-500 ml-1">(You)</span>}
+                                  <p className="text-xs text-gray-500 mt-0.5">@{member.display_name?.toLowerCase().replace(/\s+/g, '') || 'user'}</p>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-6 py-4">
+                              <span 
+                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-white"
+                                style={{ backgroundColor: getRoleColor(member.role_id) }}
+                              >
+                                <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                </svg>
+                                {getRoleName(member.role_id)}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4">
+                              <span className="font-semibold text-gray-900">{member.department || 'N/A'}</span>
+                            </td>
+                            <td className="px-6 py-4 text-sm text-gray-600">{member.phone || '-'}</td>
+                            <td className="px-6 py-4 text-sm text-gray-600">{member.email || '-'}</td>
+                            <td className="px-6 py-4">
+                              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                                member.status === 'active' 
+                                  ? 'bg-green-100 text-green-700' 
+                                  : 'bg-red-100 text-red-700'
+                              }`}>
+                                {member.status === 'active' ? 'Active' : 'Inactive'}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4">
+                              <div className="flex items-center justify-end gap-2">
+                                <button
+                                  onClick={() => openEditModal(member)}
+                                  className="px-3 py-1.5 bg-orange-100 text-orange-700 rounded-lg text-sm font-semibold hover:bg-orange-200 transition-all flex items-center gap-1"
+                                >
+                                  <Edit className="w-4 h-4" />
+                                  Edit
+                                </button>
+                                <button
+                                  onClick={() => handleToggleStatus(member)}
+                                  className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-1 ${
+                                    member.status === 'active' 
+                                      ? 'bg-red-100 text-red-700 hover:bg-red-200' 
+                                      : 'bg-green-100 text-green-700 hover:bg-green-200'
+                                  }`}
+                                >
+                                  {member.status === 'active' ? <UserX className="w-4 h-4" /> : <UserCheck className="w-4 h-4" />}
+                                  {member.status === 'active' ? 'Deactivate' : 'Activate'}
+                                </button>
+                                <button
+                                  onClick={() => openDeleteModal(member)}
+                                  className="px-3 py-1.5 bg-red-100 text-red-700 rounded-lg text-sm font-semibold hover:bg-red-200 transition-all flex items-center gap-1"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                  Delete
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
                 </div>
               </div>
 
-              {/* Card Body */}
-              <div className="p-4">
-                {/* Staff Information Cards */}
-                <div className="space-y-2 mb-4">
-                  {/* Phone */}
-                  <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                    <Phone className="h-5 w-5 text-gray-500 flex-shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs text-gray-500">Phone</p>
-                      <p className="font-medium text-gray-900 truncate">{member.phone || 'N/A'}</p>
-                    </div>
-                  </div>
+              {/* Mobile Card View */}
+              <div className="md:hidden space-y-4">
+                {filteredStaff.map((member, index) => {
+                  const isCurrentUser = member.user_id === user?.id
+                  return (
+                    <div key={member.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                      {/* Card Header */}
+                      <div className="p-4 border-b border-gray-100 flex items-center gap-3">
+                        <div 
+                          className="w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold"
+                          style={{ backgroundColor: getRoleColor(member.role_id) }}
+                        >
+                          {getInitials(member.display_name)}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-bold text-gray-900 truncate">{member.display_name}</h3>
+                            {isCurrentUser && <span className="text-xs text-gray-500">(You)</span>}
+                          </div>
+                          <span 
+                            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold text-white mt-1"
+                            style={{ backgroundColor: getRoleColor(member.role_id) }}
+                          >
+                            {getRoleName(member.role_id)}
+                          </span>
+                        </div>
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                          member.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                        }`}>
+                          {member.status === 'active' ? 'Active' : 'Inactive'}
+                        </span>
+                      </div>
 
-                  {/* Email */}
-                  <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                    <Mail className="h-5 w-5 text-gray-500 flex-shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs text-gray-500">Email</p>
-                      <p className="font-medium text-gray-900 truncate">{member.email || 'N/A'}</p>
-                    </div>
-                  </div>
+                      {/* Card Body */}
+                      <div className="px-4 py-3 space-y-3 text-sm">
+                        <div className="flex items-center gap-3">
+                          <Phone className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                          <span className="text-gray-700 font-medium">{member.phone || 'N/A'}</span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <Mail className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                          <span className="text-gray-700 font-medium truncate">{member.email || 'N/A'}</span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <Building2 className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                          <span className="text-gray-700 font-medium">{member.department || 'N/A'}</span>
+                        </div>
+                      </div>
 
-                  {/* Department */}
-                  <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                    <Building2 className="h-5 w-5 text-gray-500 flex-shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs text-gray-500">Department</p>
-                      <p className="font-medium text-gray-900 truncate">{member.department || 'N/A'}</p>
+                      {/* Card Actions */}
+                      <div className="px-4 py-3 bg-gray-50/50 border-t border-gray-100 flex gap-2">
+                        <button
+                          onClick={() => openEditModal(member)}
+                          className="flex-1 flex items-center justify-center gap-2 px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors text-sm font-semibold"
+                        >
+                          <Edit className="w-4 h-4" />
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleToggleStatus(member)}
+                          className={`flex-1 flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg transition-colors text-sm font-semibold ${
+                            member.status === 'active' 
+                              ? 'bg-amber-100 text-amber-700 hover:bg-amber-200' 
+                              : 'bg-green-100 text-green-700 hover:bg-green-200'
+                          }`}
+                        >
+                          {member.status === 'active' ? <UserX className="w-4 h-4" /> : <UserCheck className="w-4 h-4" />}
+                          {member.status === 'active' ? 'Deactivate' : 'Activate'}
+                        </button>
+                        <button
+                          onClick={() => openDeleteModal(member)}
+                          className="flex items-center justify-center gap-2 px-3 py-1.5 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors text-sm font-semibold"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
-                  </div>
-
-                  {/* Employment Type */}
-                  <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                    <CreditCard className="h-5 w-5 text-gray-500 flex-shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs text-gray-500">Employment Type</p>
-                      <p className="font-medium text-gray-900 capitalize">{member.employment_type?.replace('_', ' ') || 'N/A'}</p>
-                    </div>
-                  </div>
-
-                  {/* Salary per Month */}
-                  <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                    <div className="h-5 w-5 flex items-center justify-center text-gray-500 flex-shrink-0 font-semibold text-sm">
-                      Rs.
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs text-gray-500">Salary per Month</p>
-                      <p className="font-medium text-gray-900">{member.hourly_rate?.toFixed(2) || '0.00'}</p>
-                    </div>
-                  </div>
-
-                  {/* Joined Date */}
-                  <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                    <Calendar className="h-5 w-5 text-gray-500 flex-shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs text-gray-500">Joined Date</p>
-                      <p className="font-medium text-gray-900">{formatDate(member.joined_at)}</p>
-                    </div>
-                  </div>
-
-                  {/* Status */}
-                  <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                    <Activity className="h-5 w-5 text-gray-500 flex-shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs text-gray-500">Status</p>
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        member.status === 'active' 
-                          ? 'bg-green-100 text-green-800' 
-                          : 'bg-red-100 text-red-800'
-                      }`}>
-                        {member.status === 'active' ? 'Active' : 'Inactive'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Card Footer - Action Buttons */}
-                <div className="pt-3 border-t border-gray-100 space-y-2">
-                  {/* Status Toggle Button */}
-                  <button
-                    onClick={() => handleToggleStatus(member)}
-                    className={`w-full text-sm font-medium px-4 py-2 rounded-lg transition-colors outline-none focus:ring-2 focus:ring-orange-500/20 ${
-                      member.status === 'active' 
-                        ? 'bg-red-50 text-red-700 hover:bg-red-100' 
-                        : 'bg-green-50 text-green-700 hover:bg-green-100'
-                    }`}
-                  >
-                    {member.status === 'active' ? 'Deactivate' : 'Activate'}
-                  </button>
-                  
-                  {/* Action Buttons Grid */}
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      onClick={() => openEditModal(member)}
-                      className="flex items-center justify-center gap-2 px-4 py-2 bg-orange-50 hover:bg-orange-100 text-orange-700 rounded-lg transition-colors outline-none focus:ring-2 focus:ring-orange-500/20 group"
-                    >
-                      <Edit className="h-4 w-4 group-hover:scale-110 transition-transform" />
-                      <span className="text-sm font-medium">Edit</span>
-                    </button>
-                    <button
-                      onClick={() => openDeleteModal(member)}
-                      className="flex items-center justify-center gap-2 px-4 py-2 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg transition-colors outline-none focus:ring-2 focus:ring-red-500/20 group"
-                    >
-                      <Trash2 className="h-4 w-4 group-hover:scale-110 transition-transform" />
-                      <span className="text-sm font-medium">Delete</span>
-                    </button>
-                  </div>
-                </div>
+                  )
+                })}
               </div>
-            </div>
-              ))}
-            </div>
+            </>
           )}
 
           {/* Empty State */}
           {!isLoading && filteredStaff.length === 0 && (
-            <div className="text-center py-12">
+            <div className="text-center py-12 bg-white rounded-2xl shadow-sm border border-gray-100">
               <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No staff members found</h3>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">No staff members found</h3>
               <p className="text-gray-600 mb-4">
                 {searchQuery || selectedDepartment !== 'all' || selectedStatus !== 'all'
                   ? 'Try adjusting your search or filters'

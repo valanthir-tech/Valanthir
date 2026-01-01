@@ -58,22 +58,13 @@ export function useOrderCancellation({ restaurantId }: UseOrdersOptions) {
     setError(null)
 
     try {
-      let staffId: string | null = null
-      let userId: string | null = null
-      
-      if (isStaff) {
-        staffId = currentStaff.id
-      } else if (isOwner) {
-        userId = user.id
-      }
+      // Determine who is cancelling - staff or user (owner)
+      const cancelledBy = currentStaff?.id || user?.id || undefined
 
-      const { data: rpcResult, error: rpcError } = await supabase.rpc('cancel_order', {
-        p_restaurant_id: restaurantId,
+      const { data: rawRpcResult, error: rpcError } = await supabase.rpc('cancel_order', {
         p_order_id: orderId,
-        p_reason: reason.trim(),
-        p_refund_required: refundRequired,
-        p_staff_id: staffId,
-        p_user_id: userId
+        p_cancel_reason: reason.trim(),
+        p_cancelled_by: cancelledBy
       })
 
       if (rpcError) {
@@ -82,6 +73,19 @@ export function useOrderCancellation({ restaurantId }: UseOrdersOptions) {
         setError(errorMsg)
         return { success: false, error: errorMsg }
       }
+
+      interface CancelOrderResult {
+        success: boolean
+        error?: string
+        order_id?: string
+        cancelled_items_count?: number
+        prepared_items_count?: number
+        refund_created?: boolean
+        refund_amount?: number
+        warnings?: string[]
+      }
+      
+      const rpcResult = rawRpcResult as unknown as CancelOrderResult
 
       if (!rpcResult || !rpcResult.success) {
         const errorMsg = rpcResult?.error || 'Failed to cancel order'

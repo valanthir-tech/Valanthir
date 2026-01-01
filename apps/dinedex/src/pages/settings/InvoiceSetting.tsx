@@ -45,7 +45,7 @@ interface InvoiceSettings {
 const InvoiceSetting = () => {
   const navigate = useNavigate()
   const toast = useToast()
-  const { currentRestaurant, refreshRestaurants } = useSupabaseAuth()
+  const { currentRestaurant, refreshRestaurant } = useSupabaseAuth()
   const { updateRestaurant, isLoading } = useRestaurant({ restaurantId: currentRestaurant?.id || '' })
   const [isSaving, setIsSaving] = useState(false)
 
@@ -144,7 +144,7 @@ const InvoiceSetting = () => {
       
       if (result) {
         toast.success('Settings Saved', 'Invoice settings saved successfully!')
-        await refreshRestaurants()
+        await refreshRestaurant()
       } else {
         toast.error('Error', 'Failed to save invoice settings')
       }

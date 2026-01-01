@@ -26,7 +26,7 @@ interface TaxSettings {
 const TaxRates = () => {
   const navigate = useNavigate()
   const toast = useToast()
-  const { currentRestaurant, refreshRestaurants } = useSupabaseAuth()
+  const { currentRestaurant, refreshRestaurant } = useSupabaseAuth()
   const { updateRestaurant, isLoading } = useRestaurant({ restaurantId: currentRestaurant?.id || '' })
   
   const [searchQuery, setSearchQuery] = useState('')
@@ -119,7 +119,7 @@ const TaxRates = () => {
       
       if (result) {
         toast.success('Settings Saved', 'Tax settings have been updated successfully')
-        await refreshRestaurants()
+        await refreshRestaurant()
       } else {
         toast.error('Error', 'Failed to save tax settings')
       }

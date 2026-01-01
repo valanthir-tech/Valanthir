@@ -90,7 +90,7 @@ export function useKOT({ restaurantId, autoFetch = true, departmentId }: UseKOTO
       // If staff is logged in without user session, use RPC function
       if (currentStaff?.id && !user) {
         console.log('[useKOT] Fetching KOTs via RPC for staff:', currentStaff.id)
-        const { data: rpcData, error: rpcError } = await supabase
+        const { data: rawRpcData, error: rpcError } = await supabase
           .rpc('get_staff_kots', { p_staff_id: currentStaff.id })
           .single()
 
@@ -98,6 +98,14 @@ export function useKOT({ restaurantId, autoFetch = true, departmentId }: UseKOTO
           console.error('[useKOT] RPC error fetching KOTs:', rpcError)
           throw rpcError
         }
+
+        interface RpcResponse<T = unknown> {
+          success: boolean
+          data?: T
+          error?: string
+        }
+        
+        const rpcData = rawRpcData as unknown as RpcResponse<any[]>
 
         if (rpcData?.success && rpcData.data) {
           kotData = rpcData.data

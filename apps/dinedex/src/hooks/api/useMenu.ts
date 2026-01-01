@@ -54,7 +54,7 @@ export function useMenu({ restaurantId, autoFetch = true }: UseMenuOptions) {
       // If staff is logged in without user session, use RPC function
       if (currentStaff?.id && !user) {
         console.log('[useMenu] Fetching categories via RPC for staff:', currentStaff.id)
-        const { data: rpcData, error: rpcError } = await supabase
+        const { data: rawRpcData, error: rpcError } = await supabase
           .rpc('get_staff_menu_categories', { p_staff_id: currentStaff.id })
           .single()
 
@@ -63,6 +63,14 @@ export function useMenu({ restaurantId, autoFetch = true }: UseMenuOptions) {
           throw rpcError
         }
 
+        interface RpcResponse<T = unknown> {
+          success: boolean
+          data?: T
+          error?: string
+        }
+        
+        const rpcData = rawRpcData as unknown as RpcResponse<MenuCategory[]>
+        
         if (rpcData?.success && rpcData.data) {
           console.log('[useMenu] Categories fetched via RPC:', rpcData.data.length)
           setCategories(rpcData.data || [])
@@ -110,7 +118,7 @@ export function useMenu({ restaurantId, autoFetch = true }: UseMenuOptions) {
         if (import.meta.env.DEV) {
           console.log('[useMenu] Fetching items via RPC for staff:', currentStaff.id)
         }
-        const { data: rpcData, error: rpcError } = await supabase
+        const { data: rawRpcData, error: rpcError } = await supabase
           .rpc('get_staff_menu_items', { p_staff_id: currentStaff.id })
           .single()
 
@@ -118,6 +126,14 @@ export function useMenu({ restaurantId, autoFetch = true }: UseMenuOptions) {
           console.error('[useMenu] RPC error fetching items:', rpcError)
           throw rpcError
         }
+
+        interface RpcResponse<T = unknown> {
+          success: boolean
+          data?: T
+          error?: string
+        }
+        
+        const rpcData = rawRpcData as unknown as RpcResponse<MenuItem[]>
 
         if (rpcData?.success && rpcData.data) {
           itemsData = rpcData.data

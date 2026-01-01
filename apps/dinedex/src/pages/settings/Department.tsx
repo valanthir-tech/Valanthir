@@ -493,7 +493,6 @@ const DepartmentPage = () => {
                 fullWidth
                 onClick={handleDeleteConfirm}
                 disabled={isDeleting || !!deleteError}
-                isLoading={isDeleting}
               >
                 {isDeleting ? 'Deleting...' : 'Delete Department'}
               </Button>

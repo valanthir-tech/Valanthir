@@ -2,8 +2,23 @@ import { useState, useEffect } from 'react'
 import { Modal, StatsCard, Table, Button, Badge, Loader, EmptyState } from '@/components/ui'
 import { supabase } from '@/lib/supabase'
 import { useToast } from '@/contexts/ToastContext'
-import type { Order, TableSession } from '@/lib/database.types'
+import type { Order } from '@/lib/database.types'
 import type { TableColumn } from '@/components/ui/Table/Table.types'
+
+// Define TableSession locally since it might not exist in generated types
+interface TableSession {
+  id: string
+  table_id: string
+  restaurant_id: string
+  party_size?: number
+  waiter_id?: string
+  started_at: string
+  ended_at?: string
+  status: string
+  notes?: string
+  created_at: string
+  updated_at: string
+}
 
 interface TableSessionModalProps {
   isOpen: boolean
@@ -51,11 +66,12 @@ export const TableSessionModal = ({
       setIsLoading(true)
       try {
         // Fetch session - use maybeSingle() to handle missing sessions gracefully
-        const { data: sessionData, error: sessionError } = await supabase
-          .from('table_sessions')
+        // Note: table_sessions may not be in generated types yet
+        const { data: sessionData, error: sessionError } = await (supabase
+          .from('table_sessions' as any)
           .select('*')
           .eq('id', sessionId)
-          .maybeSingle()
+          .maybeSingle() as any)
 
         // Handle session error (only throw if it's not a "no rows" error)
         if (sessionError) {
@@ -206,8 +222,8 @@ export const TableSessionModal = ({
   const orderColumns: TableColumn<OrderWithItems>[] = [
     {
       key: 'order_number',
-      label: 'Order #',
-      render: (order) => (
+      header: 'Order #',
+      accessor: (order: OrderWithItems) => (
         <span className="font-semibold text-gray-900">
           {order.order_number || order.id.slice(0, 8).toUpperCase()}
         </span>
@@ -215,8 +231,8 @@ export const TableSessionModal = ({
     },
     {
       key: 'status',
-      label: 'Status',
-      render: (order) => (
+      header: 'Status',
+      accessor: (order: OrderWithItems) => (
         <Badge
           variant={
             order.status === 'completed' ? 'success' :
@@ -232,8 +248,8 @@ export const TableSessionModal = ({
     },
     {
       key: 'payment_status',
-      label: 'Payment',
-      render: (order) => (
+      header: 'Payment',
+      accessor: (order: OrderWithItems) => (
         <Badge
           variant={
             order.payment_status === 'paid' ? 'success' :
@@ -248,9 +264,9 @@ export const TableSessionModal = ({
     },
     {
       key: 'total_amount',
-      label: 'Amount',
+      header: 'Amount',
       align: 'right',
-      render: (order) => (
+      accessor: (order: OrderWithItems) => (
         <span className="font-semibold text-gray-900">
           Rs. {Number(order.total_amount || 0).toLocaleString()}
         </span>
@@ -258,8 +274,8 @@ export const TableSessionModal = ({
     },
     {
       key: 'created_at',
-      label: 'Time',
-      render: (order) => (
+      header: 'Time',
+      accessor: (order: OrderWithItems) => (
         <span className="text-sm text-gray-600">
           {new Date(order.created_at).toLocaleTimeString('en-US', {
             hour: '2-digit',
@@ -289,7 +305,7 @@ export const TableSessionModal = ({
       ) : !session ? (
         <EmptyState
           title="Session not found"
-          message="Unable to load session data"
+          description="Unable to load session data"
         />
       ) : (
         <div className="space-y-6">
@@ -298,18 +314,18 @@ export const TableSessionModal = ({
             <StatsCard
               title="Orders"
               value={orders.length.toString()}
-              subtitle={`${orders.filter(o => o.status !== 'cancelled').length} active`}
+              description={`${orders.filter(o => o.status !== 'cancelled').length} active`}
             />
             <StatsCard
               title="Total"
               value={`Rs. ${sessionTotal.toLocaleString()}`}
-              subtitle={unpaidTotal > 0 ? `Rs. ${unpaidTotal.toLocaleString()} unpaid` : 'All paid'}
+              description={unpaidTotal > 0 ? `Rs. ${unpaidTotal.toLocaleString()} unpaid` : 'All paid'}
             />
-            {session.guest_count && (
+            {session.party_size && (
               <StatsCard
                 title="Guests"
-                value={session.guest_count.toString()}
-                subtitle="Seated"
+                value={session.party_size.toString()}
+                description="Seated"
               />
             )}
           </div>
@@ -344,8 +360,7 @@ export const TableSessionModal = ({
             {orders.length === 0 ? (
               <EmptyState
                 title="No orders"
-                message="No orders found in this session"
-                size="sm"
+                description="No orders found in this session"
               />
             ) : (
               <Table

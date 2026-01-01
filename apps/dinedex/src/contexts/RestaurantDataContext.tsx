@@ -16,6 +16,13 @@ import type {
 // TYPES
 // ============================================================================
 
+// RPC response type helper
+interface RpcResponse<T = unknown> {
+  success: boolean
+  data?: T
+  error?: string
+}
+
 interface DashboardStats {
   todaySales: number
   todayOrders: number
@@ -227,19 +234,25 @@ export function RestaurantDataProvider({ children }: Props) {
 
         if (itemsRpcResult.error) {
           console.error('[RestaurantData] RPC error fetching menu items:', itemsRpcResult.error)
-        } else if (itemsRpcResult.data?.success && itemsRpcResult.data.data) {
-          setMenuItems(itemsRpcResult.data.data || [])
-          if (import.meta.env.DEV) {
-            console.log('[RestaurantData] Menu items fetched via RPC:', itemsRpcResult.data.data.length || 0)
+        } else {
+          const itemsData = itemsRpcResult.data as unknown as RpcResponse<MenuItem[]>
+          if (itemsData?.success && itemsData.data) {
+            setMenuItems(itemsData.data || [])
+            if (import.meta.env.DEV) {
+              console.log('[RestaurantData] Menu items fetched via RPC:', itemsData.data.length || 0)
+            }
           }
         }
 
         if (categoriesRpcResult.error) {
           console.error('[RestaurantData] RPC error fetching menu categories:', categoriesRpcResult.error)
-        } else if (categoriesRpcResult.data?.success && categoriesRpcResult.data.data) {
-          setMenuCategories(categoriesRpcResult.data.data || [])
-          if (import.meta.env.DEV) {
-            console.log('[RestaurantData] Menu categories fetched via RPC:', categoriesRpcResult.data.data.length || 0)
+        } else {
+          const categoriesData = categoriesRpcResult.data as unknown as RpcResponse<MenuCategory[]>
+          if (categoriesData?.success && categoriesData.data) {
+            setMenuCategories(categoriesData.data || [])
+            if (import.meta.env.DEV) {
+              console.log('[RestaurantData] Menu categories fetched via RPC:', categoriesData.data.length || 0)
+            }
           }
         }
         return
@@ -298,7 +311,7 @@ export function RestaurantDataProvider({ children }: Props) {
           console.log('[RestaurantData] Staff session detected, using RPC for orders:', currentStaff.id)
         }
         
-        const { data: rpcData, error: rpcError } = await supabase
+        const { data: rawRpcData, error: rpcError } = await supabase
           .rpc('get_staff_orders', { p_staff_id: currentStaff.id })
           .single()
 
@@ -307,6 +320,8 @@ export function RestaurantDataProvider({ children }: Props) {
           throw rpcError
         }
 
+        const rpcData = rawRpcData as unknown as RpcResponse<Order[]>
+        
         if (import.meta.env.DEV) {
           console.log('[RestaurantData] RPC response:', { 
             success: rpcData?.success, 
@@ -404,7 +419,7 @@ export function RestaurantDataProvider({ children }: Props) {
             console.log('[RestaurantData] Direct query failed, falling back to RPC for staff:', error.message)
           }
           
-          const { data: rpcData, error: rpcError } = await supabase
+          const { data: rawRpcData, error: rpcError } = await supabase
             .rpc('get_staff_orders', { p_staff_id: currentStaff.id })
             .single()
 
@@ -413,6 +428,8 @@ export function RestaurantDataProvider({ children }: Props) {
             throw rpcError
           }
 
+          const rpcData = rawRpcData as unknown as RpcResponse<Order[]>
+          
           if (rpcData?.success && rpcData.data) {
             const ordersData = rpcData.data || []
             if (import.meta.env.DEV) {
@@ -515,7 +532,7 @@ export function RestaurantDataProvider({ children }: Props) {
           console.log('[RestaurantData] Direct query returned 0 orders for staff, trying RPC fallback...')
         }
         
-        const { data: rpcData, error: rpcError } = await supabase
+        const { data: rawRpcData, error: rpcError } = await supabase
           .rpc('get_staff_orders', { p_staff_id: currentStaff.id })
           .single()
 
@@ -523,7 +540,14 @@ export function RestaurantDataProvider({ children }: Props) {
           console.log('[RestaurantData] RPC fallback response:', { 
             hasError: !!rpcError, 
             error: rpcError,
-            hasData: !!rpcData,
+            hasData: !!rawRpcData
+          })
+        }
+        
+        const rpcData = rawRpcData as unknown as RpcResponse<Order[]>
+
+        if (import.meta.env.DEV) {
+          console.log('[RestaurantData] RPC fallback parsed:', { 
             success: rpcData?.success,
             dataLength: rpcData?.data?.length || 0,
             dataType: Array.isArray(rpcData?.data) ? 'array' : typeof rpcData?.data
@@ -643,11 +667,14 @@ export function RestaurantDataProvider({ children }: Props) {
 
         if (tablesRpcResult.error) {
           console.error('[RestaurantData] RPC error fetching tables:', tablesRpcResult.error)
-        } else if (tablesRpcResult.data?.success && tablesRpcResult.data.data) {
-          if (import.meta.env.DEV) {
-            console.log('[RestaurantData] Tables fetched via RPC:', tablesRpcResult.data.data.length || 0)
+        } else {
+          const tablesData = tablesRpcResult.data as unknown as RpcResponse<Table[]>
+          if (tablesData?.success && tablesData.data) {
+            if (import.meta.env.DEV) {
+              console.log('[RestaurantData] Tables fetched via RPC:', tablesData.data.length || 0)
+            }
+            setTables(tablesData.data || [])
           }
-          setTables(tablesRpcResult.data.data || [])
         }
 
         if (spacesResult.error) {
@@ -714,7 +741,7 @@ export function RestaurantDataProvider({ children }: Props) {
         if (import.meta.env.DEV) {
           console.log('[RestaurantData] Fetching KOTs via RPC for staff:', currentStaff.id)
         }
-        const { data: rpcData, error: rpcError } = await supabase
+        const { data: rawRpcData, error: rpcError } = await supabase
           .rpc('get_staff_kots', { p_staff_id: currentStaff.id })
           .single()
 
@@ -723,6 +750,8 @@ export function RestaurantDataProvider({ children }: Props) {
           throw rpcError
         }
 
+        const rpcData = rawRpcData as unknown as RpcResponse<KOT[]>
+        
         if (rpcData?.success && rpcData.data) {
           if (import.meta.env.DEV) {
             console.log('[RestaurantData] KOTs fetched via RPC:', rpcData.data.length || 0)

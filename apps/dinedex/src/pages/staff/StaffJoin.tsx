@@ -234,17 +234,23 @@ const StaffJoin = () => {
 
     try {
       // Use complete_staff_signup RPC for unauthenticated staff signup
-      const { data, error: rpcError } = await supabase
+      const { data: rawData, error: rpcError } = await supabase
         .rpc('complete_staff_signup', {
           p_token: token,
           p_email: formData.email,
-          p_display_name: formData.name,
-          p_phone: formData.phone || null,
-          p_pin: formData.pin || null
+          p_display_name: formData.name || undefined,
+          p_pin: formData.pin || '0000'  // Default PIN if not provided
         })
         .single()
 
       if (rpcError) throw rpcError
+
+      interface SignupResult {
+        success: boolean
+        error?: string
+      }
+      
+      const data = rawData as unknown as SignupResult
 
       if (data?.success) {
         // Clear localStorage on successful acceptance

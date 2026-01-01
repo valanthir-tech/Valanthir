@@ -35,7 +35,7 @@ interface KOTSettings {
 const KOTSetting = () => {
   const navigate = useNavigate()
   const toast = useToast()
-  const { currentRestaurant, refreshRestaurants } = useSupabaseAuth()
+  const { currentRestaurant, refreshRestaurant } = useSupabaseAuth()
   const { updateRestaurant, isLoading } = useRestaurant({ restaurantId: currentRestaurant?.id || '' })
   const [isSaving, setIsSaving] = useState(false)
 
@@ -116,7 +116,7 @@ const KOTSetting = () => {
       
       if (result) {
         toast.success('Settings Saved', 'KOT settings saved successfully!')
-        await refreshRestaurants()
+        await refreshRestaurant()
       } else {
         toast.error('Error', 'Failed to save KOT settings')
       }
@@ -159,7 +159,7 @@ const KOTSetting = () => {
       
       if (result) {
         toast.success('KOT Reset', 'KOT display has been reset! All KOTs created before now are now hidden.')
-        await refreshRestaurants()
+        await refreshRestaurant()
         // Reload the page to refresh KOT list
         window.location.reload()
       } else {

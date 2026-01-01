@@ -62,7 +62,7 @@ export const POSPaymentModal = ({
   // Check if order can be marked as completed (for dine-in, items must be served)
   const isDineIn = selectedOrder.order_type === 'dine_in'
   const hasUnservedItems = selectedOrder.order_items?.some(
-    item => item.serve_status !== 'SERVED' && item.status !== 'cancelled'
+    (item: any) => item.serve_status !== 'SERVED' && item.status !== 'cancelled'
   ) || false
   const canMarkComplete = !isDineIn || !hasUnservedItems
 

@@ -97,7 +97,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
     return data
   }, [])
 
-  // Auto-create restaurant helper
+  // Auto-create restaurant helper - directly links to user (no organization needed)
   const createDefaultRestaurant = useCallback(async (userId: string, userEmail: string, userName?: string): Promise<Restaurant | null> => {
     try {
       const restaurantSlug = `restaurant-${Date.now()}`
@@ -113,7 +113,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
             setupCompleted: false
           },
           status: 'active'
-        })
+        } as any) // Type assertion since owner_id is new
         .select()
         .single()
       
@@ -176,10 +176,10 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
     }
   }, [])
 
-  // Fetch restaurant by owner_id, auto-create if doesn't exist
+  // Fetch restaurant by owner_id directly (simplified - no organization layer)
   const fetchRestaurant = useCallback(async (userId: string, userEmail?: string, userName?: string) => {
     try {
-      // Try to fetch existing restaurant
+      // Find restaurant directly by owner_id
       const { data, error } = await supabase
         .from('restaurants')
         .select('*')
@@ -187,7 +187,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         .eq('status', 'active')
         .maybeSingle()
       
-      if (error && error.code !== 'PGRST116') { // PGRST116 = no rows returned
+      if (error && error.code !== 'PGRST116') {
         console.error('Error fetching restaurant:', error)
         setCurrentRestaurant(null)
         setRestaurantLoaded(true)
@@ -195,26 +195,26 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
       }
       
       if (data) {
-        // Restaurant exists
         setCurrentRestaurant(data)
         setRestaurantLoaded(true)
-      } else {
-        // Restaurant doesn't exist - auto-create it
-        if (import.meta.env.DEV) {
-          console.log('No restaurant found for user, creating default restaurant...')
-        }
-        if (userEmail) {
-          const newRestaurant = await createDefaultRestaurant(userId, userEmail, userName)
-          if (newRestaurant) {
-            setCurrentRestaurant(newRestaurant)
+        return
+      }
+      
+      // No restaurant found - auto-create it
+      if (import.meta.env.DEV) {
+        console.log('No restaurant found for user, creating default restaurant...')
+      }
+      if (userEmail) {
+        const newRestaurant = await createDefaultRestaurant(userId, userEmail, userName)
+        if (newRestaurant) {
+          setCurrentRestaurant(newRestaurant)
         } else {
           setCurrentRestaurant(null)
         }
       } else {
         setCurrentRestaurant(null)
       }
-        setRestaurantLoaded(true)
-      }
+      setRestaurantLoaded(true)
     } catch (err) {
       console.error('Error in fetchRestaurant:', err)
       setCurrentRestaurant(null)
@@ -564,7 +564,6 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
                 display_name: parsed.display_name || null,
                 email: parsed.email || null,
                 role_id: parsed.role_id,
-                // @ts-expect-error: extra helper field
                 role_name: parsed.role_name,
               } as any
             }
@@ -629,38 +628,58 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
             console.log('[Staff Load] Fetching restaurant for staff via RPC:', { staffId, restaurantId })
           }
           try {
-            const { data: restaurantData, error: restaurantError } = await supabase
+            const { data: rawRestaurantData, error: restaurantError } = await supabase
               .rpc('get_staff_restaurant', { p_staff_id: staffId })
               .single()
                   
             if (restaurantError) {
               console.error('[Staff Load] Error fetching restaurant via RPC:', restaurantError)
               setRestaurantLoaded(true) // Mark as loaded even on error to prevent hanging
-            } else if (restaurantData?.success) {
-              // RPC returns { success: true, id, name, ... }
-              const restaurant = {
-                id: restaurantData.id,
-                name: restaurantData.name,
-                slug: restaurantData.slug,
-                email: restaurantData.email,
-                phone: restaurantData.phone,
-                address: restaurantData.address,
-                currency: restaurantData.currency,
-                settings: restaurantData.settings,
-                status: restaurantData.status,
-                created_at: restaurantData.created_at,
-                updated_at: restaurantData.updated_at,
-              } as Restaurant
-              setCurrentRestaurant(restaurant)
-              setRestaurantLoaded(true)
-              if (import.meta.env.DEV) {
-                console.log('[Staff Load] Restaurant loaded via RPC:', restaurant.name)
-              }
             } else {
-              if (import.meta.env.DEV) {
-                console.warn('[Staff Load] Restaurant RPC returned error:', restaurantData?.error)
+              interface RestaurantRpcResponse {
+                success: boolean
+                id?: string
+                name?: string
+                slug?: string
+                email?: string
+                phone?: string
+                address?: string
+                currency?: string
+                settings?: any
+                status?: string
+                created_at?: string
+                updated_at?: string
+                error?: string
               }
-              setRestaurantLoaded(true)
+              
+              const restaurantData = rawRestaurantData as unknown as RestaurantRpcResponse
+              
+              if (restaurantData?.success) {
+                // RPC returns { success: true, id, name, ... }
+                const restaurant = {
+                  id: restaurantData.id,
+                  name: restaurantData.name,
+                  slug: restaurantData.slug,
+                  email: restaurantData.email,
+                  phone: restaurantData.phone,
+                  address: restaurantData.address,
+                  currency: restaurantData.currency,
+                  settings: restaurantData.settings,
+                  status: restaurantData.status,
+                  created_at: restaurantData.created_at,
+                  updated_at: restaurantData.updated_at,
+                } as Restaurant
+                setCurrentRestaurant(restaurant)
+                setRestaurantLoaded(true)
+                if (import.meta.env.DEV) {
+                  console.log('[Staff Load] Restaurant loaded via RPC:', restaurant.name)
+                }
+              } else {
+                if (import.meta.env.DEV) {
+                  console.warn('[Staff Load] Restaurant RPC returned error:', restaurantData?.error)
+                }
+                setRestaurantLoaded(true)
+              }
             }
           } catch (err) {
             console.error('[Staff Load] Exception fetching restaurant:', err)
