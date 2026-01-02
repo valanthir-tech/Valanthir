@@ -3831,6 +3831,78 @@ export type Database = {
         Args: { p_staff_id: string }
         Returns: Json
       }
+      get_staff_order_items: {
+        Args: { p_staff_id: string }
+        Returns: {
+          id: string
+          order_id: string
+          kot_id: string | null
+          menu_item_id: string | null
+          item_name: string
+          quantity: number
+          unit_price: number
+          total_price: number
+          status: string
+          addons: Json | null
+          addons_total: number
+          notes: string | null
+          serve_status: string | null
+          served_qty: number
+          created_at: string
+        }[]
+      }
+      staff_serve_order_item: {
+        Args: { 
+          p_staff_id: string
+          p_item_id: string
+          p_serve_qty: number
+        }
+        Returns: boolean
+      }
+      staff_update_kot_status: {
+        Args: { 
+          p_staff_id: string
+          p_kot_id: string
+          p_status: string
+          p_completed_by?: string
+        }
+        Returns: boolean
+      }
+      get_staff_kot_with_items: {
+        Args: { 
+          p_staff_id: string
+          p_kot_id: string
+        }
+        Returns: {
+          id: string
+          kot_number: string
+          order_id: string
+          status: string
+          item_id: string | null
+          item_name: string | null
+          quantity: number | null
+          served_qty: number | null
+          serve_status: string | null
+          item_status: string | null
+        }[]
+      }
+      get_staff_order_with_items: {
+        Args: { 
+          p_staff_id: string
+          p_order_id: string
+        }
+        Returns: {
+          order_id: string
+          order_number: string
+          order_status: string
+          item_id: string | null
+          item_name: string | null
+          quantity: number | null
+          served_qty: number | null
+          serve_status: string | null
+          item_status: string | null
+        }[]
+      }
       cancel_order: {
         Args: {
           p_order_id: string

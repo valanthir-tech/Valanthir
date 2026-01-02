@@ -10,7 +10,8 @@ import type {
   MenuCategoryInsert,
   MenuCategoryUpdate,
   MenuAddonInsert,
-  MenuAddonUpdate
+  MenuAddonUpdate,
+  Tables
 } from '@/lib/database.types'
 
 // ============================================================================
@@ -62,8 +63,8 @@ export function useMenu({ restaurantId, autoFetch = true }: UseMenuOptions) {
           throw rpcError
         }
 
-        // RPC returns array directly
-        const categoriesData = Array.isArray(rpcData) ? rpcData : []
+        // RPC returns array directly - cast to proper type
+        const categoriesData = Array.isArray(rpcData) ? rpcData as Tables<'menu_categories'>[] : []
         console.log('[useMenu] Categories fetched via RPC:', categoriesData.length)
         setCategories(categoriesData)
         return categoriesData

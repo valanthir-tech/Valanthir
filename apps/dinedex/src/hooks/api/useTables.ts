@@ -95,11 +95,11 @@ export function useTables({ restaurantId, autoFetch = true }: UseTablesOptions) 
           const { data: spacesRpcData, error: spacesRpcError } = await supabase
             .rpc('get_staff_spaces', { p_staff_id: currentStaff.id })
 
-          // RPC returns array directly
+          // RPC returns array directly - cast to proper type
           let spacesData: Space[] = []
           
           if (!spacesRpcError && Array.isArray(spacesRpcData)) {
-            spacesData = spacesRpcData
+            spacesData = spacesRpcData as Space[]
           } else {
             // Fallback to direct query (may fail due to RLS, but try anyway)
             const { data: fallbackSpaces } = await supabase

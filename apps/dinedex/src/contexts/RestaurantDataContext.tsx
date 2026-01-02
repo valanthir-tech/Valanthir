@@ -333,53 +333,46 @@ export function RestaurantDataProvider({ children }: Props) {
             console.log('[RestaurantData] Orders fetched via RPC:', ordersData.length || 0)
           }
           
-          // RPC doesn't include order_items, so fetch them separately for all orders
+          // Use get_staff_order_items RPC to bypass RLS (direct query fails for staff)
           if (ordersData.length > 0) {
             if (import.meta.env.DEV) {
-              console.log('[RestaurantData] Fetching order_items for', ordersData.length, 'orders')
+              console.log('[RestaurantData] Fetching order_items via RPC for staff:', currentStaff.id)
             }
             
-            const ordersWithItems = await Promise.all(
-              ordersData.map(async (order: any) => {
-                const orderId = String(order.id)
-                const { data: items, error: itemsError } = await supabase
-                  .from('order_items')
-                  .select('*')
-                  .eq('order_id', orderId)
-                
-                if (itemsError) {
-                  console.error(`[RestaurantData] Error fetching items for order ${orderId}:`, itemsError)
-                } else if (import.meta.env.DEV) {
-                  console.log(`[RestaurantData] Fetched ${items?.length || 0} items for order ${orderId}`)
-                  if (items && items.length > 0) {
-                    console.log(`[RestaurantData] Order ${orderId} items:`, items.map((i: any) => ({ id: i.id, item_name: i.item_name, quantity: i.quantity })))
-                  }
-                }
-                
-                return {
-                  ...order,
-                  order_items: items || []
-                }
-              })
-            )
+            // Fetch all order items at once using RPC
+            // Using type cast because TypeScript types may not be regenerated yet
+            const { data: allItems, error: itemsError } = await supabase
+              .rpc('get_staff_order_items' as any, { p_staff_id: currentStaff.id })
             
-            // Validate and set orders
-            const validatedOrders = ordersWithItems.map((order: any) => {
-              if (!Array.isArray(order.order_items)) {
-                if (import.meta.env.DEV) {
-                  console.warn(`[RestaurantData] Order ${order.id} has invalid order_items, setting to empty array`)
-                }
-                return { ...order, order_items: [] }
+            if (itemsError) {
+              console.error('[RestaurantData] RPC error fetching order_items:', itemsError)
+            } else if (import.meta.env.DEV) {
+              console.log('[RestaurantData] Fetched order_items via RPC:', Array.isArray(allItems) ? allItems.length : 0)
+            }
+            
+            // Map items to orders
+            const itemsArray = Array.isArray(allItems) ? allItems : []
+            const itemsByOrderId = itemsArray.reduce((acc: Record<string, any[]>, item: any) => {
+              const orderId = item.order_id
+              if (!acc[orderId]) {
+                acc[orderId] = []
               }
-              return order
-            })
+              acc[orderId].push(item)
+              return acc
+            }, {})
+            
+            // Merge items with orders
+            const ordersWithItems = ordersData.map((order: any) => ({
+              ...order,
+              order_items: itemsByOrderId[order.id] || []
+            }))
             
             if (import.meta.env.DEV) {
-              const ordersWithItemsCount = validatedOrders.filter((o: any) => o.order_items && o.order_items.length > 0).length
-              console.log(`[RestaurantData] Setting ${validatedOrders.length} orders from RPC, ${ordersWithItemsCount} have items`)
+              const ordersWithItemsCount = ordersWithItems.filter((o: any) => o.order_items && o.order_items.length > 0).length
+              console.log(`[RestaurantData] Setting ${ordersWithItems.length} orders from RPC, ${ordersWithItemsCount} have items`)
             }
             
-            setOrders(validatedOrders)
+            setOrders(ordersWithItems)
             return
           } else {
             if (import.meta.env.DEV) {
@@ -533,12 +526,60 @@ export function RestaurantDataProvider({ children }: Props) {
           return
         }
 
-        // RPC returns array directly - cast to KOT type
-        const kotsArray = Array.isArray(kotsData) ? kotsData as KOT[] : []
+        // RPC returns array directly
+        const kotsArray = Array.isArray(kotsData) ? kotsData : []
         if (import.meta.env.DEV) {
           console.log('[RestaurantData] KOTs fetched via RPC:', kotsArray.length)
         }
-        setKOTs(kotsArray)
+        
+        // Fetch order items to get KOT items (items are linked via kot_id in order_items)
+        if (kotsArray.length > 0) {
+          // Using type cast because TypeScript types may not be regenerated yet
+          const { data: allItems, error: itemsError } = await supabase
+            .rpc('get_staff_order_items' as any, { p_staff_id: currentStaff.id })
+          
+          if (itemsError) {
+            console.error('[RestaurantData] RPC error fetching KOT items:', itemsError)
+          }
+          
+          // Group items by kot_id
+          const itemsArray = Array.isArray(allItems) ? allItems : []
+          const itemsByKotId = itemsArray.reduce((acc: Record<string, any[]>, item: any) => {
+            if (item.kot_id) {
+              if (!acc[item.kot_id]) {
+                acc[item.kot_id] = []
+              }
+              acc[item.kot_id].push(item)
+            }
+            return acc
+          }, {})
+          
+          // Also fetch orders to get order info (order_type, table_id, etc.)
+          const { data: ordersData } = await supabase
+            .rpc('get_staff_orders', { p_staff_id: currentStaff.id })
+          
+          const ordersById = (Array.isArray(ordersData) ? ordersData : []).reduce((acc: Record<string, any>, order: any) => {
+            acc[order.id] = order
+            return acc
+          }, {})
+          
+          // Merge items and order info with KOTs
+          const kotsWithItems = kotsArray.map((kot: any) => ({
+            ...kot,
+            items: itemsByKotId[kot.id] || [],
+            order: ordersById[kot.order_id] || null
+          }))
+          
+          if (import.meta.env.DEV) {
+            const kotsWithItemsCount = kotsWithItems.filter((k: any) => k.items && k.items.length > 0).length
+            console.log(`[RestaurantData] Setting ${kotsWithItems.length} KOTs, ${kotsWithItemsCount} have items`)
+          }
+          
+          setKOTs(kotsWithItems as KOT[])
+          return
+        }
+        
+        setKOTs(kotsArray as KOT[])
         return
       }
 

@@ -457,32 +457,47 @@ const StaffDashboard = () => {
       return
     }
     
-    // Get all items for this KOT
-    const { data: kotData } = await supabase
-      .from('kot')
-      .select(`
-        *,
-        items:order_items(id, quantity, served_qty, serve_status)
-      `)
-      .eq('id', kotId)
-      .single()
+    // Use RPC to get KOT with items (bypasses RLS for staff)
+    const { data: kotItemsData, error: kotError } = await supabase
+      .rpc('get_staff_kot_with_items', { 
+        p_staff_id: currentStaff.id, 
+        p_kot_id: kotId 
+      })
 
-    if (!kotData || !kotData.items) {
+    if (kotError || !kotItemsData || kotItemsData.length === 0) {
+      console.error('Error fetching KOT items:', kotError)
       toast.error('Error', 'KOT items not found')
       return
     }
 
-    // Serve all items fully
-    const servePromises = kotData.items.map((item: any) => 
-      serveOrderItem(item.id, item.quantity, currentStaff.id)
+    // Filter to get items (rows with item_id)
+    const items = kotItemsData.filter((row: any) => row.item_id)
+    
+    if (items.length === 0) {
+      toast.error('Error', 'No items found in this KOT')
+      return
+    }
+
+    // Serve all items fully using RPC
+    const servePromises = items.map((item: any) => 
+      supabase.rpc('staff_serve_order_item', {
+        p_staff_id: currentStaff.id,
+        p_item_id: item.item_id,
+        p_serve_qty: item.quantity
+      })
     )
 
     const results = await Promise.all(servePromises)
-    const allSucceeded = results.every(r => r === true)
+    const allSucceeded = results.every(r => !r.error && r.data === true)
 
     if (allSucceeded) {
-      // Mark KOT as served
-      const success = await updateKOTStatus(kotId, 'served', currentStaff.id)
+      // Mark KOT as served using RPC
+      const { data: success } = await supabase.rpc('staff_update_kot_status', {
+        p_staff_id: currentStaff.id,
+        p_kot_id: kotId,
+        p_status: 'served'
+      })
+      
       if (success) {
         toast.success('Success', 'All items served and order marked as served')
         window.location.reload()
@@ -490,7 +505,7 @@ const StaffDashboard = () => {
     } else {
       toast.error('Error', 'Failed to serve some items')
     }
-  }, [updateKOTStatus, serveOrderItem, currentStaff?.id, toast])
+  }, [currentStaff?.id, toast])
 
   // Handle serve order (serve all items in an order)
   const handleServeOrder = useCallback(async (orderId: string) => {
@@ -508,36 +523,39 @@ const StaffDashboard = () => {
     setServingOrderId(orderId)
 
     try {
-      // Fetch all order items for this order
+      // Use RPC to fetch order items (bypasses RLS for staff)
       if (import.meta.env.DEV) {
-        console.log(`[StaffDashboard] handleServeOrder: Fetching items for order ${orderId}`)
+        console.log(`[StaffDashboard] handleServeOrder: Fetching items for order ${orderId} via RPC`)
       }
       
-      const { data: orderItems, error: itemsError } = await supabase
-        .from('order_items')
-        .select('id, quantity, status, serve_status, served_qty, item_name')
-        .eq('order_id', orderId)
-        .neq('status', 'cancelled')
+      const { data: orderItemsData, error: itemsError } = await supabase
+        .rpc('get_staff_order_with_items', { 
+          p_staff_id: currentStaff.id, 
+          p_order_id: orderId 
+        })
 
       if (itemsError) {
-        console.error(`[StaffDashboard] Error fetching items for order ${orderId}:`, itemsError)
+        console.error(`[StaffDashboard] RPC error fetching items for order ${orderId}:`, itemsError)
         throw new Error(`Failed to fetch order items: ${itemsError.message}`)
       }
 
+      // Filter to get items (rows with item_id) and exclude cancelled
+      const orderItems = (orderItemsData || []).filter((row: any) => row.item_id && row.item_status !== 'cancelled')
+
       if (import.meta.env.DEV) {
-        console.log(`[StaffDashboard] Fetched ${orderItems?.length || 0} items for order ${orderId}`)
-        if (orderItems && orderItems.length > 0) {
-          console.log(`[StaffDashboard] Items:`, orderItems.map((i: any) => ({ id: i.id, name: i.item_name, qty: i.quantity })))
+        console.log(`[StaffDashboard] Fetched ${orderItems.length} items for order ${orderId}`)
+        if (orderItems.length > 0) {
+          console.log(`[StaffDashboard] Items:`, orderItems.map((i: any) => ({ id: i.item_id, name: i.item_name, qty: i.quantity })))
         }
       }
 
-      if (!orderItems || orderItems.length === 0) {
+      if (orderItems.length === 0) {
         // Also check if order has items in the orders array from context
         const orderFromContext = orders.find((o: any) => o.id === orderId) as any
         const contextItemsCount = orderFromContext?.order_items?.length || 0
         
         if (import.meta.env.DEV) {
-          console.warn(`[StaffDashboard] Order ${orderId} has no items in database. Context shows ${contextItemsCount} items.`)
+          console.warn(`[StaffDashboard] Order ${orderId} has no items from RPC. Context shows ${contextItemsCount} items.`)
         }
         
         toast.error('Error', `Order has no items to serve${contextItemsCount > 0 ? ' (items may not be loaded yet)' : ''}`)
@@ -556,14 +574,18 @@ const StaffDashboard = () => {
         return
       }
 
-      // Serve all items (serve full quantity for each item)
+      // Serve all items using RPC (serve full quantity for each item)
       const servePromises = itemsToServe.map((item: any) => 
-        serveOrderItem(item.id, item.quantity, currentStaff.id)
+        supabase.rpc('staff_serve_order_item', {
+          p_staff_id: currentStaff.id,
+          p_item_id: item.item_id,
+          p_serve_qty: item.quantity
+        })
       )
 
       const results = await Promise.all(servePromises)
-      const allSucceeded = results.every(r => r === true)
-      const successCount = results.filter(r => r === true).length
+      const allSucceeded = results.every(r => !r.error && r.data === true)
+      const successCount = results.filter(r => !r.error && r.data === true).length
 
       if (allSucceeded) {
         toast.success('Success', `All ${itemsToServe.length} item(s) served successfully`)
