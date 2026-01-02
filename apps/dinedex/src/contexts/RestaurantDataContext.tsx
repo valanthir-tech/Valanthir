@@ -311,28 +311,24 @@ export function RestaurantDataProvider({ children }: Props) {
           console.log('[RestaurantData] Staff session detected, using RPC for orders:', currentStaff.id)
         }
         
-        const { data: rawRpcData, error: rpcError } = await supabase
+        // RPC returns an array of rows directly, not a single wrapped object
+        const { data: ordersData, error: rpcError } = await supabase
           .rpc('get_staff_orders', { p_staff_id: currentStaff.id })
-          .single()
 
         if (rpcError) {
           console.error('[RestaurantData] RPC error fetching orders:', rpcError)
           throw rpcError
         }
 
-        const rpcData = rawRpcData as unknown as RpcResponse<Order[]>
-        
         if (import.meta.env.DEV) {
           console.log('[RestaurantData] RPC response:', { 
-            success: rpcData?.success, 
-            hasData: !!rpcData?.data,
-            dataLength: Array.isArray(rpcData?.data) ? rpcData?.data.length : 'not array',
-            dataType: typeof rpcData?.data
+            hasData: !!ordersData,
+            dataLength: Array.isArray(ordersData) ? ordersData.length : 'not array',
+            dataType: typeof ordersData
           })
         }
 
-        if (rpcData?.success && rpcData.data) {
-          const ordersData = Array.isArray(rpcData.data) ? rpcData.data : []
+        if (Array.isArray(ordersData)) {
           if (import.meta.env.DEV) {
             console.log('[RestaurantData] Orders fetched via RPC:', ordersData.length || 0)
           }
@@ -394,7 +390,7 @@ export function RestaurantDataProvider({ children }: Props) {
           }
         } else {
           if (import.meta.env.DEV) {
-            console.warn('[RestaurantData] RPC returned invalid response:', rpcData)
+            console.warn('[RestaurantData] RPC returned non-array response:', ordersData)
           }
           setOrders([])
           return
@@ -413,226 +409,16 @@ export function RestaurantDataProvider({ children }: Props) {
         .order('created_at', { ascending: false })
 
       if (error) {
-        // If direct query fails (e.g., RLS policy blocks it), fall back to RPC for staff
-        if (currentStaff?.id && !user) {
-          if (import.meta.env.DEV) {
-            console.log('[RestaurantData] Direct query failed, falling back to RPC for staff:', error.message)
-          }
-          
-          const { data: rawRpcData, error: rpcError } = await supabase
-            .rpc('get_staff_orders', { p_staff_id: currentStaff.id })
-            .single()
-
-          if (rpcError) {
-            console.error('[RestaurantData] RPC error fetching orders:', rpcError)
-            throw rpcError
-          }
-
-          const rpcData = rawRpcData as unknown as RpcResponse<Order[]>
-          
-          if (rpcData?.success && rpcData.data) {
-            const ordersData = rpcData.data || []
-            if (import.meta.env.DEV) {
-              console.log('[RestaurantData] Orders fetched via RPC:', ordersData.length || 0)
-            }
-            
-            // RPC doesn't include order_items, so fetch them separately for all orders
-            if (import.meta.env.DEV) {
-              console.log('[RestaurantData] Fetching order_items for', ordersData.length, 'orders')
-            }
-            
-            const ordersWithItems = await Promise.all(
-              ordersData.map(async (order: any) => {
-                // Log order details
-                if (import.meta.env.DEV) {
-                  console.log(`[RestaurantData] Processing order ${order.id} (${order.order_number || 'N/A'}), type: ${typeof order.id}`)
-                }
-                
-                // Always fetch items separately since RPC doesn't include them
-                // Ensure order.id is treated as UUID string
-                const orderId = String(order.id)
-                const { data: items, error: itemsError } = await supabase
-                  .from('order_items')
-                  .select('*')
-                  .eq('order_id', orderId)
-                
-                if (itemsError) {
-                  console.error(`[RestaurantData] Error fetching items for order ${orderId}:`, itemsError)
-                } else {
-                  if (import.meta.env.DEV) {
-                    console.log(`[RestaurantData] Fetched ${items?.length || 0} items for order ${orderId}`)
-                    if (items && items.length > 0) {
-                      console.log(`[RestaurantData] Order ${orderId} items:`, items.map((i: any) => ({ id: i.id, item_name: i.item_name, quantity: i.quantity })))
-                    }
-                  }
-                }
-                
-                const orderWithItems = {
-                  ...order,
-                  order_items: items || []
-                }
-                
-                // Validate items are attached
-                if (import.meta.env.DEV) {
-                  const itemsCount = Array.isArray(orderWithItems.order_items) ? orderWithItems.order_items.length : 0
-                  console.log(`[RestaurantData] Order ${orderId} final items count: ${itemsCount}`)
-                }
-                
-                return orderWithItems
-              })
-            )
-            
-            if (import.meta.env.DEV) {
-              console.log('[RestaurantData] Final orders with items:', ordersWithItems.map((o: any) => ({
-                id: o.id,
-                order_number: o.order_number,
-                items_count: Array.isArray(o.order_items) ? o.order_items.length : 0,
-                total_amount: o.total_amount
-              })))
-            }
-            
-            // Validate all orders have items attached before setting
-            const validatedOrders = ordersWithItems.map((order: any) => {
-              if (!Array.isArray(order.order_items)) {
-                if (import.meta.env.DEV) {
-                  console.warn(`[RestaurantData] Order ${order.id} has invalid order_items, setting to empty array`)
-                }
-                return {
-                  ...order,
-                  order_items: []
-                }
-              }
-              return order
-            })
-            
-            if (import.meta.env.DEV) {
-              const ordersWithItemsCount = validatedOrders.filter((o: any) => o.order_items && o.order_items.length > 0).length
-              console.log(`[RestaurantData] Setting ${validatedOrders.length} orders, ${ordersWithItemsCount} have items`)
-            }
-            
-            setOrders(validatedOrders)
-            return
-          }
-        } else {
-          // Not staff fallback, so throw the original error
-          console.error('[RestaurantData] Error fetching orders:', error)
-          throw error
-        }
+        console.error('[RestaurantData] Error fetching orders:', error)
+        setOrders([])
+        return
       }
       
-      // Direct query succeeded - check if we got results
+      // Direct query succeeded
       if (import.meta.env.DEV) {
         console.log('[RestaurantData] Orders fetched via direct query:', data?.length || 0)
       }
       
-      // If direct query returned 0 orders and we're staff, try RPC as fallback
-      // (RLS might be blocking direct query for staff)
-      if ((!data || data.length === 0) && currentStaff?.id && !user) {
-        if (import.meta.env.DEV) {
-          console.log('[RestaurantData] Direct query returned 0 orders for staff, trying RPC fallback...')
-        }
-        
-        const { data: rawRpcData, error: rpcError } = await supabase
-          .rpc('get_staff_orders', { p_staff_id: currentStaff.id })
-          .single()
-
-        if (import.meta.env.DEV) {
-          console.log('[RestaurantData] RPC fallback response:', { 
-            hasError: !!rpcError, 
-            error: rpcError,
-            hasData: !!rawRpcData
-          })
-        }
-        
-        const rpcData = rawRpcData as unknown as RpcResponse<Order[]>
-
-        if (import.meta.env.DEV) {
-          console.log('[RestaurantData] RPC fallback parsed:', { 
-            success: rpcData?.success,
-            dataLength: rpcData?.data?.length || 0,
-            dataType: Array.isArray(rpcData?.data) ? 'array' : typeof rpcData?.data
-          })
-        }
-
-        if (rpcError) {
-          console.error('[RestaurantData] RPC fallback error:', rpcError)
-        } else if (rpcData?.success && rpcData.data) {
-          const ordersData = Array.isArray(rpcData.data) ? rpcData.data : []
-          if (import.meta.env.DEV) {
-            console.log('[RestaurantData] RPC fallback successful, fetched:', ordersData.length, 'orders')
-            if (ordersData.length > 0) {
-              console.log('[RestaurantData] Sample RPC order:', {
-                id: ordersData[0].id,
-                order_number: ordersData[0].order_number,
-                status: ordersData[0].status
-              })
-            }
-          }
-          
-          // Process orders even if empty array (to ensure items are fetched if orders exist)
-          if (ordersData.length > 0) {
-            // Fetch order_items separately for RPC data
-            const ordersWithItems = await Promise.all(
-              ordersData.map(async (order: any) => {
-                const orderId = String(order.id)
-                const { data: items, error: itemsError } = await supabase
-                  .from('order_items')
-                  .select('*')
-                  .eq('order_id', orderId)
-                
-                if (itemsError) {
-                  console.error(`[RestaurantData] Error fetching items for order ${orderId}:`, itemsError)
-                } else if (import.meta.env.DEV) {
-                  console.log(`[RestaurantData] Fetched ${items?.length || 0} items for order ${orderId}`)
-                }
-                
-                return {
-                  ...order,
-                  order_items: items || []
-                }
-              })
-            )
-            
-            // Validate and set orders
-            const validatedOrders = ordersWithItems.map((order: any) => {
-              if (!Array.isArray(order.order_items)) {
-                return { ...order, order_items: [] }
-              }
-              return order
-            })
-            
-            if (import.meta.env.DEV) {
-              const ordersWithItemsCount = validatedOrders.filter((o: any) => o.order_items && o.order_items.length > 0).length
-              console.log(`[RestaurantData] Setting ${validatedOrders.length} orders from RPC, ${ordersWithItemsCount} have items`)
-            }
-            
-            setOrders(validatedOrders)
-            return
-          } else {
-            if (import.meta.env.DEV) {
-              console.log('[RestaurantData] RPC fallback returned empty array')
-            }
-            setOrders([])
-            return
-          }
-        } else if (rpcError) {
-          if (import.meta.env.DEV) {
-            console.warn('[RestaurantData] RPC fallback also failed:', rpcError)
-          }
-        }
-      }
-      
-      // Use direct query results (even if empty)
-      if (import.meta.env.DEV && data && data.length > 0) {
-        const sampleOrder = data[0] as any
-        console.log('[RestaurantData] Sample order structure:', {
-          id: sampleOrder.id,
-          order_number: sampleOrder.order_number,
-          has_order_items: !!sampleOrder.order_items,
-          order_items_count: Array.isArray(sampleOrder.order_items) ? sampleOrder.order_items.length : 'not array',
-          order_items_type: typeof sampleOrder.order_items
-        })
-      }
       setOrders(data || [])
     } catch (error) {
       console.error('[RestaurantData] Error fetching orders:', error)
@@ -654,36 +440,33 @@ export function RestaurantDataProvider({ children }: Props) {
         if (import.meta.env.DEV) {
           console.log('[RestaurantData] Fetching tables via RPC for staff:', currentStaff.id)
         }
-        const [tablesRpcResult, spacesResult] = await Promise.all([
-          supabase
-            .rpc('get_staff_tables', { p_staff_id: currentStaff.id })
-            .single(),
-          supabase
-            .from('spaces')
-            .select('*')
-            .eq('restaurant_id', restaurantId)
-            .eq('is_active', true)
+        const [tablesRpcResult, spacesRpcResult] = await Promise.all([
+          supabase.rpc('get_staff_tables', { p_staff_id: currentStaff.id }),
+          supabase.rpc('get_staff_spaces', { p_staff_id: currentStaff.id })
         ])
 
         if (tablesRpcResult.error) {
           console.error('[RestaurantData] RPC error fetching tables:', tablesRpcResult.error)
+          setTables([])
         } else {
-          const tablesData = tablesRpcResult.data as unknown as RpcResponse<Table[]>
-          if (tablesData?.success && tablesData.data) {
-            if (import.meta.env.DEV) {
-              console.log('[RestaurantData] Tables fetched via RPC:', tablesData.data.length || 0)
-            }
-            setTables(tablesData.data || [])
+          // RPC returns array directly - cast to Table type
+          const tablesData = Array.isArray(tablesRpcResult.data) ? tablesRpcResult.data as Table[] : []
+          if (import.meta.env.DEV) {
+            console.log('[RestaurantData] Tables fetched via RPC:', tablesData.length)
           }
+          setTables(tablesData)
         }
 
-        if (spacesResult.error) {
-          console.error('[RestaurantData] Error fetching spaces:', spacesResult.error)
+        if (spacesRpcResult.error) {
+          console.error('[RestaurantData] RPC error fetching spaces:', spacesRpcResult.error)
+          setSpaces([])
         } else {
+          // Cast to Space type
+          const spacesData = Array.isArray(spacesRpcResult.data) ? spacesRpcResult.data as Space[] : []
           if (import.meta.env.DEV) {
-            console.log('[RestaurantData] Spaces fetched:', spacesResult.data?.length || 0)
+            console.log('[RestaurantData] Spaces fetched via RPC:', spacesData.length)
           }
-          setSpaces(spacesResult.data || [])
+          setSpaces(spacesData)
         }
         return
       }
@@ -741,24 +524,22 @@ export function RestaurantDataProvider({ children }: Props) {
         if (import.meta.env.DEV) {
           console.log('[RestaurantData] Fetching KOTs via RPC for staff:', currentStaff.id)
         }
-        const { data: rawRpcData, error: rpcError } = await supabase
+        const { data: kotsData, error: rpcError } = await supabase
           .rpc('get_staff_kots', { p_staff_id: currentStaff.id })
-          .single()
 
         if (rpcError) {
           console.error('[RestaurantData] RPC error fetching KOTs:', rpcError)
-          throw rpcError
-        }
-
-        const rpcData = rawRpcData as unknown as RpcResponse<KOT[]>
-        
-        if (rpcData?.success && rpcData.data) {
-          if (import.meta.env.DEV) {
-            console.log('[RestaurantData] KOTs fetched via RPC:', rpcData.data.length || 0)
-          }
-          setKOTs(rpcData.data || [])
+          setKOTs([])
           return
         }
+
+        // RPC returns array directly - cast to KOT type
+        const kotsArray = Array.isArray(kotsData) ? kotsData as KOT[] : []
+        if (import.meta.env.DEV) {
+          console.log('[RestaurantData] KOTs fetched via RPC:', kotsArray.length)
+        }
+        setKOTs(kotsArray)
+        return
       }
 
       // Fallback to direct query (for authenticated users)

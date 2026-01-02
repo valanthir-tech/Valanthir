@@ -54,32 +54,19 @@ export function useMenu({ restaurantId, autoFetch = true }: UseMenuOptions) {
       // If staff is logged in without user session, use RPC function
       if (currentStaff?.id && !user) {
         console.log('[useMenu] Fetching categories via RPC for staff:', currentStaff.id)
-        const { data: rawRpcData, error: rpcError } = await supabase
+        const { data: rpcData, error: rpcError } = await supabase
           .rpc('get_staff_menu_categories', { p_staff_id: currentStaff.id })
-          .single()
 
         if (rpcError) {
           console.error('[useMenu] RPC error fetching categories:', rpcError)
           throw rpcError
         }
 
-        interface RpcResponse<T = unknown> {
-          success: boolean
-          data?: T
-          error?: string
-        }
-        
-        const rpcData = rawRpcData as unknown as RpcResponse<MenuCategory[]>
-        
-        if (rpcData?.success && rpcData.data) {
-          console.log('[useMenu] Categories fetched via RPC:', rpcData.data.length)
-          setCategories(rpcData.data || [])
-          return rpcData.data || []
-        } else {
-          console.warn('[useMenu] RPC returned no categories data')
-          setCategories([])
-          return []
-        }
+        // RPC returns array directly
+        const categoriesData = Array.isArray(rpcData) ? rpcData : []
+        console.log('[useMenu] Categories fetched via RPC:', categoriesData.length)
+        setCategories(categoriesData)
+        return categoriesData
       }
 
       // Direct query for authenticated users
@@ -118,33 +105,18 @@ export function useMenu({ restaurantId, autoFetch = true }: UseMenuOptions) {
         if (import.meta.env.DEV) {
           console.log('[useMenu] Fetching items via RPC for staff:', currentStaff.id)
         }
-        const { data: rawRpcData, error: rpcError } = await supabase
+        const { data: rpcData, error: rpcError } = await supabase
           .rpc('get_staff_menu_items', { p_staff_id: currentStaff.id })
-          .single()
 
         if (rpcError) {
           console.error('[useMenu] RPC error fetching items:', rpcError)
           throw rpcError
         }
 
-        interface RpcResponse<T = unknown> {
-          success: boolean
-          data?: T
-          error?: string
-        }
-        
-        const rpcData = rawRpcData as unknown as RpcResponse<MenuItem[]>
-
-        if (rpcData?.success && rpcData.data) {
-          itemsData = rpcData.data
-          if (import.meta.env.DEV) {
-            console.log('[useMenu] Items fetched via RPC:', itemsData.length)
-          }
-        } else {
-          if (import.meta.env.DEV) {
-            console.warn('[useMenu] RPC returned no items data')
-          }
-          itemsData = []
+        // RPC returns array directly
+        itemsData = Array.isArray(rpcData) ? rpcData : []
+        if (import.meta.env.DEV) {
+          console.log('[useMenu] Items fetched via RPC:', itemsData.length)
         }
 
         // Filter by category if needed

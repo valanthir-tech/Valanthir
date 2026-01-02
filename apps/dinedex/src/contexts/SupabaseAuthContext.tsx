@@ -377,66 +377,75 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
           
           if (staffId && restaurantId) {
             if (import.meta.env.DEV) {
-              console.log('Found staff credentials in localStorage, loading staff data...')
+              console.log('Found staff credentials in localStorage, loading staff data via RPC...')
             }
             try {
-              // Load staff with role and permissions
-              const { data: staffData, error: staffError } = await supabase
-                .from('staff')
-                .select(`
-                  *,
-                  role:roles(*)
-                `)
-                .eq('id', staffId)
-                .eq('restaurant_id', restaurantId)
-                .eq('status', 'active')
-                .maybeSingle()
-              
-              if (staffData && staffData.role) {
-                // Fetch effective permissions from database
-                let effectivePermissions = null
-                try {
-                  const { data: permData, error: permError } = await supabase
-                    .rpc('get_staff_permissions', { p_staff_id: staffData.id })
-                  
-                  if (!permError && permData) {
-                    effectivePermissions = permData
-                  } else {
-                    effectivePermissions = staffData.role.permissions || {}
-                  }
-                } catch (err) {
-                  if (import.meta.env.DEV) {
-                    console.warn('Error fetching effective permissions, using role permissions:', err)
-                  }
-                  effectivePermissions = staffData.role.permissions || {}
-                }
-                
-                const staffWithPermissions = {
-                  ...staffData,
+              // Use RPC to load staff session (bypasses RLS since staff has no Supabase Auth session)
+              interface StaffSessionResponse {
+                success: boolean
+                error?: string
+                staff?: {
+                  id: string
+                  email: string
+                  display_name: string
+                  phone: string | null
+                  department: string | null
+                  role_id: string
+                  restaurant_id: string
+                  user_id: string | null
                   role: {
-                    ...staffData.role,
-                    permissions: effectivePermissions
+                    id: string
+                    name: string
+                    color: string
+                    permissions: any
                   }
-                } as Staff & { role: Role }
-                
-                setCurrentStaff(staffWithPermissions)
-                
-                // Also fetch restaurant for staff
-                const { data: restaurantData } = await supabase
-                  .from('restaurants')
-                  .select('*')
-                  .eq('id', restaurantId)
-                  .single()
-                
-                if (restaurantData) {
-                  setCurrentRestaurant(restaurantData)
                 }
+                restaurant?: Restaurant
+              }
+              
+              const { data: sessionData, error: sessionError } = await supabase
+                .rpc('get_staff_session', { p_staff_id: staffId })
+              
+              if (sessionError) {
+                console.error('Error loading staff session via RPC:', sessionError)
+              } else {
+                const response = sessionData as unknown as StaffSessionResponse
                 
-                if (import.meta.env.DEV) {
-                  console.log('Staff data loaded successfully:', { staffId, restaurantId, role: staffData.role.name })
+                if (response?.success && response.staff) {
+                  // Build staff object with role and permissions
+                  const staffWithPermissions = {
+                    id: response.staff.id,
+                    email: response.staff.email,
+                    display_name: response.staff.display_name,
+                    phone: response.staff.phone,
+                    department: response.staff.department,
+                    role_id: response.staff.role_id,
+                    restaurant_id: response.staff.restaurant_id,
+                    user_id: response.staff.user_id,
+                    role: response.staff.role
+                  } as Staff & { role: Role }
+                  
+                  setCurrentStaff(staffWithPermissions)
+                  
+                  if (response.restaurant) {
+                    setCurrentRestaurant(response.restaurant as Restaurant)
+                  }
+                  
+                  if (import.meta.env.DEV) {
+                    console.log('Staff session loaded successfully via RPC:', { 
+                      staffId: response.staff.id, 
+                      restaurantId: response.staff.restaurant_id, 
+                      role: response.staff.role.name,
+                      permissions: response.staff.role.permissions
+                    })
+                  }
+                } else {
+                  console.error('Staff session RPC returned error:', response?.error)
+                  // Clear invalid credentials
+                  localStorage.removeItem('staff_id')
+                  localStorage.removeItem('staff_restaurant_id')
+                  localStorage.removeItem('staff_session_expires')
                 }
-              } else if (staffError) {
-                console.error('Error loading staff from localStorage:', staffError)
               }
             } catch (err) {
               console.error('Error loading staff data from localStorage:', err)

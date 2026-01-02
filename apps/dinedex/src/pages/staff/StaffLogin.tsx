@@ -41,44 +41,59 @@ export default function StaffLogin() {
 
       if (rpcError) throw rpcError
 
+      // RPC returns nested structure: { success, staff: {...}, restaurant: {...} }
       interface StaffLoginResult {
         success: boolean
-        staffId?: string
-        restaurantId?: string
-        name?: string
-        email?: string
-        permissions?: {
-          role_id?: string
-          role_name?: string
+        staff?: {
+          id: string
+          email: string
+          display_name: string
+          role_id: string
+          role_name: string
+          restaurant_id: string
+          permissions: any
+        }
+        restaurant?: {
+          id: string
+          name: string
+          currency: string
+          timezone: string
         }
         error?: string
       }
       
       const data = rawData as unknown as StaffLoginResult
 
-      if (data?.success) {
+      console.log('[StaffLogin] RPC Response:', data)
+
+      if (data?.success && data.staff) {
         // Store staff credentials in localStorage (for SupabaseAuthContext and StaffProtectedRoute)
-        // RPC returns camelCase: staffId, restaurantId, etc.
-        localStorage.setItem('staff_id', data.staffId || '')
-        localStorage.setItem('staff_restaurant_id', data.restaurantId || '')
+        localStorage.setItem('staff_id', data.staff.id || '')
+        localStorage.setItem('staff_restaurant_id', data.staff.restaurant_id || '')
         
         // Store session expiry (8 hours from now) for security
         const expiresAt = Date.now() + (8 * 60 * 60 * 1000) // 8 hours
         localStorage.setItem('staff_session_expires', expiresAt.toString())
         
+        console.log('[StaffLogin] Stored credentials:', {
+          staff_id: data.staff.id,
+          restaurant_id: data.staff.restaurant_id
+        })
+        
         // Store staff data in session storage for the app to use
         sessionStorage.setItem('staff_data', JSON.stringify({
-          staff_id: data.staffId,
-          restaurant_id: data.restaurantId,
-          display_name: data.name,
-          email: data.email,
-          role_id: data.permissions?.role_id,
-          role_name: data.permissions?.role_name
+          staff_id: data.staff.id,
+          restaurant_id: data.staff.restaurant_id,
+          display_name: data.staff.display_name,
+          email: data.staff.email,
+          role_id: data.staff.role_id,
+          role_name: data.staff.role_name,
+          permissions: data.staff.permissions
         }))
 
         // Show success message
         setSuccess(true)
-        toast.success('Success', `Welcome back, ${data.name || 'Staff'}!`)
+        toast.success('Success', `Welcome back, ${data.staff.display_name || 'Staff'}!`)
         
         // Redirect immediately - use window.location.href for full page reload
         // This ensures StaffProtectedRoute can read localStorage on page load

@@ -3795,6 +3795,10 @@ export type Database = {
         Args: { p_staff_id: string }
         Returns: Json
       }
+      get_staff_session: {
+        Args: { p_staff_id: string }
+        Returns: Json
+      }
       get_staff_restaurant: {
         Args: { p_staff_id: string }
         Returns: Json

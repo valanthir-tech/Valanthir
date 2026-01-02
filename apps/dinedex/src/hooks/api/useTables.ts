@@ -55,24 +55,17 @@ export function useTables({ restaurantId, autoFetch = true }: UseTablesOptions) 
       // If staff is logged in without user session, use RPC function
       if (currentStaff?.id && !user) {
         console.log('[useTables] Fetching tables via RPC for staff:', currentStaff.id)
-        const { data: rawRpcData, error: rpcError } = await supabase
+        const { data: rpcData, error: rpcError } = await supabase
           .rpc('get_staff_tables', { p_staff_id: currentStaff.id })
-          .single()
 
         if (rpcError) {
           console.error('[useTables] RPC error fetching tables:', rpcError)
           throw rpcError
         }
 
-        const rpcData = rawRpcData as unknown as RpcResponse<any[]>
-        
-        if (rpcData?.success && rpcData.data) {
-          tablesData = rpcData.data
-          console.log('[useTables] Tables fetched via RPC:', tablesData.length)
-        } else {
-          console.warn('[useTables] RPC returned no data')
-          tablesData = []
-        }
+        // RPC returns array directly
+        tablesData = Array.isArray(rpcData) ? rpcData : []
+        console.log('[useTables] Tables fetched via RPC:', tablesData.length)
       } else {
         // Direct query for authenticated users
         let query = supabase
@@ -99,15 +92,14 @@ export function useTables({ restaurantId, autoFetch = true }: UseTablesOptions) 
       if (currentStaff?.id && !user && tablesData.length > 0) {
         // Fetch spaces via RPC for staff
         try {
-          const { data: rawSpacesRpcData, error: spacesRpcError } = await supabase
+          const { data: spacesRpcData, error: spacesRpcError } = await supabase
             .rpc('get_staff_spaces', { p_staff_id: currentStaff.id })
-            .single()
 
+          // RPC returns array directly
           let spacesData: Space[] = []
-          const spacesRpcData = rawSpacesRpcData as unknown as RpcResponse<Space[]>
           
-          if (!spacesRpcError && spacesRpcData?.success && spacesRpcData.data) {
-            spacesData = spacesRpcData.data
+          if (!spacesRpcError && Array.isArray(spacesRpcData)) {
+            spacesData = spacesRpcData
           } else {
             // Fallback to direct query (may fail due to RLS, but try anyway)
             const { data: fallbackSpaces } = await supabase

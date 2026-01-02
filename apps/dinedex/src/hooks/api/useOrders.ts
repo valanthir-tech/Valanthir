@@ -67,30 +67,17 @@ export function useOrders({ restaurantId, autoFetch = false }: UseOrdersOptions)
       // If staff is logged in without user session, use RPC function
       if (currentStaff?.id && !user) {
         console.log('[useOrders] Fetching orders via RPC for staff:', currentStaff.id)
-        const { data: rawRpcData, error: rpcError } = await supabase
+        const { data: rpcData, error: rpcError } = await supabase
           .rpc('get_staff_orders', { p_staff_id: currentStaff.id })
-          .single()
 
         if (rpcError) {
           console.error('[useOrders] RPC error fetching orders:', rpcError)
           throw rpcError
         }
 
-        interface RpcResponse<T = unknown> {
-          success: boolean
-          data?: T
-          error?: string
-        }
-        
-        const rpcData = rawRpcData as unknown as RpcResponse<any[]>
-
-        if (rpcData?.success && rpcData.data) {
-          ordersData = rpcData.data
-          console.log('[useOrders] Orders fetched via RPC:', ordersData.length)
-        } else {
-          console.warn('[useOrders] RPC returned no orders data')
-          ordersData = []
-        }
+        // RPC returns array directly
+        ordersData = Array.isArray(rpcData) ? rpcData : []
+        console.log('[useOrders] Orders fetched via RPC:', ordersData.length)
 
         // Apply filters to RPC data
         if (filters) {
