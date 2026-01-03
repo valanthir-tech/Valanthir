@@ -64,8 +64,6 @@ export default function StaffLogin() {
       
       const data = rawData as unknown as StaffLoginResult
 
-      console.log('[StaffLogin] RPC Response:', data)
-
       if (data?.success && data.staff) {
         // Store staff credentials in localStorage (for SupabaseAuthContext and StaffProtectedRoute)
         localStorage.setItem('staff_id', data.staff.id || '')
@@ -74,11 +72,6 @@ export default function StaffLogin() {
         // Store session expiry (8 hours from now) for security
         const expiresAt = Date.now() + (8 * 60 * 60 * 1000) // 8 hours
         localStorage.setItem('staff_session_expires', expiresAt.toString())
-        
-        console.log('[StaffLogin] Stored credentials:', {
-          staff_id: data.staff.id,
-          restaurant_id: data.staff.restaurant_id
-        })
         
         // Store staff data in session storage for the app to use
         sessionStorage.setItem('staff_data', JSON.stringify({

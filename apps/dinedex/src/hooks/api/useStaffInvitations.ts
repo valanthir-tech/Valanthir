@@ -376,8 +376,7 @@ export function useStaffInvitations(restaurantId?: string) {
               }
             });
         } catch (err) {
-          console.log('Activity logging not available:', err);
-          // Don't fail the invitation acceptance if logging fails
+          // Activity logging is optional - don't fail the invitation acceptance
         }
       }
 
@@ -410,8 +409,7 @@ export function useStaffInvitations(restaurantId?: string) {
       }
       
       // Refresh invitations (non-blocking - don't fail if refresh fails)
-      fetchInvitations().catch(err => {
-        console.log('Failed to refresh invitations after revoke:', err)
+      fetchInvitations().catch(() => {
         // Don't throw - the revoke was successful
       })
       
@@ -491,8 +489,8 @@ export function useStaffInvitations(restaurantId?: string) {
       }
       
       // Refresh invitations (non-blocking)
-      fetchInvitations().catch(err => {
-        console.log('Failed to refresh invitations after delete:', err)
+      fetchInvitations().catch(() => {
+        // Silent fail - deletion was successful
       })
       
       return true

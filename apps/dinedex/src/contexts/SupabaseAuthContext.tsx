@@ -201,9 +201,6 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
       }
       
       // No restaurant found - auto-create it
-      if (import.meta.env.DEV) {
-        console.log('No restaurant found for user, creating default restaurant...')
-      }
       if (userEmail) {
         const newRestaurant = await createDefaultRestaurant(userId, userEmail, userName)
         if (newRestaurant) {
@@ -333,9 +330,6 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         }
         
         if (initialSession?.user) {
-          if (import.meta.env.DEV) {
-            console.log('Initial session found:', { userId: initialSession.user.id, email: initialSession.user.email })
-          }
           setSession(initialSession)
           setUser(initialSession.user)
           
@@ -367,18 +361,12 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
           }
         } else {
           // No session found after retries
-          if (import.meta.env.DEV) {
-            console.log('No initial session found after', maxAttempts, 'attempts')
-          }
           
           // Check for staff login credentials in localStorage (for staff-portal logins)
           const staffId = localStorage.getItem('staff_id')
           const restaurantId = localStorage.getItem('staff_restaurant_id')
           
           if (staffId && restaurantId) {
-            if (import.meta.env.DEV) {
-              console.log('Found staff credentials in localStorage, loading staff data via RPC...')
-            }
             try {
               // Use RPC to load staff session (bypasses RLS since staff has no Supabase Auth session)
               interface StaffSessionResponse {
@@ -429,15 +417,6 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
                   
                   if (response.restaurant) {
                     setCurrentRestaurant(response.restaurant as Restaurant)
-                  }
-                  
-                  if (import.meta.env.DEV) {
-                    console.log('Staff session loaded successfully via RPC:', { 
-                      staffId: response.staff.id, 
-                      restaurantId: response.staff.restaurant_id, 
-                      role: response.staff.role.name,
-                      permissions: response.staff.role.permissions
-                    })
                   }
                 } else {
                   console.error('Staff session RPC returned error:', response?.error)
@@ -536,18 +515,11 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
       const restaurantId = localStorage.getItem('staff_restaurant_id')
 
       if (!staffId || !restaurantId) {
-        if (import.meta.env.DEV) {
-          console.log('[Staff Load] No staff credentials in localStorage')
-        }
         // If no user session either, mark as loaded to prevent infinite loading
         if (!user) {
           setRestaurantLoaded(true)
         }
         return
-      }
-
-      if (import.meta.env.DEV) {
-        console.log('[Staff Load] Loading staff from local/session storage:', { staffId, restaurantId })
       }
 
       try {
@@ -591,9 +563,6 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
 
           if (!permError && permData) {
             effectivePermissions = permData
-            if (import.meta.env.DEV) {
-              console.log('[Staff Load] Effective permissions from RPC:', permData)
-            }
           } else {
             if (import.meta.env.DEV) {
               console.warn('[Staff Load] RPC get_staff_permissions failed, using empty permissions:', permError)
@@ -623,19 +592,10 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         } as Staff & { role: Role }
 
         setCurrentStaff(staffWithPermissions)
-        if (import.meta.env.DEV) {
-          console.log('[Staff Load] Staff set in context (RPC-only permissions):', {
-            roleName: staffWithPermissions.role.name,
-            modules: Object.keys(effectivePermissions?.modules || {}),
-          })
-        }
 
         // Also fetch restaurant for staff if not already loaded
         // Use RPC function to bypass RLS since staff doesn't have Supabase user session
         if (!currentRestaurant && staffId) {
-          if (import.meta.env.DEV) {
-            console.log('[Staff Load] Fetching restaurant for staff via RPC:', { staffId, restaurantId })
-          }
           try {
             const { data: rawRestaurantData, error: restaurantError } = await supabase
               .rpc('get_staff_restaurant', { p_staff_id: staffId })
@@ -680,13 +640,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
                 } as Restaurant
                 setCurrentRestaurant(restaurant)
                 setRestaurantLoaded(true)
-                if (import.meta.env.DEV) {
-                  console.log('[Staff Load] Restaurant loaded via RPC:', restaurant.name)
-                }
               } else {
-                if (import.meta.env.DEV) {
-                  console.warn('[Staff Load] Restaurant RPC returned error:', restaurantData?.error)
-                }
                 setRestaurantLoaded(true)
               }
             }
@@ -695,9 +649,6 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
             setRestaurantLoaded(true)
           }
         } else if (currentRestaurant) {
-          if (import.meta.env.DEV) {
-            console.log('[Staff Load] Restaurant already loaded:', currentRestaurant.name)
-          }
           setRestaurantLoaded(true)
         } else {
           // No restaurant to load, mark as loaded
@@ -715,9 +666,6 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
     // Also listen for storage events (when staff logs in from another tab/window)
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === 'staff_id' || e.key === 'staff_restaurant_id') {
-        if (import.meta.env.DEV) {
-          console.log('[Staff Load] Storage event detected, reloading staff...')
-        }
         loadStaffFromStorage()
           }
         }

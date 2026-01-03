@@ -522,7 +522,7 @@ export default function StaffPage() {
         }
       } catch (err) {
         if (import.meta.env.DEV) {
-          console.log('Could not fetch invitation data:', err)
+          // Non-critical - invitation data is optional
         }
         // Continue without invitation data - not a critical error
       }
@@ -551,10 +551,8 @@ export default function StaffPage() {
               }
             })
           ).then(() => fetchActivityLogs())
-            .catch((err: unknown) => {
-              if (import.meta.env.DEV) {
-                console.log('Activity logging not available:', err)
-              }
+            .catch(() => {
+              // Activity logging is optional
             })
         }
 
@@ -632,10 +630,8 @@ export default function StaffPage() {
               }
             })
           ).then(() => fetchActivityLogs())
-            .catch((err: unknown) => {
-              if (import.meta.env.DEV) {
-                console.log('Activity logging not available:', err)
-              }
+            .catch(() => {
+              // Activity logging is optional
             })
         }
 
@@ -696,7 +692,9 @@ export default function StaffPage() {
             }
           })
         ).then(() => fetchActivityLogs())
-          .catch((err: unknown) => console.log('Activity logging not available:', err))
+          .catch(() => {
+            // Activity logging is optional
+          })
       }
 
       toast.success(`Invitation expiry extended by ${additionalHours} hours`)
@@ -736,11 +734,8 @@ export default function StaffPage() {
               // Refresh activity logs if insert succeeded
               fetchActivityLogs()
             })
-            .catch((err: unknown) => {
+            .catch(() => {
               // Silently fail - activity logging is optional
-              if (import.meta.env.DEV) {
-                console.log('Activity logging not available:', err)
-              }
             })
         }
 
@@ -788,10 +783,8 @@ export default function StaffPage() {
               }
             })
           ).then(() => fetchActivityLogs())
-            .catch((err: unknown) => {
-              if (import.meta.env.DEV) {
-                console.log('Activity logging not available:', err)
-              }
+            .catch(() => {
+              // Activity logging is optional
             })
         }
 
@@ -844,10 +837,8 @@ export default function StaffPage() {
               }
             })
           ).then(() => fetchActivityLogs())
-            .catch((err: unknown) => {
-              if (import.meta.env.DEV) {
-                console.log('Activity logging not available:', err)
-              }
+            .catch(() => {
+              // Activity logging is optional
             })
         }
 

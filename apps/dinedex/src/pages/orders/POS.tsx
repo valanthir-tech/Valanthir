@@ -244,15 +244,12 @@ const POS = () => {
   useEffect(() => {
     const loadActiveOrders = async () => {
       if (!currentRestaurant?.id) {
-        console.log('POS: No restaurant ID, skipping order fetch')
         return
       }
 
       try {
-        console.log('POS: Fetching orders for restaurant:', currentRestaurant.id)
         // Fetch ALL orders (no status filter) to see everything
         const orders = await fetchOrders({})
-        console.log('POS: Fetched orders:', orders?.length || 0, orders)
         setActiveOrders(orders || [])
       } catch (error) {
         console.error('Failed to fetch active orders:', error)
@@ -288,8 +285,6 @@ const POS = () => {
     }
     // If filter is 'all', show all active orders (excluding cancelled) without additional filtering
 
-    console.log('POS: Filtered orders count:', filtered.length, 'Filter:', orderFilter, 'Total active:', activeOrders.length)
-
     return filtered.sort((a, b) => 
       new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     )
@@ -315,9 +310,7 @@ const POS = () => {
     if (!currentRestaurant?.id) return
     setIsRefreshingOrders(true)
     try {
-      console.log('POS: Manual refresh - fetching all orders')
       const orders = await fetchOrders({})
-      console.log('POS: Manual refresh - fetched orders:', orders?.length || 0)
       setActiveOrders(orders || [])
       toast.success(`Orders refreshed - ${orders?.length || 0} orders found`)
     } catch (error) {

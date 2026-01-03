@@ -116,9 +116,6 @@ export function RestaurantDataProvider({ children }: Props) {
 
   const fetchStats = useCallback(async () => {
     if (!restaurantId) {
-      if (import.meta.env.DEV) {
-        console.log('[RestaurantData] fetchStats: No restaurant ID')
-      }
       return
     }
     
@@ -127,10 +124,6 @@ export function RestaurantDataProvider({ children }: Props) {
     const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1)
 
     try {
-      if (import.meta.env.DEV) {
-        console.log('[RestaurantData] Fetching stats for restaurant:', restaurantId)
-      }
-      
       // Fetch today's orders
       const { data: todayOrders, error: todayOrdersError } = await supabase
         .from('orders')
@@ -193,9 +186,6 @@ export function RestaurantDataProvider({ children }: Props) {
         averageOrderValue: todaySales / completedOrders,
       }
 
-      if (import.meta.env.DEV) {
-        console.log('[RestaurantData] Stats calculated:', statsData)
-      }
       setStats(statsData)
     } catch (error) {
       console.error('[RestaurantData] Error fetching stats:', error)
@@ -219,10 +209,6 @@ export function RestaurantDataProvider({ children }: Props) {
     try {
       // If staff is logged in without user session, use RPC functions
       if (currentStaff?.id && !user) {
-        if (import.meta.env.DEV) {
-          console.log('[RestaurantData] Fetching menu via RPC for staff:', currentStaff.id)
-        }
-        
         const [itemsRpcResult, categoriesRpcResult] = await Promise.all([
           supabase
             .rpc('get_staff_menu_items', { p_staff_id: currentStaff.id })
@@ -238,9 +224,6 @@ export function RestaurantDataProvider({ children }: Props) {
           const itemsData = itemsRpcResult.data as unknown as RpcResponse<MenuItem[]>
           if (itemsData?.success && itemsData.data) {
             setMenuItems(itemsData.data || [])
-            if (import.meta.env.DEV) {
-              console.log('[RestaurantData] Menu items fetched via RPC:', itemsData.data.length || 0)
-            }
           }
         }
 
@@ -250,9 +233,6 @@ export function RestaurantDataProvider({ children }: Props) {
           const categoriesData = categoriesRpcResult.data as unknown as RpcResponse<MenuCategory[]>
           if (categoriesData?.success && categoriesData.data) {
             setMenuCategories(categoriesData.data || [])
-            if (import.meta.env.DEV) {
-              console.log('[RestaurantData] Menu categories fetched via RPC:', categoriesData.data.length || 0)
-            }
           }
         }
         return
@@ -287,30 +267,13 @@ export function RestaurantDataProvider({ children }: Props) {
 
   const fetchOrders = useCallback(async () => {
     if (!restaurantId) {
-      if (import.meta.env.DEV) {
-        console.log('[RestaurantData] fetchOrders: No restaurant ID')
-      }
       return
     }
 
     try {
       // For staff without user session, use RPC directly (more reliable)
       // For authenticated users, use direct query (includes order_items automatically)
-      if (import.meta.env.DEV) {
-        console.log('[RestaurantData] Fetching orders - conditions:', {
-          hasStaff: !!currentStaff?.id,
-          staffId: currentStaff?.id,
-          hasUser: !!user,
-          userId: user?.id,
-          restaurantId: restaurantId
-        })
-      }
-      
       if (currentStaff?.id && !user) {
-        if (import.meta.env.DEV) {
-          console.log('[RestaurantData] Staff session detected, using RPC for orders:', currentStaff.id)
-        }
-        
         // RPC returns an array of rows directly, not a single wrapped object
         const { data: ordersData, error: rpcError } = await supabase
           .rpc('get_staff_orders', { p_staff_id: currentStaff.id })
@@ -320,25 +283,9 @@ export function RestaurantDataProvider({ children }: Props) {
           throw rpcError
         }
 
-        if (import.meta.env.DEV) {
-          console.log('[RestaurantData] RPC response:', { 
-            hasData: !!ordersData,
-            dataLength: Array.isArray(ordersData) ? ordersData.length : 'not array',
-            dataType: typeof ordersData
-          })
-        }
-
         if (Array.isArray(ordersData)) {
-          if (import.meta.env.DEV) {
-            console.log('[RestaurantData] Orders fetched via RPC:', ordersData.length || 0)
-          }
-          
           // Use get_staff_order_items RPC to bypass RLS (direct query fails for staff)
           if (ordersData.length > 0) {
-            if (import.meta.env.DEV) {
-              console.log('[RestaurantData] Fetching order_items via RPC for staff:', currentStaff.id)
-            }
-            
             // Fetch all order items at once using RPC
             // Using type cast because TypeScript types may not be regenerated yet
             const { data: allItems, error: itemsError } = await supabase
@@ -346,8 +293,6 @@ export function RestaurantDataProvider({ children }: Props) {
             
             if (itemsError) {
               console.error('[RestaurantData] RPC error fetching order_items:', itemsError)
-            } else if (import.meta.env.DEV) {
-              console.log('[RestaurantData] Fetched order_items via RPC:', Array.isArray(allItems) ? allItems.length : 0)
             }
             
             // Map items to orders
@@ -367,34 +312,19 @@ export function RestaurantDataProvider({ children }: Props) {
               order_items: itemsByOrderId[order.id] || []
             }))
             
-            if (import.meta.env.DEV) {
-              const ordersWithItemsCount = ordersWithItems.filter((o: any) => o.order_items && o.order_items.length > 0).length
-              console.log(`[RestaurantData] Setting ${ordersWithItems.length} orders from RPC, ${ordersWithItemsCount} have items`)
-            }
-            
             setOrders(ordersWithItems)
             return
           } else {
-            if (import.meta.env.DEV) {
-              console.log('[RestaurantData] RPC returned empty array - no orders found')
-            }
             setOrders([])
             return
           }
         } else {
-          if (import.meta.env.DEV) {
-            console.warn('[RestaurantData] RPC returned non-array response:', ordersData)
-          }
           setOrders([])
           return
         }
       }
 
       // For authenticated users, use direct query (includes order_items automatically)
-      if (import.meta.env.DEV) {
-        console.log('[RestaurantData] Using direct query for orders (authenticated user)')
-      }
-      
       const { data, error } = await supabase
         .from('orders')
         .select('*, order_items(*)')
@@ -407,11 +337,6 @@ export function RestaurantDataProvider({ children }: Props) {
         return
       }
       
-      // Direct query succeeded
-      if (import.meta.env.DEV) {
-        console.log('[RestaurantData] Orders fetched via direct query:', data?.length || 0)
-      }
-      
       setOrders(data || [])
     } catch (error) {
       console.error('[RestaurantData] Error fetching orders:', error)
@@ -421,18 +346,12 @@ export function RestaurantDataProvider({ children }: Props) {
 
   const fetchTables = useCallback(async () => {
     if (!restaurantId) {
-      if (import.meta.env.DEV) {
-        console.log('[RestaurantData] fetchTables: No restaurant ID')
-      }
       return
     }
 
     try {
       // If staff is logged in without user session, use RPC function for tables
       if (currentStaff?.id && !user) {
-        if (import.meta.env.DEV) {
-          console.log('[RestaurantData] Fetching tables via RPC for staff:', currentStaff.id)
-        }
         const [tablesRpcResult, spacesRpcResult] = await Promise.all([
           supabase.rpc('get_staff_tables', { p_staff_id: currentStaff.id }),
           supabase.rpc('get_staff_spaces', { p_staff_id: currentStaff.id })
@@ -444,9 +363,6 @@ export function RestaurantDataProvider({ children }: Props) {
         } else {
           // RPC returns array directly - cast to Table type
           const tablesData = Array.isArray(tablesRpcResult.data) ? tablesRpcResult.data as Table[] : []
-          if (import.meta.env.DEV) {
-            console.log('[RestaurantData] Tables fetched via RPC:', tablesData.length)
-          }
           setTables(tablesData)
         }
 
@@ -456,18 +372,12 @@ export function RestaurantDataProvider({ children }: Props) {
         } else {
           // Cast to Space type
           const spacesData = Array.isArray(spacesRpcResult.data) ? spacesRpcResult.data as Space[] : []
-          if (import.meta.env.DEV) {
-            console.log('[RestaurantData] Spaces fetched via RPC:', spacesData.length)
-          }
           setSpaces(spacesData)
         }
         return
       }
 
       // Fallback to direct query (for authenticated users)
-      if (import.meta.env.DEV) {
-        console.log('[RestaurantData] Fetching tables for restaurant:', restaurantId)
-      }
       const [tablesResult, spacesResult] = await Promise.all([
         supabase
           .from('tables')
@@ -490,10 +400,6 @@ export function RestaurantDataProvider({ children }: Props) {
         throw spacesResult.error
       }
 
-      if (import.meta.env.DEV) {
-        console.log('[RestaurantData] Tables fetched:', tablesResult.data?.length || 0)
-        console.log('[RestaurantData] Spaces fetched:', spacesResult.data?.length || 0)
-      }
       setTables(tablesResult.data || [])
       setSpaces(spacesResult.data || [])
     } catch (error) {
@@ -505,18 +411,12 @@ export function RestaurantDataProvider({ children }: Props) {
 
   const fetchKOTs = useCallback(async () => {
     if (!restaurantId) {
-      if (import.meta.env.DEV) {
-        console.log('[RestaurantData] fetchKOTs: No restaurant ID')
-      }
       return
     }
 
     try {
       // If staff is logged in without user session, use RPC function
       if (currentStaff?.id && !user) {
-        if (import.meta.env.DEV) {
-          console.log('[RestaurantData] Fetching KOTs via RPC for staff:', currentStaff.id)
-        }
         const { data: kotsData, error: rpcError } = await supabase
           .rpc('get_staff_kots', { p_staff_id: currentStaff.id })
 
@@ -528,9 +428,6 @@ export function RestaurantDataProvider({ children }: Props) {
 
         // RPC returns array directly
         const kotsArray = Array.isArray(kotsData) ? kotsData : []
-        if (import.meta.env.DEV) {
-          console.log('[RestaurantData] KOTs fetched via RPC:', kotsArray.length)
-        }
         
         // Fetch order items to get KOT items (items are linked via kot_id in order_items)
         if (kotsArray.length > 0) {
@@ -570,11 +467,6 @@ export function RestaurantDataProvider({ children }: Props) {
             order: ordersById[kot.order_id] || null
           }))
           
-          if (import.meta.env.DEV) {
-            const kotsWithItemsCount = kotsWithItems.filter((k: any) => k.items && k.items.length > 0).length
-            console.log(`[RestaurantData] Setting ${kotsWithItems.length} KOTs, ${kotsWithItemsCount} have items`)
-          }
-          
           setKOTs(kotsWithItems as KOT[])
           return
         }
@@ -584,9 +476,6 @@ export function RestaurantDataProvider({ children }: Props) {
       }
 
       // Fallback to direct query (for authenticated users)
-      if (import.meta.env.DEV) {
-        console.log('[RestaurantData] Fetching KOTs for restaurant:', restaurantId)
-      }
       const { data, error } = await supabase
         .from('kot')
         .select('*')
@@ -596,9 +485,6 @@ export function RestaurantDataProvider({ children }: Props) {
       if (error) {
         console.error('[RestaurantData] Error fetching KOTs:', error)
         throw error
-      }
-      if (import.meta.env.DEV) {
-        console.log('[RestaurantData] KOTs fetched:', data?.length || 0)
       }
       setKOTs(data || [])
     } catch (error) {
@@ -683,19 +569,9 @@ export function RestaurantDataProvider({ children }: Props) {
     if (restaurantId) {
       // If we have staff but no user, wait for staff to be fully loaded
       if (currentStaff && !user && !currentStaff.id) {
-        if (import.meta.env.DEV) {
-          console.log('[RestaurantData] Waiting for staff to be fully loaded...')
-        }
         return
       }
 
-      if (import.meta.env.DEV) {
-        console.log('[RestaurantData] Loading data for restaurant:', restaurantId, { 
-          hasStaff: !!currentStaff, 
-          hasUser: !!user,
-          staffId: currentStaff?.id 
-        })
-      }
       setIsLoading(true)
       Promise.all([
         fetchStats(),
@@ -705,19 +581,12 @@ export function RestaurantDataProvider({ children }: Props) {
         fetchKOTs(),
         fetchCustomers(),
         fetchStaff()
-      ]).then(() => {
-        if (import.meta.env.DEV) {
-          console.log('[RestaurantData] Data loaded successfully')
-        }
-      }).catch((error) => {
+      ]).catch((error) => {
         console.error('[RestaurantData] Error loading data:', error)
       }).finally(() => {
         setIsLoading(false)
       })
     } else {
-      if (import.meta.env.DEV) {
-        console.log('[RestaurantData] No restaurant ID, skipping data load')
-      }
       setIsLoading(false)
     }
   }, [restaurantId, currentStaff?.id, user, fetchStats, fetchMenu, fetchOrders, fetchTables, fetchKOTs, fetchCustomers, fetchStaff])

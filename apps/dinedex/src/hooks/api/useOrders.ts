@@ -66,7 +66,6 @@ export function useOrders({ restaurantId, autoFetch = false }: UseOrdersOptions)
 
       // If staff is logged in without user session, use RPC function
       if (currentStaff?.id && !user) {
-        console.log('[useOrders] Fetching orders via RPC for staff:', currentStaff.id)
         const { data: rpcData, error: rpcError } = await supabase
           .rpc('get_staff_orders', { p_staff_id: currentStaff.id })
 
@@ -77,7 +76,6 @@ export function useOrders({ restaurantId, autoFetch = false }: UseOrdersOptions)
 
         // RPC returns array directly
         ordersData = Array.isArray(rpcData) ? rpcData : []
-        console.log('[useOrders] Orders fetched via RPC:', ordersData.length)
 
         // Apply filters to RPC data
         if (filters) {
@@ -180,20 +178,6 @@ export function useOrders({ restaurantId, autoFetch = false }: UseOrdersOptions)
       if (fetchError) {
         console.error('useOrders: Query error:', fetchError)
         throw fetchError
-      }
-      
-      console.log('useOrders: Fetched orders:', data?.length || 0, 'for restaurant:', restaurantId)
-      if (data && data.length > 0) {
-        console.log('useOrders: Sample order:', {
-          id: data[0].id,
-          order_number: data[0].order_number,
-          status: data[0].status,
-          payment_status: data[0].payment_status,
-          order_type: data[0].order_type,
-          has_customer: !!data[0].customer,
-          has_staff: !!data[0].staff,
-          has_table: !!data[0].table
-        })
       }
       
       setOrders((data as unknown as OrderWithItems[]) || [])
@@ -340,7 +324,6 @@ export function useOrders({ restaurantId, autoFetch = false }: UseOrdersOptions)
 
       // Extract order from RPC result
       const order = rpcResult.order as any
-      console.log('Order created successfully via RPC:', order?.id, order?.order_number)
 
       // Return the order (RPC already includes order_items)
       return order as Order

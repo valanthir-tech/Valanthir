@@ -54,7 +54,6 @@ export function useTables({ restaurantId, autoFetch = true }: UseTablesOptions) 
 
       // If staff is logged in without user session, use RPC function
       if (currentStaff?.id && !user) {
-        console.log('[useTables] Fetching tables via RPC for staff:', currentStaff.id)
         const { data: rpcData, error: rpcError } = await supabase
           .rpc('get_staff_tables', { p_staff_id: currentStaff.id })
 
@@ -65,7 +64,6 @@ export function useTables({ restaurantId, autoFetch = true }: UseTablesOptions) 
 
         // RPC returns array directly
         tablesData = Array.isArray(rpcData) ? rpcData : []
-        console.log('[useTables] Tables fetched via RPC:', tablesData.length)
       } else {
         // Direct query for authenticated users
         let query = supabase

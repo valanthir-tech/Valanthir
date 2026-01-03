@@ -187,12 +187,8 @@ Deno.serve(async (req) => {
             error: errorData,
           })
         } else {
-          const responseData = await resendResponse.json()
+          await resendResponse.json()
           emailSent = true
-          console.log('Email sent successfully via Resend:', {
-            id: responseData.id,
-            email: email,
-          })
         }
       } catch (emailError) {
         emailError = emailError instanceof Error ? emailError.message : 'Unknown error'
@@ -204,15 +200,8 @@ Deno.serve(async (req) => {
       emailError = 'RESEND_API_KEY not configured'
     }
 
-    // Log OTP for development/testing (always log, even if email sent)
-    // This will appear in Supabase Edge Function logs
-    console.log('═══════════════════════════════════════')
-    console.log('🔐 OTP VERIFICATION CODE')
-    console.log('═══════════════════════════════════════')
-    console.log(`📧 Email: ${email}`)
-    console.log(`🔑 OTP Code: ${otpCode}`)
-    console.log(`⏰ Expires: ${otpRecord.expires_at}`)
-    console.log('═══════════════════════════════════════')
+    // OTP code logging removed for production security
+    // In development, OTP is returned in response if ENVIRONMENT=development
 
     // Return response
     // If email failed but OTP was created, still return success (user can request resend)

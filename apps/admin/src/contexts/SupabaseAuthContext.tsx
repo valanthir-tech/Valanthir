@@ -272,7 +272,6 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         }
         
         if (initialSession?.user) {
-          console.log('Initial session found:', { userId: initialSession.user.id, email: initialSession.user.email })
           setSession(initialSession)
           setUser(initialSession.user)
           
@@ -298,7 +297,6 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
           }
         } else {
           // No session found after retries
-          console.log('No initial session found after', maxAttempts, 'attempts')
           setIsLoading(false)
           setRestaurantsLoaded(true)
         }
@@ -394,7 +392,6 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         const staffId = localStorage.getItem('staff_id')
         
         if (staffRestaurantId && staffId) {
-          console.log('Loading staff from localStorage (currentStaff not loaded yet)', { hasUser: !!user, userId: user?.id, staffId, restaurantId: staffRestaurantId })
           try {
             // Load staff record - try by user_id first if user exists, otherwise by id
             let staffData = null
@@ -436,7 +433,6 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
             
             if (staffData && staffData.role) {
               setCurrentStaff(staffData as Staff & { role: Role })
-              console.log('Staff loaded from localStorage')
               
               // Also set current restaurant if not set
               const currentRestaurantId = currentRestaurant?.id

@@ -39,7 +39,6 @@ export function useStaff({ restaurantId }: UseStaffOptions) {
     setError(null)
 
     try {
-      console.log('fetchStaff: Fetching staff for restaurant:', restaurantId)
       const { data, error: fetchError } = await supabase
         .from('staff')
         .select(`
@@ -54,7 +53,6 @@ export function useStaff({ restaurantId }: UseStaffOptions) {
         throw fetchError
       }
       
-      console.log('fetchStaff: Staff data received:', data?.length || 0, 'staff members')
       setStaff(data as StaffWithRole[] || [])
       return data as StaffWithRole[]
     } catch (err) {
@@ -79,8 +77,6 @@ export function useStaff({ restaurantId }: UseStaffOptions) {
     setError(null)
 
     try {
-      console.log('Creating staff with data:', { ...staffData, restaurant_id: restaurantId })
-      
       const { data, error: createError } = await supabase
         .from('staff')
         .insert({
@@ -95,7 +91,6 @@ export function useStaff({ restaurantId }: UseStaffOptions) {
         throw createError
       }
       
-      console.log('Staff created successfully:', data)
       await fetchStaff()
       return data
     } catch (err) {

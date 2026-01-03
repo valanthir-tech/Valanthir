@@ -65,14 +65,7 @@ Deno.serve(async (req) => {
       }
     })
 
-    // Log OTP for development
-    console.log('═══════════════════════════════════════')
-    console.log('🔐 OTP VERIFICATION CODE')
-    console.log('═══════════════════════════════════════')
-    console.log(`📧 Email: ${email}`)
-    console.log(`🔑 OTP Code: ${otpCode}`)
-    console.log(`⏰ Expires: ${otpData.expires_at}`)
-    console.log('═══════════════════════════════════════')
+    // OTP code logging removed for production security
 
     if (emailError) {
       console.error('Error sending email:', emailError)

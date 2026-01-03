@@ -89,7 +89,6 @@ export function useKOT({ restaurantId, autoFetch = true, departmentId }: UseKOTO
 
       // If staff is logged in without user session, use RPC function
       if (currentStaff?.id && !user) {
-        console.log('[useKOT] Fetching KOTs via RPC for staff:', currentStaff.id)
         const { data: rpcData, error: rpcError } = await supabase
           .rpc('get_staff_kots', { p_staff_id: currentStaff.id })
 
@@ -100,11 +99,6 @@ export function useKOT({ restaurantId, autoFetch = true, departmentId }: UseKOTO
 
         // RPC returns array directly
         kotData = Array.isArray(rpcData) ? rpcData : []
-        console.log('[useKOT] KOTs fetched via RPC:', kotData.length)
-        
-        if (kotData.length === 0) {
-          console.log('[useKOT] No KOT data found')
-        }
 
         // Apply filters to RPC data
         if (filters) {
@@ -124,25 +118,53 @@ export function useKOT({ restaurantId, autoFetch = true, departmentId }: UseKOTO
           }
         }
 
-        // Fetch related data for each KOT
-        const kotWithDetails = await Promise.all(
-          kotData.map(async (kot: any) => {
-            const [orderResult, deptResult, staffResult, itemsResult] = await Promise.all([
-              supabase.from('orders').select('id, order_number, order_type, table:tables(table_number, name)').eq('id', kot.order_id).single(),
-              kot.department_id ? supabase.from('departments').select('name').eq('id', kot.department_id).single() : Promise.resolve({ data: null }),
-              kot.created_by ? supabase.from('staff').select('display_name').eq('id', kot.created_by).single() : Promise.resolve({ data: null }),
-              supabase.from('order_items').select('*').eq('kot_id', kot.id).order('created_at', { ascending: true })
-            ])
-
-            return {
-              ...kot,
-              order: orderResult.data || null,
-              department: deptResult.data || null,
-              created_by_staff: staffResult.data || null,
-              items: itemsResult.data || []
+        // Fetch order items via RPC (bypasses RLS for staff)
+        const { data: allItems, error: itemsRpcError } = await supabase
+          .rpc('get_staff_order_items' as any, { p_staff_id: currentStaff.id })
+        
+        if (itemsRpcError) {
+          console.error('[useKOT] RPC error fetching order items:', itemsRpcError)
+        }
+        
+        const itemsArray = Array.isArray(allItems) ? allItems : []
+        
+        // Group items by kot_id for quick lookup
+        const itemsByKotId: Record<string, any[]> = {}
+        itemsArray.forEach((item: any) => {
+          if (item.kot_id) {
+            if (!itemsByKotId[item.kot_id]) {
+              itemsByKotId[item.kot_id] = []
             }
-          })
-        )
+            itemsByKotId[item.kot_id].push(item)
+          }
+        })
+        
+        // Fetch orders via RPC (bypasses RLS for staff)
+        const { data: ordersData } = await supabase
+          .rpc('get_staff_orders', { p_staff_id: currentStaff.id })
+        
+        const ordersArray = Array.isArray(ordersData) ? ordersData : []
+        const ordersById: Record<string, any> = {}
+        ordersArray.forEach((order: any) => {
+          ordersById[order.id] = order
+        })
+
+        // Map KOTs with their items and order data
+        const kotWithDetails = kotData.map((kot: any) => {
+          const order = ordersById[kot.order_id]
+          return {
+            ...kot,
+            order: order ? {
+              id: order.id,
+              order_number: order.order_number,
+              order_type: order.order_type,
+              table: order.table_id ? { table_number: order.table_id, name: null } : null
+            } : null,
+            department: null, // Department info not critical for display
+            created_by_staff: null, // Will show 'Staff' as default
+            items: itemsByKotId[kot.id] || []
+          }
+        })
 
         setKotList(kotWithDetails as KOTWithDetails[])
         return kotWithDetails as KOTWithDetails[]

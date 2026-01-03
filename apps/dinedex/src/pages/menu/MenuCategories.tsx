@@ -223,7 +223,6 @@ const MenuCategories = () => {
           is_active: formData.is_active,
           image_url: formData.image_url || null
         }
-        console.log('Creating category with restaurant:', restaurantId, newCategoryData)
         const result = await createCategory(newCategoryData)
         if (result) {
           await refreshMenu?.()
