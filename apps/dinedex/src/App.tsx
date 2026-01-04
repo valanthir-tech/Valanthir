@@ -19,6 +19,8 @@ import ServiceReservation from './pages/services/ServiceReservation'
 import ServiceTablesSpaces from './pages/services/ServiceTablesSpaces'
 import DineLink from './pages/services/DineLink'
 import DineLinkPublic from './pages/public/DineLinkPublic'
+// DineLink Website Builder
+import { DineLinkBuilder, DineLinkPublicPage } from './features/dine-link-builder'
 import TablesSpace from './pages/tables/TablesSpace'
 import TablesQRCodes from './pages/tables/TablesQRCodes'
 import Expenses from './pages/finance/Expenses'
@@ -104,10 +106,13 @@ const DineDex = () => {
                        location.pathname === '/dinedex/forgot-password')
   
   // Check if it's a public restaurant link page (bento.me style)
-  const isPublicLinkPage = location.pathname.startsWith('/r/')
+  const isPublicLinkPage = location.pathname.startsWith('/r/') || location.pathname.startsWith('/dinedex/r/')
   
-  // Dashboard pages should use sidebar layout (except POS, staff pages, staff join, which have their own layouts)
-  const isDashboardPage = !isPublicPage && !isCustomerOrderingPage && !isPOSPage && !isStaffPage && !isStaffLoginPage && !isStaffJoinPage && !isPublicLinkPage && location.pathname.startsWith('/dinedex/')
+  // Website builder pages - Full screen mode, hide sidebar
+  const isWebsiteBuilderPage = location.pathname.includes('/dinedex/services/website-builder')
+  
+  // Dashboard pages should use sidebar layout (except POS, staff pages, staff join, website builder which have their own layouts)
+  const isDashboardPage = !isPublicPage && !isCustomerOrderingPage && !isPOSPage && !isStaffPage && !isStaffLoginPage && !isStaffJoinPage && !isPublicLinkPage && !isWebsiteBuilderPage && location.pathname.startsWith('/dinedex/')
 
   return (
     <RestaurantDataProvider>
@@ -124,7 +129,9 @@ const DineDex = () => {
           {/* Main Content Area */}
           <div className={isDashboardPage ? 'md:ml-64 pb-20 md:pb-0' : ''}>
           <Routes>
-            {/* Public Restaurant Link - bento.me/linktree style */}
+            {/* Public Restaurant Link - bento.me/linktree style (new builder) */}
+            <Route path="/dinedex/r/:slug" element={<DineLinkPublicPage />} />
+            {/* Legacy public link route */}
             <Route path="/r/:slug" element={<DineLinkPublic />} />
             
             {/* Public Routes - All with /dinedex prefix */}
@@ -174,6 +181,7 @@ const DineDex = () => {
             <Route path="/dinedex/services/delivery" element={<ProtectedRoute requiredModule="delivery"><ServiceDelivery /></ProtectedRoute>} />
             <Route path="/dinedex/services/reservation" element={<ProtectedRoute requiredModule="tables"><ServiceReservation /></ProtectedRoute>} />
             <Route path="/dinedex/services/restro-link" element={<ProtectedRoute requiredModule="menu"><DineLink /></ProtectedRoute>} />
+            <Route path="/dinedex/services/website-builder" element={<ProtectedRoute requiredModule="menu"><DineLinkBuilder /></ProtectedRoute>} />
             <Route path="/dinedex/services/tables-spaces" element={<ProtectedRoute requiredModule="tables"><ServiceTablesSpaces /></ProtectedRoute>} />
             
             {/* Orders Routes */}
