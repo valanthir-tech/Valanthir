@@ -247,17 +247,60 @@ export function useTables({ restaurantId, autoFetch = true }: UseTablesOptions) 
         .select()
         .single()
 
-      if (createError) throw createError
+      if (createError) {
+        // Check for unique constraint violation (409 Conflict)
+        if (createError.code === '23505' || createError.message?.includes('duplicate') || createError.message?.includes('unique')) {
+          throw new Error(`Table number ${data.table_number} already exists. Please use a different table number.`)
+        }
+        throw createError
+      }
 
       // Refresh tables
       await fetchTables()
       return table
-    } catch (err) {
+    } catch (err: any) {
+      // Handle 409 Conflict HTTP status
+      if (err?.status === 409 || err?.code === '23505') {
+        const message = `Table number ${data.table_number} already exists. Please use a different table number.`
+        setError(message)
+        throw new Error(message)
+      }
       const message = err instanceof Error ? err.message : 'Failed to create table'
       setError(message)
-      return null
+      throw new Error(message)
     }
   }, [restaurantId, fetchTables])
+
+  // ============================================================================
+  // CHECK TABLE NUMBER EXISTS
+  // ============================================================================
+
+  const checkTableNumberExists = useCallback(async (
+    tableNumber: number,
+    excludeTableId?: string
+  ): Promise<boolean> => {
+    try {
+      let query = supabase
+        .from('tables')
+        .select('id')
+        .eq('restaurant_id', restaurantId)
+        .eq('table_number', tableNumber)
+        .eq('is_active', true)
+        .limit(1)
+
+      if (excludeTableId) {
+        query = query.neq('id', excludeTableId)
+      }
+
+      const { data, error } = await query
+
+      if (error) throw error
+      return (data?.length ?? 0) > 0
+    } catch (err) {
+      console.error('[useTables] Error checking table number:', err)
+      return false
+    }
+  }, [restaurantId])
 
   // ============================================================================
   // UPDATE TABLE
@@ -275,7 +318,13 @@ export function useTables({ restaurantId, autoFetch = true }: UseTablesOptions) 
         .select()
         .single()
 
-      if (updateError) throw updateError
+      if (updateError) {
+        // Check for unique constraint violation (409 Conflict)
+        if (updateError.code === '23505' || updateError.message?.includes('duplicate') || updateError.message?.includes('unique')) {
+          throw new Error(`Table number ${updates.table_number} already exists. Please use a different table number.`)
+        }
+        throw updateError
+      }
 
       // Update local state
       setTables(prev => prev.map(t => 
@@ -283,10 +332,16 @@ export function useTables({ restaurantId, autoFetch = true }: UseTablesOptions) 
       ))
 
       return table
-    } catch (err) {
+    } catch (err: any) {
+      // Handle 409 Conflict HTTP status
+      if (err?.status === 409 || err?.code === '23505') {
+        const message = `Table number ${updates.table_number} already exists. Please use a different table number.`
+        setError(message)
+        throw new Error(message)
+      }
       const message = err instanceof Error ? err.message : 'Failed to update table'
       setError(message)
-      return null
+      throw new Error(message)
     }
   }, [])
 
@@ -529,6 +584,7 @@ export function useTables({ restaurantId, autoFetch = true }: UseTablesOptions) 
     updateTable,
     updateTableStatus,
     deleteTable,
+    checkTableNumberExists,
     getAvailableTables,
     getTableStats,
     generateQRToken,

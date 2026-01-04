@@ -38,6 +38,7 @@ const Tables = () => {
     createTable,
     updateTable,
     deleteTable,
+    checkTableNumberExists,
     getTableStats
   } = useTables({ 
     restaurantId,
@@ -203,6 +204,14 @@ const Tables = () => {
         return
       }
 
+      // Check if table number already exists
+      const exists = await checkTableNumberExists(tableNumber)
+      if (exists) {
+        toast.error(`Table number ${tableNumber} already exists. Please use a different table number.`)
+        setIsSubmitting(false)
+        return
+      }
+
       const result = await createTable({
         table_number: tableNumber,
         capacity: formData.capacity,
@@ -215,8 +224,10 @@ const Tables = () => {
         setShowAddModal(false)
         resetForm()
       }
-    } catch (err) {
-      toast.error('Failed to create table')
+    } catch (err: any) {
+      // Show specific error message (e.g., duplicate table number)
+      const errorMessage = err instanceof Error ? err.message : 'Failed to create table'
+      toast.error(errorMessage)
     } finally {
       setIsSubmitting(false)
     }
@@ -248,6 +259,14 @@ const Tables = () => {
         return
       }
 
+      // Check if table number already exists (excluding current table)
+      const exists = await checkTableNumberExists(tableNumber, editingTable.id)
+      if (exists) {
+        toast.error(`Table number ${tableNumber} already exists. Please use a different table number.`)
+        setIsSubmitting(false)
+        return
+      }
+
       const result = await updateTable(editingTable.id, {
         table_number: tableNumber,
         capacity: formData.capacity,
@@ -261,8 +280,10 @@ const Tables = () => {
         setEditingTable(null)
         resetForm()
       }
-    } catch (err) {
-      toast.error('Failed to update table')
+    } catch (err: any) {
+      // Show specific error message (e.g., duplicate table number)
+      const errorMessage = err instanceof Error ? err.message : 'Failed to update table'
+      toast.error(errorMessage)
     } finally {
       setIsSubmitting(false)
     }
