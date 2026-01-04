@@ -1,5 +1,5 @@
 {
-  "name": "managerestro-print-server",
+  "name": "dinedex-print-server",
   "version": "1.0.0",
   "description": "Microservice for thermal printer communication via ESC/POS",
   "main": "src/server.js",

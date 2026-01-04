@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useToast } from '@/contexts/ToastContext'
+import { usePublicOrdering } from '@/hooks/usePublicOrdering'
 
 interface CartItem {
   id: string
@@ -9,6 +10,7 @@ interface CartItem {
   quantity: number
   notes?: string
   category: string
+  addons?: { id: string; name: string; price: number }[]
 }
 
 const CustomerCheckout = () => {
@@ -28,23 +30,70 @@ const CustomerCheckout = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [orderPlaced, setOrderPlaced] = useState(false)
   const [orderId, setOrderId] = useState('')
+  const [orderNumber, setOrderNumber] = useState('')
+  const [isOccupiedTable, setIsOccupiedTable] = useState(false)
+
+  // Use the public ordering hook - creates real orders in database
+  const { 
+    createQROrder, 
+    getActiveSession,
+    getTableInfo,
+    isLoading: orderLoading, 
+    error: orderError 
+  } = usePublicOrdering({ tableId })
+
+  // Check for active session on mount (to show message if table is occupied)
+  useEffect(() => {
+    const checkSession = async () => {
+      if (!tableId) return
+      
+      const tableInfo = await getTableInfo()
+      if (tableInfo?.status === 'occupied') {
+        setIsOccupiedTable(true)
+      }
+    }
+    
+    checkSession()
+  }, [tableId, getActiveSession, getTableInfo])
 
   const handlePlaceOrder = async () => {
     if (!customerName.trim()) {
       toast.warning('Validation Error', 'Please enter your name')
       return
     }
+
+    if (!tableId) {
+      toast.error('Error', 'Table information is missing')
+      return
+    }
     
     setIsSubmitting(true)
     
-    // Simulate order placement - in real app, this would call an API
-    await new Promise(resolve => setTimeout(resolve, 1500))
-    
-    // Generate order ID
-    const newOrderId = `ORD-${Date.now().toString(36).toUpperCase()}`
-    setOrderId(newOrderId)
-    setOrderPlaced(true)
-    setIsSubmitting(false)
+    try {
+      // Create real order in database
+      const result = await createQROrder(
+        cart,
+        {
+          name: customerName,
+          phone: customerPhone || undefined
+        },
+        specialRequests || undefined
+      )
+      
+      if (result.success) {
+        setOrderId(result.orderId || '')
+        setOrderNumber(result.orderNumber || '')
+        setOrderPlaced(true)
+        toast.success('Order placed successfully!')
+      } else {
+        toast.error('Failed to place order', result.error || 'Please try again')
+      }
+    } catch (err) {
+      console.error('Order placement error:', err)
+      toast.error('Error', 'Something went wrong. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   if (cart.length === 0 && !orderPlaced) {
@@ -81,14 +130,14 @@ const CustomerCheckout = () => {
           </div>
           
           <h1 className="text-2xl font-black text-gray-900 mb-2">Order Placed!</h1>
-          <p className="text-gray-600 mb-6">Your order has been sent to the kitchen</p>
+          <p className="text-gray-600 mb-6">Your order has been sent to the restaurant</p>
           
           {/* Order Details Card */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 mb-6 text-left">
             <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-100">
               <div>
-                <p className="text-xs text-gray-500 uppercase tracking-wide">Order ID</p>
-                <p className="font-bold text-gray-900 text-lg">{orderId}</p>
+                <p className="text-xs text-gray-500 uppercase tracking-wide">Order Number</p>
+                <p className="font-bold text-gray-900 text-lg">{orderNumber || orderId.slice(0, 8)}</p>
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 uppercase tracking-wide">Table</p>
@@ -121,8 +170,28 @@ const CustomerCheckout = () => {
                 </svg>
               </div>
               <div className="text-left">
-                <p className="font-bold text-orange-700">Preparing your order</p>
-                <p className="text-sm text-orange-600">Estimated time: 15-20 minutes</p>
+                <p className="font-bold text-orange-700">Waiting for confirmation</p>
+                <p className="text-sm text-orange-600">A staff member will confirm your order shortly</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Info about QR order flow */}
+          <div className="bg-blue-50 rounded-2xl p-4 mb-6 text-left">
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <p className="text-sm text-blue-800 font-medium">What happens next?</p>
+                <ol className="text-xs text-blue-600 mt-1 space-y-1 list-decimal list-inside">
+                  <li>Staff confirms your order</li>
+                  <li>Kitchen starts preparing your food</li>
+                  <li>Your food is served at your table</li>
+                  <li>Pay at checkout when you're done</li>
+                </ol>
               </div>
             </div>
           </div>
@@ -171,6 +240,49 @@ const CustomerCheckout = () => {
       </div>
 
       <div className="px-4 py-5 space-y-5">
+        {/* Error Display */}
+        {orderError && (
+          <div className="bg-red-50 rounded-2xl border border-red-200 p-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div className="flex-1">
+                <p className="font-semibold text-red-800">Order Failed</p>
+                <p className="text-sm text-red-600 mt-0.5">{orderError}</p>
+                <button 
+                  onClick={() => window.location.reload()}
+                  className="mt-2 text-sm text-red-700 underline"
+                >
+                  Try again
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Active Session Info - Shows when table is occupied */}
+        {isOccupiedTable && (
+          <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl border border-green-200 p-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+              </div>
+              <div className="flex-1">
+                <p className="font-semibold text-green-800">Adding to Your Session</p>
+                <p className="text-sm text-green-600 mt-0.5">
+                  This order will be added to your current dining session at Table {tableNumber}. 
+                  All items will be combined on your final bill.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Order Summary */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           <div className="p-4 bg-gray-50 border-b border-gray-100">
@@ -273,10 +385,10 @@ const CustomerCheckout = () => {
         {/* Place Order Button */}
         <button
           onClick={handlePlaceOrder}
-          disabled={isSubmitting}
+          disabled={isSubmitting || orderLoading}
           className="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-2xl py-4 font-bold shadow-xl shadow-orange-500/30 active:scale-[0.98] transition-all disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 touch-manipulation safe-area-bottom"
         >
-          {isSubmitting ? (
+          {isSubmitting || orderLoading ? (
             <>
               <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />

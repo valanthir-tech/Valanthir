@@ -1,5 +1,5 @@
-// ManageRestro IndexedDB - Offline Data Storage
-const DB_NAME = 'ManageRestroDB';
+// DineDex IndexedDB - Offline Data Storage
+const DB_NAME = 'DineDexDB';
 const DB_VERSION = 1;
 
 // Store names
@@ -14,7 +14,7 @@ const STORES = {
   PENDING_SYNC: 'pendingSync'
 };
 
-class ManageRestroOfflineDB {
+class DineDexOfflineDB {
   constructor() {
     this.db = null;
   }
@@ -349,5 +349,5 @@ class ManageRestroOfflineDB {
 }
 
 // Export singleton instance
-const offlineDB = new ManageRestroOfflineDB();
+const offlineDB = new DineDexOfflineDB();
 export default offlineDB;

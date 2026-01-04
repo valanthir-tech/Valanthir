@@ -8,19 +8,19 @@
   const detectPWA = () => {
     const path = window.location.pathname.toLowerCase();
     
-    // ManageRestro STAFF PWA - For staff members
+    // DineDex STAFF PWA - For staff members
     if (path.startsWith('/manage-restro/staff-dashboard') ||
         path.startsWith('/staff/')) {
       return {
-        name: 'ManageRestro Staff',
-        manifest: '/pwa/managerestro-staff/manifest.json',
-        sw: '/pwa/managerestro-staff/service-worker.js',
+        name: 'DineDex Staff',
+        manifest: '/pwa/dinedex-staff/manifest.json',
+        sw: '/pwa/dinedex-staff/service-worker.js',
         theme: '#3b82f6',  // Blue for staff
         installable: true
       };
     }
     
-    // ManageRestro OWNER PWA - Full admin features
+    // DineDex OWNER PWA - Full admin features
     if (path.startsWith('/manage-restro/dashboard') || 
         path.startsWith('/manage-restro/orders') ||
         path.startsWith('/manage-restro/menu') ||
@@ -37,9 +37,9 @@
         path.startsWith('/manage-restro/suppliers') ||
         path.startsWith('/manage-restro/purchase-orders')) {
       return {
-        name: 'ManageRestro',
-        manifest: '/pwa/managerestro/manifest.json',
-        sw: '/pwa/managerestro/service-worker.js',
+        name: 'DineDex',
+        manifest: '/pwa/dinedex/manifest.json',
+        sw: '/pwa/dinedex/service-worker.js',
         theme: '#f97316',  // Orange for owner
         installable: true
       };

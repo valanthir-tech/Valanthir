@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom'
-import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
+import { useSuperAdminAuth } from '@/contexts/SuperAdminAuthContext'
 
 interface AdminProtectedRouteProps {
   children: React.ReactNode
@@ -9,33 +9,51 @@ interface AdminProtectedRouteProps {
  * Admin Protected Route Component
  * Only allows access to users with super admin role
  * 
- * Checks Supabase profile for is_super_admin flag
+ * Checks Supabase profiles table for is_super_admin flag
  * Works with RLS policies to ensure proper authorization
  */
 const AdminProtectedRoute = ({ children }: AdminProtectedRouteProps) => {
   const location = useLocation()
-  const { user, profile, organizations, isLoading } = useSupabaseAuth()
+  const { user, isSuperAdmin, isLoading } = useSuperAdminAuth()
 
   if (isLoading) {
+    // Skeleton loading UI - matches actual layout for better perceived performance
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900">
-        <div className="text-center">
-          <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-500/25">
-            <svg className="w-8 h-8 text-white animate-spin" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-            </svg>
+      <div className="min-h-screen flex bg-gray-900">
+        {/* Sidebar skeleton */}
+        <div className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-gray-800/50 border-r border-gray-700/50">
+          <div className="flex items-center h-16 px-4 border-b border-gray-700/50">
+            <div className="h-8 w-32 bg-gray-700/50 rounded animate-pulse" />
           </div>
-          <p className="text-gray-400 font-medium">Verifying access...</p>
+          <div className="flex-1 px-3 py-4 space-y-2">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="h-10 bg-gray-700/30 rounded-lg animate-pulse" style={{ animationDelay: `${i * 100}ms` }} />
+            ))}
+          </div>
+        </div>
+        
+        {/* Main content skeleton */}
+        <div className="flex-1 lg:pl-64">
+          {/* Header skeleton */}
+          <header className="h-16 bg-gray-800/50 border-b border-gray-700/50 flex items-center justify-between px-6">
+            <div className="h-6 w-48 bg-gray-700/50 rounded animate-pulse" />
+            <div className="h-10 w-10 bg-gray-700/50 rounded-full animate-pulse" />
+          </header>
+          
+          {/* Content skeleton */}
+          <main className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="h-32 bg-gray-800/50 rounded-xl animate-pulse" style={{ animationDelay: `${i * 150}ms` }} />
+              ))}
+            </div>
+            <div className="h-64 bg-gray-800/50 rounded-xl animate-pulse" style={{ animationDelay: '600ms' }} />
+          </main>
         </div>
       </div>
     )
   }
 
-  // Check if user is super admin via profile
-  // Check if user is super admin by checking if they have access to any organization
-  const isSuperAdmin = organizations && organizations.length > 0
-  
   // Not authenticated at all - redirect to admin login
   if (!user) {
     return <Navigate to="/login" state={{ from: location }} replace />

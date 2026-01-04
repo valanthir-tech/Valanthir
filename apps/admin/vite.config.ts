@@ -21,6 +21,34 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    sourcemap: true,
+    sourcemap: false, // Disable for production (faster builds, smaller files)
+    minify: 'esbuild',
+    target: 'es2020',
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        // Manual chunks for better caching
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            // React core - rarely changes
+            if (id.includes('react-dom') || id.includes('react-router') || id.includes('scheduler')) {
+              return 'vendor-react'
+            }
+            // Supabase - separate chunk
+            if (id.includes('@supabase')) {
+              return 'vendor-supabase'
+            }
+            // Charts - lazy load these
+            if (id.includes('recharts') || id.includes('d3')) {
+              return 'vendor-charts'
+            }
+            // React Query
+            if (id.includes('@tanstack')) {
+              return 'vendor-query'
+            }
+          }
+        },
+      },
+    },
   },
 })

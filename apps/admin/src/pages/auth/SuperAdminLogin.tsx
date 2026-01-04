@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
-import { supabase } from '@/lib/supabase'
+import { useSuperAdminAuth } from '@/contexts/SuperAdminAuthContext'
+import supabase from '@/lib/supabase'
 
 // Import brand logo
 import valanthirLogo from '@/assets/valanthir_white.png'
@@ -11,35 +11,47 @@ const SuperAdminLogin = () => {
   const [password, setPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
+  const hasTriedLogin = useRef(false)
   
   const navigate = useNavigate()
-  const { signInWithEmail, isAuthenticated, profile, organizations } = useSupabaseAuth()
+  const { isAuthenticated, isSuperAdmin, isLoading: authLoading } = useSuperAdminAuth()
 
-  // Redirect if already logged in as admin
+  // Redirect if already logged in as super admin (only on initial load, not after login attempt)
   useEffect(() => {
-    if (isAuthenticated && organizations && organizations.length > 0) {
+    if (!authLoading && isAuthenticated && isSuperAdmin && !hasTriedLogin.current) {
       navigate('/dashboard')
     }
-  }, [isAuthenticated, profile, organizations, navigate])
+  }, [isAuthenticated, isSuperAdmin, authLoading, navigate])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
     setIsLoading(true)
+    hasTriedLogin.current = true
 
     try {
-      const { error: signInError } = await signInWithEmail(email, password)
+      // Sign in with Supabase
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      })
       
       if (signInError) {
         setError(signInError.message || 'Invalid credentials')
-      } else {
-        // Check if user is super admin
-        const { data: { user } } = await supabase.auth.getUser()
-        const { data: profileData } = await supabase
+        setIsLoading(false)
+        return
+      }
+      
+      // Check if the user is a super admin by fetching from profiles
+      const { data: { user } } = await supabase.auth.getUser()
+      if (user) {
+        const { data: profileData, error: profileError } = await supabase
           .from('profiles')
           .select('is_super_admin')
-          .eq('id', user?.id || '')
+          .eq('id', user.id)
           .single()
+        
+        console.log('Profile data:', profileData, 'Error:', profileError)
         
         if (!profileData?.is_super_admin) {
           await supabase.auth.signOut()
@@ -48,11 +60,15 @@ const SuperAdminLogin = () => {
           return
         }
         
+        // User is a super admin, navigate to dashboard
         navigate('/dashboard')
+      } else {
+        setError('Failed to get user after login')
+        setIsLoading(false)
       }
-    } catch {
+    } catch (err) {
+      console.error('Login error:', err)
       setError('An unexpected error occurred. Please try again.')
-    } finally {
       setIsLoading(false)
     }
   }

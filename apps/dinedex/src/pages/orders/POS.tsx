@@ -918,9 +918,9 @@ const POS = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col text-gray-900">
+    <div className="h-screen bg-gray-50 flex flex-col text-gray-900 overflow-hidden">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-40 pt-2 md:pt-3">
+      <header className="bg-white border-b border-gray-200 z-40 pt-2 md:pt-3 flex-shrink-0">
         {/* Top Row */}
         <div className="px-3 md:px-4 pb-2.5 md:pb-3 flex items-center justify-between">
           <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -988,7 +988,7 @@ const POS = () => {
       
 
       {/* Main Content */}
-      <div className="flex-1 flex overflow-hidden relative">
+      <div className="flex-1 flex overflow-hidden relative min-h-0">
         {/* Mobile Sidebar Overlay */}
         {isMobileSidebarOpen && (
           <div 
@@ -998,11 +998,11 @@ const POS = () => {
         )}
         
         {/* Right Sidebar - Active Orders */}
-        <div className={`fixed lg:static inset-y-0 right-0 w-80 bg-white border-l border-gray-200 flex flex-col z-50 lg:z-auto transform transition-transform duration-300 ease-in-out ${
+        <div className={`fixed lg:static inset-y-0 right-0 w-80 bg-white border-l border-gray-200 flex flex-col z-50 lg:z-auto transform transition-transform duration-300 ease-in-out lg:h-full ${
           isMobileSidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'
         }`}>
           {/* Sidebar Header */}
-          <div className="p-3 md:p-4 border-b border-gray-100">
+          <div className="p-3 md:p-4 border-b border-gray-100 flex-shrink-0">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-base md:text-lg font-bold text-gray-900">Active Orders</h2>
               <div className="flex items-center gap-2">
@@ -1117,9 +1117,9 @@ const POS = () => {
         </div>
 
         {/* Center - Menu Items */}
-        <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex-1 flex flex-col overflow-hidden min-w-0">
           {/* Search + Categories */}
-          <div className="bg-white border-b border-gray-200 p-4">
+          <div className="bg-white border-b border-gray-200 p-4 flex-shrink-0">
             <div className="relative mb-4">
               <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
@@ -1217,9 +1217,9 @@ const POS = () => {
         </div>
 
         {/* Right Side - Cart */}
-        <div className="hidden md:flex w-80 lg:w-96 bg-white border-l border-gray-200 flex flex-col">
+        <div className="hidden md:flex w-80 lg:w-96 bg-white border-l border-gray-200 flex-col flex-shrink-0">
           {/* Cart Header */}
-          <div className="p-4 border-b border-gray-100">
+          <div className="p-4 border-b border-gray-100 flex-shrink-0">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold text-gray-900">Current Order</h2>
               <span className="px-2 py-1 bg-orange-100 text-orange-600 rounded-full text-xs font-medium">
@@ -1329,7 +1329,7 @@ const POS = () => {
 
           {/* Cart Footer */}
           {(cart.length > 0 || lastPlacedOrder) && (
-            <div className="border-t border-gray-100 p-4 space-y-4">
+            <div className="border-t border-gray-100 p-4 space-y-4 flex-shrink-0">
               {/* Discount */}
               <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600">Discount:</span>
@@ -1415,7 +1415,7 @@ const POS = () => {
 
       {/* Bottom Table Selector Grid (same logic as Table Management) */}
       {orderType === 'dine-in' && tables.length > 0 && (
-        <div className="border-t border-gray-200 bg-white px-3 md:px-4 py-3">
+        <div className="border-t border-gray-200 bg-white px-3 md:px-4 py-3 flex-shrink-0">
           <div className="flex items-center justify-between mb-3">
             <div>
               <h3 className="text-sm font-semibold text-gray-900">Select Table</h3>
@@ -1433,7 +1433,7 @@ const POS = () => {
             )}
             </div>
 
-          <div className="max-h-44 overflow-y-auto">
+          <div className="h-24 overflow-y-auto">
             <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2">
                 {tables.map((table) => {
                   const isOccupied = table.status === 'occupied'

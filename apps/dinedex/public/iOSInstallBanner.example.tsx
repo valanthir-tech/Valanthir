@@ -1,7 +1,7 @@
 /**
  * React Component: iOS Install Banner
  * 
- * Add this to your ManageRestro pages to show iOS users how to install
+ * Add this to your DineDex pages to show iOS users how to install
  */
 
 import React, { useState, useEffect } from 'react';
@@ -41,7 +41,7 @@ export const iOSInstallBanner = () => {
 
   const handleShowGuide = () => {
     // Open install guide in new tab
-    window.open('/pwa/managerestro/ios-install-guide.html', '_blank');
+    window.open('/pwa/dinedex/ios-install-guide.html', '_blank');
   };
 
   if (!showBanner) return null;
@@ -82,7 +82,7 @@ export const iOSInstallBanner = () => {
             marginBottom: '6px',
             margin: 0
           }}>
-            Install ManageRestro
+            Install DineDex
           </h3>
           <p style={{ 
             fontSize: '13px', 
@@ -224,11 +224,11 @@ export const iOSInstallBannerSimple = () => {
  * 
  * 1. Copy this file to: src/components/shared/iOSInstallBanner.tsx
  * 
- * 2. Add to your ManageRestro layout:
+ * 2. Add to your DineDex layout:
  * 
  * import { iOSInstallBanner } from '@/components/shared/iOSInstallBanner';
  * 
- * export default function ManageRestroLayout() {
+ * export default function DineDexLayout() {
  *   return (
  *     <>
  *       <iOSInstallBanner />

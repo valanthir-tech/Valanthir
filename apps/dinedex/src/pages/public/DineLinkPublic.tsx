@@ -224,11 +224,11 @@ export default function DineLinkPublic() {
 
   useEffect(() => {
     if (restaurant) {
-      document.title = `${restaurant.name} | ManageRestro`;
+      document.title = `${restaurant.name} | DineDex`;
     } else if (error) {
-      document.title = 'Restaurant Not Found | ManageRestro';
+      document.title = 'Restaurant Not Found | DineDex';
     } else {
-      document.title = 'Loading... | ManageRestro';
+      document.title = 'Loading... | DineDex';
     }
   }, [restaurant, error]);
 
@@ -616,7 +616,7 @@ export default function DineLinkPublic() {
           <p className="text-xs md:text-sm text-gray-400">
             Powered by{' '}
             <span className="text-orange-500 font-semibold hover:text-orange-600 transition-colors">
-              ManageRestro
+              DineDex
             </span>
           </p>
         </div>

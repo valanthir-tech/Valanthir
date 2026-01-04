@@ -1,12 +1,12 @@
-// ManageRestro Staff Service Worker - Lightweight Offline Support
-const CACHE_NAME = 'managerestro-staff-v1';
+// DineDex Staff Service Worker - Lightweight Offline Support
+const CACHE_NAME = 'dinedex-staff-v1';
 const RUNTIME_CACHE = 'staff-runtime-v1';
 const DATA_CACHE = 'staff-data-v1';
 
 // Minimal precache for staff
 const PRECACHE_URLS = [
   '/manage-restro/staff-dashboard',
-  '/pwa/managerestro-staff/offline.html'
+  '/pwa/dinedex-staff/offline.html'
 ];
 
 // Install
@@ -24,7 +24,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames
-          .filter(name => name.startsWith('managerestro-staff-') || name.startsWith('staff-'))
+          .filter(name => name.startsWith('dinedex-staff-') || name.startsWith('staff-'))
           .filter(name => ![CACHE_NAME, RUNTIME_CACHE, DATA_CACHE].includes(name))
           .map(name => caches.delete(name))
       );
@@ -56,7 +56,7 @@ self.addEventListener('fetch', (event) => {
         return caches.match(request).then(cached => {
           if (cached) return cached;
           if (request.mode === 'navigate') {
-            return caches.match('/pwa/managerestro-staff/offline.html');
+            return caches.match('/pwa/dinedex-staff/offline.html');
           }
         });
       })
@@ -75,7 +75,7 @@ self.addEventListener('push', (event) => {
   const data = event.data ? event.data.json() : {};
   const options = {
     body: data.body || 'New notification',
-    icon: '/pwa/managerestro-staff/icons/icon-192x192.svg',
+    icon: '/pwa/dinedex-staff/icons/icon-192x192.svg',
     vibrate: [100, 50, 100],
     tag: data.tag || 'staff-notification',
     requireInteraction: data.urgent || false,
@@ -83,7 +83,7 @@ self.addEventListener('push', (event) => {
   };
 
   event.waitUntil(
-    self.registration.showNotification(data.title || 'ManageRestro Staff', options)
+    self.registration.showNotification(data.title || 'DineDex Staff', options)
   );
 });
 

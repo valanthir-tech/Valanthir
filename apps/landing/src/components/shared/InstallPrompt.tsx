@@ -35,7 +35,7 @@ const DefaultIcon = () => (
 
 // Product configurations for PWA install prompts
 const productConfig = {
-  'manage-restro': {
+  'dinedex': {
     name: 'DineDex',
     icon: RestaurantIcon,
     gradient: 'bg-gradient-to-br from-orange-500 to-red-500',
@@ -73,7 +73,7 @@ const productConfig = {
 }
 
 function getProductFromPath(pathname: string) {
-  if (pathname.startsWith('/dinedex')) return productConfig['manage-restro']
+  if (pathname.startsWith('/dinedex')) return productConfig['dinedex']
   if (pathname.startsWith('/ai-calling-agent')) return productConfig['ai-calling-agent']
   if (pathname.startsWith('/inventory-system')) return productConfig['inventory-system']
   if (pathname.startsWith('/admin')) return productConfig['admin']

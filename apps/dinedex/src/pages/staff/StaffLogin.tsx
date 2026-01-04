@@ -31,9 +31,9 @@ export default function StaffLogin() {
     setIsLoading(true)
 
     try {
-      // Call staff_login RPC
+      // Call staff_login_with_jwt RPC (returns JWT token instead of plain staff_id)
       const { data: rawData, error: rpcError } = await supabase
-        .rpc('staff_login', {
+        .rpc('staff_login_with_jwt', {
           p_email: email,
           p_pin: pin
         })
@@ -41,9 +41,10 @@ export default function StaffLogin() {
 
       if (rpcError) throw rpcError
 
-      // RPC returns nested structure: { success, staff: {...}, restaurant: {...} }
+      // RPC returns: { success, token, staff: {...}, restaurant: {...} }
       interface StaffLoginResult {
         success: boolean
+        token?: string
         staff?: {
           id: string
           email: string
@@ -64,12 +65,12 @@ export default function StaffLogin() {
       
       const data = rawData as unknown as StaffLoginResult
 
-      if (data?.success && data.staff) {
-        // Store staff credentials in localStorage (for SupabaseAuthContext and StaffProtectedRoute)
-        localStorage.setItem('staff_id', data.staff.id || '')
+      if (data?.success && data.staff && data.token) {
+        // Store JWT token instead of plain staff_id (more secure - cryptographically signed)
+        localStorage.setItem('staff_token', data.token)
         localStorage.setItem('staff_restaurant_id', data.staff.restaurant_id || '')
         
-        // Store session expiry (8 hours from now) for security
+        // Token has built-in expiry, but keep client-side check for UX
         const expiresAt = Date.now() + (8 * 60 * 60 * 1000) // 8 hours
         localStorage.setItem('staff_session_expires', expiresAt.toString())
         
@@ -119,13 +120,9 @@ export default function StaffLogin() {
         {/* Header */}
         <div className="mb-8">
           <Link to="/dinedex" className="inline-flex items-center gap-2 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-b from-[#F97316] to-[#EF4444] flex items-center justify-center">
-              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-              </svg>
-            </div>
+            <img src="/DineDex.png" alt="DineDex" className="w-10 h-10 rounded-xl" />
             <span className="text-xl font-light text-gray-900">
-              Manage<span className="text-orange-500 font-medium">Restro</span>
+              Dine<span className="text-orange-500 font-medium">Dex</span>
             </span>
           </Link>
 

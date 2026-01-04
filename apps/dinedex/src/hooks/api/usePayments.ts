@@ -108,14 +108,21 @@ export function usePayments({ restaurantId }: UsePaymentsOptions) {
 
       const dbPaymentMethod = mapPaymentMethod(paymentData.paymentMethod)
 
-      // Use RPC function to process payment (bypasses RLS)
+      // Use RPC function to process payment (bypasses RLS, handles full lifecycle)
       const { data: rawRpcResult, error: rpcError } = await supabase.rpc('process_payment', {
         p_restaurant_id: restaurantId,
         p_order_id: paymentData.orderId,
         p_payment_method: dbPaymentMethod,
         p_amount: paymentData.amount,
+        p_tender_amount: paymentData.tenderAmount || undefined,
+        p_change_amount: paymentData.changeAmount || undefined,
+        p_reference_number: paymentData.referenceNumber || undefined,
+        p_provider_transaction_id: paymentData.providerTransactionId || undefined,
+        p_notes: paymentData.notes || undefined,
         p_staff_id: receivedByStaffId || undefined,
-        p_tip_amount: undefined
+        p_user_id: userId || undefined,
+        p_tip_amount: undefined,
+        p_mark_order_completed: paymentData.markOrderCompleted ?? true, // Default to completing order
       })
 
       if (rpcError) {

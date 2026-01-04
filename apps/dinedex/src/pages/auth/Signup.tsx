@@ -133,13 +133,9 @@ const Signup = () => {
       {/* Left Side - Branding (Hidden on mobile) */}
       <div className="hidden lg:flex lg:w-1/2 relative z-10 flex-col justify-center px-12 xl:px-20">
         <Link to="/dinedex" className="inline-flex items-center gap-3 mb-12">
-          <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-red-500 rounded-xl flex items-center justify-center">
-            <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-            </svg>
-          </div>
+          <img src="/DineDex.png" alt="DineDex" className="w-12 h-12 rounded-xl" />
           <span className="text-2xl font-light text-gray-900">
-            Manage<span className="text-orange-500 font-medium">Restro</span>
+            Dine<span className="text-orange-500 font-medium">Dex</span>
           </span>
         </Link>
 
@@ -180,13 +176,9 @@ const Signup = () => {
           {/* Mobile Logo */}
           <div className="lg:hidden text-center mb-8">
             <Link to="/dinedex" className="inline-flex items-center gap-3 justify-center">
-              <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-xl flex items-center justify-center">
-                <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                </svg>
-              </div>
+              <img src="/DineDex.png" alt="DineDex" className="w-10 h-10 rounded-xl" />
               <span className="text-xl font-light text-gray-900">
-                Manage<span className="text-orange-500 font-medium">Restro</span>
+                Dine<span className="text-orange-500 font-medium">Dex</span>
               </span>
             </Link>
           </div>

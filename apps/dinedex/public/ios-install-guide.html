@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Install ManageRestro - iOS Guide</title>
+  <title>Install DineDex - iOS Guide</title>
   <style>
     * {
       margin: 0;
@@ -284,7 +284,7 @@
   <div class="container">
     <div class="header">
       <div class="app-icon">🍽️</div>
-      <h1>Install ManageRestro</h1>
+      <h1>Install DineDex</h1>
       <p class="subtitle">Follow these steps to install on your iPhone</p>
     </div>
 
@@ -325,11 +325,11 @@
           <span>Make Sure You're on the Right URL</span>
         </div>
         <p class="step-description">
-          You MUST be on the ManageRestro page, not the main landing page:
+          You MUST be on the DineDex page, not the main landing page:
         </p>
         <div class="step-example">
           <div class="example-title">✅ Correct URL:</div>
-          <div class="example-text" id="correctUrl">http://192.168.x.x:5173/products/managerestro</div>
+          <div class="example-text" id="correctUrl">http://192.168.x.x:5173/products/dinedex</div>
         </div>
         <div class="step-example" style="background: #fee2e2; border-color: #ef4444; margin-top: 8px;">
           <div class="example-title" style="color: #7f1d1d;">❌ Wrong URL:</div>
@@ -386,7 +386,7 @@
           <span>Open from Home Screen</span>
         </div>
         <p class="step-description">
-          Go to your iPhone home screen and tap the ManageRestro icon. It will open fullscreen like a native app!
+          Go to your iPhone home screen and tap the DineDex icon. It will open fullscreen like a native app!
         </p>
         <div class="step-visual">🍽️</div>
       </div>
@@ -397,13 +397,13 @@
       <div class="warning-title">
         ⚠️ Common Mistake!
       </div>
-      <p>If you install from the main page (http://....:5173/), you'll only get the landing page. You MUST navigate to <strong>/products/managerestro</strong> BEFORE installing!</p>
+      <p>If you install from the main page (http://....:5173/), you'll only get the landing page. You MUST navigate to <strong>/products/dinedex</strong> BEFORE installing!</p>
     </div>
 
     <!-- Action Buttons -->
     <div class="action-buttons">
-      <a href="/products/managerestro" class="btn btn-primary">
-        ✅ Go to ManageRestro Page
+      <a href="/products/dinedex" class="btn btn-primary">
+        ✅ Go to DineDex Page
       </a>
       <button onclick="copyUrl()" class="btn btn-secondary">
         📋 Copy Correct URL
@@ -416,7 +416,7 @@
       <ul>
         <li>Not in Safari? Copy URL and open in Safari</li>
         <li>Don't see "Add to Home Screen"? Update iOS to latest version</li>
-        <li>Icon wrong? Make sure you're on /products/managerestro</li>
+        <li>Icon wrong? Make sure you're on /products/dinedex</li>
         <li>Opens in browser? Delete the app and reinstall from correct URL</li>
         <li>Still issues? Try airplane mode ON, install, then OFF</li>
       </ul>
@@ -456,7 +456,7 @@
       const checks = [
         { condition: isIOS, text: 'iOS Device', icon: isIOS ? '✅' : '❌' },
         { condition: isSafari, text: 'Safari Browser', icon: isSafari ? '✅' : '❌' },
-        { condition: window.location.pathname.includes('managerestro'), text: 'On ManageRestro Page', icon: window.location.pathname.includes('managerestro') ? '✅' : '⚠️' },
+        { condition: window.location.pathname.includes('dinedex'), text: 'On DineDex Page', icon: window.location.pathname.includes('dinedex') ? '✅' : '⚠️' },
         { condition: !isStandalone, text: 'Not Yet Installed', icon: !isStandalone ? '✅' : '⚠️ Already Installed' }
       ];
 
@@ -469,12 +469,12 @@
 
       // Update correct URL
       const correctUrl = document.getElementById('correctUrl');
-      const currentUrl = window.location.origin + '/products/managerestro';
+      const currentUrl = window.location.origin + '/products/dinedex';
       correctUrl.textContent = currentUrl;
     }
 
     function copyUrl() {
-      const url = window.location.origin + '/products/managerestro';
+      const url = window.location.origin + '/products/dinedex';
       navigator.clipboard.writeText(url).then(() => {
         alert('✅ URL copied! Now paste in Safari and install from there.');
       }).catch(() => {
@@ -492,9 +492,9 @@
           <div style="font-size: 80px; margin-bottom: 20px;">🎉</div>
           <h1 style="font-size: 32px; margin-bottom: 16px;">Already Installed!</h1>
           <p style="font-size: 18px; opacity: 0.9; margin-bottom: 30px;">
-            ManageRestro is already installed on your device.
+            DineDex is already installed on your device.
           </p>
-          <a href="/products/managerestro" style="
+          <a href="/products/dinedex" style="
             background: white;
             color: #059669;
             padding: 16px 32px;

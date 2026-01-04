@@ -83,16 +83,79 @@ const ProtectedRoute = ({
   const location = useLocation()
   const { isAuthenticated, isLoading, currentRestaurant, currentStaff, user, hasPermission } = useSupabaseAuth()
   
-  // Check if staff credentials exist in localStorage
-  const staffId = localStorage.getItem('staff_id')
+  // Check if staff JWT token exists in localStorage (secure authentication)
+  const staffToken = localStorage.getItem('staff_token')
   const staffRestaurantId = localStorage.getItem('staff_restaurant_id')
-  const hasStaffCredentials = !!(staffId && staffRestaurantId)
+  const hasStaffCredentials = !!(staffToken && staffRestaurantId)
   
   // If we have staff credentials but currentStaff is not loaded yet, keep loading
   // This prevents permission checks before staff data is available
   if (isLoading || (hasStaffCredentials && !currentStaff && !user)) {
+    // Skeleton loading UI - matches DineDex light theme
     return (
-      <Loader fullScreen text="Loading..." />
+      <div className="min-h-screen min-h-dvh flex bg-gray-50">
+        {/* Sidebar skeleton - hidden on mobile */}
+        <div className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-gray-200">
+          <div className="flex items-center h-16 px-4 border-b border-gray-100">
+            <div className="h-10 w-10 bg-gradient-to-br from-orange-100 to-orange-200 rounded-xl animate-pulse" />
+            <div className="h-5 w-20 bg-gray-200 rounded ml-3 animate-pulse" />
+          </div>
+          <div className="flex-1 px-3 py-4 space-y-1.5">
+            {[...Array(8)].map((_, i) => (
+              <div 
+                key={i} 
+                className="h-11 bg-gray-100 rounded-xl animate-pulse" 
+                style={{ animationDelay: `${i * 75}ms` }} 
+              />
+            ))}
+          </div>
+        </div>
+        
+        {/* Main content skeleton */}
+        <div className="flex-1 lg:pl-64 pb-20 lg:pb-0">
+          {/* Header skeleton */}
+          <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-10">
+            <div className="h-6 w-32 bg-gray-200 rounded-lg animate-pulse" />
+            <div className="flex items-center gap-3">
+              <div className="h-9 w-9 bg-gray-100 rounded-xl animate-pulse" />
+              <div className="h-10 w-10 bg-gray-200 rounded-full animate-pulse" />
+            </div>
+          </header>
+          
+          {/* Content skeleton */}
+          <main className="p-4 lg:p-6">
+            {/* Stats cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+              {[...Array(4)].map((_, i) => (
+                <div 
+                  key={i} 
+                  className="h-28 bg-white rounded-2xl border border-gray-100 shadow-sm animate-pulse flex flex-col justify-between p-4"
+                  style={{ animationDelay: `${i * 100}ms` }}
+                >
+                  <div className="h-4 w-20 bg-gray-100 rounded" />
+                  <div className="h-8 w-16 bg-gray-200 rounded" />
+                </div>
+              ))}
+            </div>
+            {/* Main content area */}
+            <div 
+              className="h-80 bg-white rounded-2xl border border-gray-100 shadow-sm animate-pulse" 
+              style={{ animationDelay: '400ms' }} 
+            />
+          </main>
+        </div>
+        
+        {/* Bottom nav skeleton - mobile only */}
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-white border-t border-gray-200 flex items-center justify-around px-2 safe-area-bottom">
+          {[...Array(5)].map((_, i) => (
+            <div 
+              key={i} 
+              className="h-10 w-12 bg-gray-100 rounded-xl animate-pulse" 
+              style={{ animationDelay: `${i * 50}ms` }} 
+            />
+          ))}
+        </div>
+      </div>
     )
   }
 

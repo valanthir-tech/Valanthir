@@ -1,10 +1,10 @@
 /**
- * ManageRestro PWA - Mobile-Optimized Layout Example
+ * DineDex PWA - Mobile-Optimized Layout Example
  * 
  * This is a reference implementation showing how to transform
- * the desktop ManageRestro dashboard into a mobile-first PWA experience.
+ * the desktop DineDex dashboard into a mobile-first PWA experience.
  * 
- * Copy this structure to your actual ManageRestro pages.
+ * Copy this structure to your actual DineDex pages.
  */
 
 import React, { useState, useEffect } from 'react';
@@ -214,7 +214,7 @@ export const PWAInstallPrompt = () => {
       <div className="content">
         <div className="icon">🍽️</div>
         <div className="text">
-          <div className="title">Install ManageRestro</div>
+          <div className="title">Install DineDex</div>
           <div className="description">Access faster, work offline, get notifications</div>
         </div>
       </div>
@@ -347,7 +347,7 @@ export default function Dashboard() {
  * INTEGRATION STEPS:
  * 
  * 1. Import mobile-styles.css in your main CSS:
- *    @import './pwa/managerestro/mobile-styles.css';
+ *    @import './pwa/dinedex/mobile-styles.css';
  * 
  * 2. Replace your current layout with MobileLayout:
  *    <MobileLayout>

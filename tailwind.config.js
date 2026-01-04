@@ -24,7 +24,7 @@ export default {
           accent: '#F1DCFF',
           purple: '#9013FF',
         },
-        // ManageRestro inspired colors
+        // DineDex inspired colors
         red: {
           primary: '#DC0A20',
           dark: '#B70919',

@@ -64,8 +64,8 @@ Deno.serve(async (req) => {
 
     // Send email with OTP code using Resend
     const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')
-    const RESEND_FROM_EMAIL = Deno.env.get('RESEND_FROM_EMAIL') || 'ManageRestro <noreply@managerestro.com>'
-    const SITE_URL = Deno.env.get('SITE_URL') || 'https://managerestro.com'
+    const RESEND_FROM_EMAIL = Deno.env.get('RESEND_FROM_EMAIL') || 'DineDex <noreply@dinedex.com>'
+    const SITE_URL = Deno.env.get('SITE_URL') || 'https://dinedex.com'
     const ENVIRONMENT = Deno.env.get('ENVIRONMENT') || Deno.env.get('ENV') || 'production'
     
     let emailSent = false
@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Verify Your Email - ManageRestro</title>
+  <title>Verify Your Email - DineDex</title>
 </head>
 <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f9fafb;">
   <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #f9fafb;">
@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
           <tr>
             <td style="background: linear-gradient(135deg, #f97316 0%, #ef4444 100%); padding: 40px 30px; text-align: center;">
               <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 600; letter-spacing: -0.5px;">
-                Manage<span style="font-weight: 300;">Restro</span>
+                Dine<span style="font-weight: 300;">Dex</span>
               </h1>
             </td>
           </tr>
@@ -145,7 +145,7 @@ Deno.serve(async (req) => {
                 Need help? <a href="${SITE_URL}/contact" style="color: #f97316; text-decoration: none; font-weight: 500;">Contact Support</a>
               </p>
               <p style="margin: 0; color: #9ca3af; font-size: 12px;">
-                © ${new Date().getFullYear()} ManageRestro. All rights reserved.
+                © ${new Date().getFullYear()} DineDex. All rights reserved.
               </p>
               <p style="margin: 8px 0 0 0; color: #9ca3af; font-size: 11px;">
                 This is an automated email. Please do not reply.
@@ -169,7 +169,7 @@ Deno.serve(async (req) => {
           body: JSON.stringify({
             from: RESEND_FROM_EMAIL,
             to: [email],
-            subject: 'Verify Your Email - ManageRestro',
+            subject: 'Verify Your Email - DineDex',
             html: emailHtml,
             tags: [
               { name: 'category', value: 'authentication' },

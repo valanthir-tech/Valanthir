@@ -1,7 +1,7 @@
-// ManageRestro Owner Service Worker - Full Offline Support
-const CACHE_NAME = 'managerestro-owner-v1';
-const RUNTIME_CACHE = 'managerestro-runtime-v1';
-const DATA_CACHE = 'managerestro-data-v1';
+// DineDex Owner Service Worker - Full Offline Support
+const CACHE_NAME = 'dinedex-owner-v1';
+const RUNTIME_CACHE = 'dinedex-runtime-v1';
+const DATA_CACHE = 'dinedex-data-v1';
 
 const PRECACHE_URLS = [
   '/manage-restro/dashboard',
@@ -12,7 +12,7 @@ const PRECACHE_URLS = [
   '/manage-restro/staff',
   '/manage-restro/analytics',
   '/manage-restro/settings',
-  '/pwa/managerestro/offline.html'
+  '/pwa/dinedex/offline.html'
 ];
 
 // Install - cache app shell
@@ -34,7 +34,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames
-          .filter(name => name.startsWith('managerestro-'))
+          .filter(name => name.startsWith('dinedex-'))
           .filter(name => ![CACHE_NAME, RUNTIME_CACHE, DATA_CACHE].includes(name))
           .map(name => caches.delete(name))
       );
@@ -89,7 +89,7 @@ self.addEventListener('fetch', (event) => {
         return response;
       }).catch(() => {
         if (request.mode === 'navigate') {
-          return caches.match('/pwa/managerestro/offline.html');
+          return caches.match('/pwa/dinedex/offline.html');
         }
       });
     })
@@ -111,14 +111,14 @@ self.addEventListener('push', (event) => {
   const data = event.data ? event.data.json() : {};
   const options = {
     body: data.body || 'New notification',
-    icon: '/pwa/managerestro/icons/icon-192x192.svg',
+    icon: '/pwa/dinedex/icons/icon-192x192.svg',
     vibrate: [200, 100, 200],
     tag: data.tag || 'notification',
     data: data.data || {}
   };
 
   event.waitUntil(
-    self.registration.showNotification(data.title || 'ManageRestro', options)
+    self.registration.showNotification(data.title || 'DineDex', options)
   );
 });
 

@@ -158,8 +158,9 @@ const StaffDashboard = () => {
           }
         }
       } else {
-        // Try to get staff ID from localStorage and fetch role
-        const staffId = localStorage.getItem('staff_id')
+        // Try to get staff ID from sessionStorage (populated from JWT login)
+        const staffData = sessionStorage.getItem('staff_data')
+        const staffId = staffData ? JSON.parse(staffData)?.staff_id : null
         if (staffId) {
           try {
             const { data: staffData, error } = await supabase
@@ -213,7 +214,8 @@ const StaffDashboard = () => {
   
   const handleStaffLogout = useCallback(() => {
     try {
-      localStorage.removeItem('staff_id')
+      // Clear JWT token and all staff session data
+      localStorage.removeItem('staff_token')
       localStorage.removeItem('staff_restaurant_id')
       localStorage.removeItem('staff_session_expires')
       sessionStorage.removeItem('staff_data')

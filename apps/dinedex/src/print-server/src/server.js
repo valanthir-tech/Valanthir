@@ -81,7 +81,7 @@ const PORT = config.server.port;
 
 app.listen(PORT, () => {
   console.log('='.repeat(60));
-  console.log('ManageRestro Print Server');
+  console.log('DineDex Print Server');
   console.log('='.repeat(60));
   console.log(`Server running on port ${PORT}`);
   console.log(`Environment: ${config.server.env}`);

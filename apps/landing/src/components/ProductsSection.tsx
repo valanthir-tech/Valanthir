@@ -6,7 +6,7 @@ const ProductsSection = () => {
   
   const products = [
     {
-      id: 'manage-restro',
+      id: 'dinedex',
       name: 'DineDex',
       tagline: 'Smart Restaurant Management',
       headline: 'Revolutionary restaurant operations, built for efficiency',
@@ -153,7 +153,7 @@ const ProductsSection = () => {
             >
               {/* Left Side - iPhone Mockup */}
               <div className={`${index % 2 === 1 ? 'lg:order-2' : ''}`}>
-                {product.id === 'manage-restro' ? (
+                {product.id === 'dinedex' ? (
                   <img 
                     src={iphoneMockup}
                     alt={`${product.name} iPhone Mockup`}
@@ -182,7 +182,7 @@ const ProductsSection = () => {
                     {product.coreFeatures.map((feature, fIdx) => (
                       <div key={fIdx} className="flex gap-4">
                         <div className={`w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center ${
-                          product.id === 'manage-restro' ? 'bg-red-500/10' :
+                          product.id === 'dinedex' ? 'bg-red-500/10' :
                           product.id === 'ai-calling-agent' ? 'bg-blue-500/10' :
                           'bg-cyan-500/10'
                         }`}>

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, useCallback, ReactNode, useMemo } from 'react'
 import type { User, Session } from '@supabase/supabase-js'
 import supabase from '@/lib/supabase'
 import { 
@@ -9,6 +9,61 @@ import {
   onAuthStateChange 
 } from '@/lib/auth'
 import type { UserProfile, Restaurant, Staff, Role } from '@/lib/database.types'
+
+// ============================================================================
+// CACHE KEYS & HELPERS (Performance Optimization)
+// ============================================================================
+
+const AUTH_CACHE_KEY = 'dinedex_auth_cache'
+const CACHE_EXPIRY_MS = 24 * 60 * 60 * 1000 // 24 hours
+
+interface CachedAuthState {
+  userId: string
+  email: string | null
+  restaurantId: string | null
+  restaurantName: string | null
+  isStaff: boolean
+  timestamp: number
+}
+
+function getCachedAuthState(): CachedAuthState | null {
+  try {
+    const cached = localStorage.getItem(AUTH_CACHE_KEY)
+    if (!cached) return null
+    
+    const parsed: CachedAuthState = JSON.parse(cached)
+    
+    // Check if cache is expired
+    if (Date.now() - parsed.timestamp > CACHE_EXPIRY_MS) {
+      localStorage.removeItem(AUTH_CACHE_KEY)
+      return null
+    }
+    
+    return parsed
+  } catch {
+    return null
+  }
+}
+
+function setCachedAuthState(state: Omit<CachedAuthState, 'timestamp'>): void {
+  try {
+    const cacheData: CachedAuthState = {
+      ...state,
+      timestamp: Date.now()
+    }
+    localStorage.setItem(AUTH_CACHE_KEY, JSON.stringify(cacheData))
+  } catch {
+    // Silently fail if localStorage is not available
+  }
+}
+
+function clearCachedAuthState(): void {
+  try {
+    localStorage.removeItem(AUTH_CACHE_KEY)
+  } catch {
+    // Silently fail
+  }
+}
 
 // ============================================================================
 // TYPES
@@ -72,11 +127,17 @@ interface AuthProviderProps {
 }
 
 export function SupabaseAuthProvider({ children }: AuthProviderProps) {
+  // Get cached state for optimistic render (instant UI)
+  const cachedState = useMemo(() => getCachedAuthState(), [])
+  
   // Auth state
   const [user, setUser] = useState<User | null>(null)
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  
+  // Track if we have cached state for optimistic UI
+  const [hasOptimisticState] = useState(() => !!cachedState)
   
   // Context state
   const [currentRestaurant, setCurrentRestaurant] = useState<Restaurant | null>(null)
@@ -191,12 +252,21 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         console.error('Error fetching restaurant:', error)
         setCurrentRestaurant(null)
         setRestaurantLoaded(true)
+        clearCachedAuthState()
         return
       }
       
       if (data) {
         setCurrentRestaurant(data)
         setRestaurantLoaded(true)
+        // Cache for instant load next time
+        setCachedAuthState({
+          userId,
+          email: userEmail ?? null,
+          restaurantId: data.id,
+          restaurantName: data.name,
+          isStaff: false
+        })
         return
       }
       
@@ -205,17 +275,28 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         const newRestaurant = await createDefaultRestaurant(userId, userEmail, userName)
         if (newRestaurant) {
           setCurrentRestaurant(newRestaurant)
+          // Cache the new restaurant
+          setCachedAuthState({
+            userId,
+            email: userEmail,
+            restaurantId: newRestaurant.id,
+            restaurantName: newRestaurant.name,
+            isStaff: false
+          })
         } else {
           setCurrentRestaurant(null)
+          clearCachedAuthState()
         }
       } else {
         setCurrentRestaurant(null)
+        clearCachedAuthState()
       }
       setRestaurantLoaded(true)
     } catch (err) {
       console.error('Error in fetchRestaurant:', err)
       setCurrentRestaurant(null)
       setRestaurantLoaded(true)
+      clearCachedAuthState()
     }
   }, [createDefaultRestaurant])
 
@@ -362,13 +443,14 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         } else {
           // No session found after retries
           
-          // Check for staff login credentials in localStorage (for staff-portal logins)
-          const staffId = localStorage.getItem('staff_id')
+          // Check for JWT token in localStorage (for staff-portal logins)
+          // JWT tokens are cryptographically signed for security
+          const staffToken = localStorage.getItem('staff_token')
           const restaurantId = localStorage.getItem('staff_restaurant_id')
           
-          if (staffId && restaurantId) {
+          if (staffToken && restaurantId) {
             try {
-              // Use RPC to load staff session (bypasses RLS since staff has no Supabase Auth session)
+              // Use JWT-based RPC to load staff session (verifies token signature)
               interface StaffSessionResponse {
                 success: boolean
                 error?: string
@@ -392,10 +474,14 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
               }
               
               const { data: sessionData, error: sessionError } = await supabase
-                .rpc('get_staff_session', { p_staff_id: staffId })
+                .rpc('get_staff_session_from_jwt', { p_token: staffToken })
               
               if (sessionError) {
-                console.error('Error loading staff session via RPC:', sessionError)
+                console.error('Error loading staff session via JWT RPC:', sessionError)
+                // Clear invalid token
+                localStorage.removeItem('staff_token')
+                localStorage.removeItem('staff_restaurant_id')
+                localStorage.removeItem('staff_session_expires')
               } else {
                 const response = sessionData as unknown as StaffSessionResponse
                 
@@ -419,15 +505,15 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
                     setCurrentRestaurant(response.restaurant as Restaurant)
                   }
                 } else {
-                  console.error('Staff session RPC returned error:', response?.error)
+                  console.error('Staff JWT session RPC returned error:', response?.error)
                   // Clear invalid credentials
-                  localStorage.removeItem('staff_id')
+                  localStorage.removeItem('staff_token')
                   localStorage.removeItem('staff_restaurant_id')
                   localStorage.removeItem('staff_session_expires')
                 }
               }
             } catch (err) {
-              console.error('Error loading staff data from localStorage:', err)
+              console.error('Error loading staff data from JWT token:', err)
             }
           }
           
@@ -485,6 +571,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         setCurrentStaff(null)
         setRestaurantLoaded(true) // Reset loaded state
         setIsLoading(false)
+        clearCachedAuthState() // Clear cache on logout
       } else if (event === 'TOKEN_REFRESHED' && newSession) {
         setSession(newSession)
       }
@@ -499,10 +586,8 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
   // STAFF LOGIN SUPPORT (localStorage-based)
   // ============================================================================
   
-  // Load staff from localStorage when credentials are available (for staff-portal logins)
-  // IMPORTANT: This path does NOT rely on Supabase row-level access to `staff`.
-  // Instead, it uses the data we already stored in sessionStorage during staff login
-  // and combines it with the `get_staff_permissions` RPC.
+  // Load staff from localStorage when JWT token is available (for staff-portal logins)
+  // Uses JWT token for secure, cryptographically verified session
   useEffect(() => {
     const loadStaffFromStorage = async () => {
       // Skip if we already have a user session (owner login takes precedence)
@@ -511,10 +596,11 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
       // Skip if we already have currentStaff loaded
       if (currentStaff) return
 
-      const staffId = localStorage.getItem('staff_id')
+      // Use JWT token instead of plain staff_id
+      const staffToken = localStorage.getItem('staff_token')
       const restaurantId = localStorage.getItem('staff_restaurant_id')
 
-      if (!staffId || !restaurantId) {
+      if (!staffToken || !restaurantId) {
         // If no user session either, mark as loaded to prevent infinite loading
         if (!user) {
           setRestaurantLoaded(true)
@@ -538,7 +624,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
               role_name?: string
             }
 
-            if (parsed.staff_id === staffId && parsed.restaurant_id === restaurantId) {
+            if (parsed.restaurant_id === restaurantId) {
               baseStaff = {
                 id: parsed.staff_id,
                 restaurant_id: parsed.restaurant_id,
@@ -555,31 +641,72 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
           }
         }
 
-        // Always fetch effective permissions from RPC – this bypasses RLS on tables
+        // Get staff session from JWT token (verifies signature and returns staff data)
         let effectivePermissions: any = {}
+        let staffId: string | null = null
         try {
-          const { data: permData, error: permError } = await supabase
-            .rpc('get_staff_permissions', { p_staff_id: staffId })
+          // Use JWT to get verified staff session
+          const { data: rawSessionData, error: sessionError } = await supabase
+            .rpc('get_staff_session_from_jwt', { p_token: staffToken })
 
-          if (!permError && permData) {
-            effectivePermissions = permData
+          // Type assertion for RPC response
+          const sessionData = rawSessionData as unknown as {
+            success?: boolean
+            staff?: {
+              id: string
+              email: string
+              display_name: string
+              role_id: string
+              role?: { permissions: any }
+              permissions?: any
+            }
+          } | null
+
+          if (!sessionError && sessionData?.success && sessionData?.staff) {
+            staffId = sessionData.staff.id
+            // Use permissions from JWT-verified session
+            if (sessionData.staff.role?.permissions) {
+              effectivePermissions = sessionData.staff.role.permissions
+            } else if (sessionData.staff.permissions) {
+              effectivePermissions = sessionData.staff.permissions
+            }
+            // Update baseStaff with verified data
+            baseStaff = {
+              ...baseStaff,
+              id: sessionData.staff.id,
+              email: sessionData.staff.email,
+              display_name: sessionData.staff.display_name,
+              role_id: sessionData.staff.role_id,
+            }
           } else {
             if (import.meta.env.DEV) {
-              console.warn('[Staff Load] RPC get_staff_permissions failed, using empty permissions:', permError)
+              console.warn('[Staff Load] JWT session verification failed:', sessionError)
             }
-            effectivePermissions = { modules: {} }
+            // Token invalid - clear it
+            localStorage.removeItem('staff_token')
+            localStorage.removeItem('staff_restaurant_id')
+            localStorage.removeItem('staff_session_expires')
+            sessionStorage.removeItem('staff_data')
+            setRestaurantLoaded(true)
+            return
           }
         } catch (err) {
           if (import.meta.env.DEV) {
-            console.warn('[Staff Load] Error calling get_staff_permissions, using empty permissions:', err)
+            console.warn('[Staff Load] Error verifying JWT token:', err)
           }
-          effectivePermissions = { modules: {} }
+          // Token verification failed - clear it
+          localStorage.removeItem('staff_token')
+          localStorage.removeItem('staff_restaurant_id')
+          localStorage.removeItem('staff_session_expires')
+          sessionStorage.removeItem('staff_data')
+          setRestaurantLoaded(true)
+          return
         }
 
         // Construct minimal staff object for context
         const staffWithPermissions = {
           ...(baseStaff as Staff),
-          id: staffId,
+          id: staffId || baseStaff.id || '',
           restaurant_id: restaurantId,
           status: (baseStaff as any).status || 'active',
           role_id: baseStaff.role_id || (baseStaff as any).role_id || null,
@@ -655,7 +782,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
           setRestaurantLoaded(true)
         }
       } catch (err) {
-        console.error('[Staff Load] Error in localStorage-based staff load:', err)
+        console.error('[Staff Load] Error in JWT-based staff load:', err)
         setRestaurantLoaded(true)
       }
     }
@@ -665,7 +792,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
     
     // Also listen for storage events (when staff logs in from another tab/window)
     const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === 'staff_id' || e.key === 'staff_restaurant_id') {
+      if (e.key === 'staff_token' || e.key === 'staff_restaurant_id') {
         loadStaffFromStorage()
           }
         }
@@ -714,12 +841,12 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
     if (user && currentRestaurant) {
       fetchStaff(user.id, currentRestaurant.id, user.email)
     } else {
-      // If no currentRestaurant but we have user, check localStorage for staff
+      // If no currentRestaurant but we have user, check localStorage for staff session
       if (user && !currentRestaurant) {
         const staffRestaurantId = localStorage.getItem('staff_restaurant_id')
-        const staffId = localStorage.getItem('staff_id')
+        const staffToken = localStorage.getItem('staff_token')
         
-        if (staffRestaurantId && staffId) {
+        if (staffRestaurantId && staffToken) {
           // Load staff directly and set restaurant
           fetchStaff(user.id, staffRestaurantId, user.email).then(() => {
             // Also set current restaurant if not set
@@ -769,6 +896,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
   }
 
   const handleSignOut = async () => {
+    clearCachedAuthState() // Clear cache first for instant UI response
     await authSignOut()
   }
 
@@ -797,27 +925,35 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         return
       }
 
-      // For pure staff-portal sessions (no Supabase user), reuse the
-      // RPC-based path using the stored staff_id
-      const staffId = localStorage.getItem('staff_id')
-      if (!staffId || !currentStaff) return
+      // For pure staff-portal sessions (no Supabase user), use JWT token
+      const staffToken = localStorage.getItem('staff_token')
+      if (!staffToken || !currentStaff) return
 
       let effectivePermissions: any = {}
       try {
-        const { data: permData, error: permError } = await supabase
-          .rpc('get_staff_permissions', { p_staff_id: staffId })
+        const { data: rawSessionData, error: sessionError } = await supabase
+          .rpc('get_staff_session_from_jwt', { p_token: staffToken })
 
-        if (!permError && permData) {
-          effectivePermissions = permData
+        // Type assertion for RPC response
+        const sessionData = rawSessionData as unknown as {
+          success?: boolean
+          staff?: {
+            role?: { permissions: any }
+            permissions?: any
+          }
+        } | null
+
+        if (!sessionError && sessionData?.success && sessionData?.staff) {
+          effectivePermissions = sessionData.staff.role?.permissions || sessionData.staff.permissions || {}
         } else {
           if (import.meta.env.DEV) {
-            console.warn('[Auth] refreshStaffPermissions: RPC failed, keeping existing permissions')
+            console.warn('[Auth] refreshStaffPermissions: JWT RPC failed, keeping existing permissions')
           }
           effectivePermissions = currentStaff.role.permissions || { modules: {} }
         }
       } catch (err) {
         if (import.meta.env.DEV) {
-          console.warn('[Auth] refreshStaffPermissions: error calling get_staff_permissions, keeping existing permissions', err)
+          console.warn('[Auth] refreshStaffPermissions: error calling get_staff_session_from_jwt, keeping existing permissions', err)
         }
         effectivePermissions = currentStaff.role.permissions || { modules: {} }
       }
@@ -948,13 +1084,14 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
     user,
     session,
     profile,
-    isLoading,
+    // Show as not loading if we have cached state (optimistic render)
+    isLoading: hasOptimisticState ? false : isLoading,
     // Staff login doesn't create a Supabase user session, but they're still authenticated
-    isAuthenticated: !!user || !!currentStaff,
+    isAuthenticated: !!user || !!currentStaff || hasOptimisticState,
     
     currentRestaurant,
     currentStaff,
-    restaurantLoaded,
+    restaurantLoaded: hasOptimisticState ? true : restaurantLoaded,
     
     signInWithEmail: handleSignInWithEmail,
     signUpWithEmail: handleSignUpWithEmail,

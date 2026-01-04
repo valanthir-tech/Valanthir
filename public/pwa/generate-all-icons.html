@@ -137,17 +137,17 @@
     <h1>🎨 PWA Icon Generator</h1>
     <p class="subtitle">Generate product-specific icons for all Valanthir products</p>
     
-    <!-- ManageRestro -->
+    <!-- DineDex -->
     <div class="product-card">
       <div class="product-header">
-        <h2>🍽️ ManageRestro</h2>
+        <h2>🍽️ DineDex</h2>
         <span class="color-badge" style="background: #10b981;">Emerald Green</span>
       </div>
-      <div class="grid" id="managerestro-grid"></div>
+      <div class="grid" id="dinedex-grid"></div>
       <div class="btn-group">
-        <button onclick="generateProductIcons('managerestro')">Download All Icons</button>
-        <button class="btn-secondary" onclick="generateSingleIcon('managerestro', 192)">192x192 Only</button>
-        <button class="btn-secondary" onclick="generateSingleIcon('managerestro', 512)">512x512 Only</button>
+        <button onclick="generateProductIcons('dinedex')">Download All Icons</button>
+        <button class="btn-secondary" onclick="generateSingleIcon('dinedex', 192)">192x192 Only</button>
+        <button class="btn-secondary" onclick="generateSingleIcon('dinedex', 512)">512x512 Only</button>
       </div>
     </div>
 
@@ -210,7 +210,7 @@
     <div class="instructions">
       <h3>📝 Where to Place Icons</h3>
       <ol>
-        <li><strong>ManageRestro:</strong> <code>pwa/managerestro/icons/</code></li>
+        <li><strong>DineDex:</strong> <code>pwa/dinedex/icons/</code></li>
         <li><strong>InventorIQ:</strong> <code>pwa/inventoriq/icons/</code></li>
         <li><strong>ClientConnect:</strong> <code>pwa/clientconnect/icons/</code></li>
         <li><strong>SuperAdmin:</strong> <code>pwa/admin/icons/</code></li>
@@ -227,10 +227,10 @@
     const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
     
     const products = {
-      managerestro: {
+      dinedex: {
         colors: ['#10b981', '#059669'],
-        letter: 'M',
-        name: 'ManageRestro'
+        letter: 'D',
+        name: 'DineDex'
       },
       inventoriq: {
         colors: ['#3b82f6', '#2563eb'],

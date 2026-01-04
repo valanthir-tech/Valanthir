@@ -368,84 +368,63 @@ export function useOrders({ restaurantId, autoFetch = false }: UseOrdersOptions)
   }, [])
 
   // ============================================================================
-  // UPDATE ORDER STATUS
+  // UPDATE ORDER STATUS (Uses RPC for cascading updates to KOT, items, tables)
   // ============================================================================
 
   const updateOrderStatus = useCallback(async (
     orderId: string,
     status: OrderStatus
   ): Promise<boolean> => {
-    const timestamps: Partial<OrderUpdate> = { status }
+    setIsLoading(true)
+    setError(null)
 
-    // Add appropriate timestamp
-    const now = new Date().toISOString()
-    switch (status) {
-      case 'preparing':
-        timestamps.preparing_at = now
-        break
-      case 'ready':
-        timestamps.ready_at = now
-        break
-      case 'completed':
-        timestamps.completed_at = now
-        break
-      case 'cancelled':
-        timestamps.cancelled_at = now
-        break
-    }
+    try {
+      // Get staff_id and user_id for audit trail
+      const staffId = currentStaff?.id || undefined
+      const userId = user?.id || undefined
 
-    const result = await updateOrder(orderId, timestamps)
-
-    // If order status becomes 'preparing', update associated KOTs to 'preparing'
-    if (status === 'preparing') {
-      const { data: kots, error: kotFetchError } = await supabase
-        .from('kot')
-        .select('id, status')
-        .eq('order_id', orderId)
-
-      if (kotFetchError) {
-        console.error('Error fetching KOTs for order status update:', kotFetchError)
-      } else if (kots && kots.length > 0) {
-        const kotsToUpdate = kots.filter(k => 
-          k.status !== 'preparing' && 
-          k.status !== 'completed' && 
-          k.status !== 'served' && 
-          k.status !== 'cancelled'
-        )
-        if (kotsToUpdate.length > 0) {
-          const { error: kotUpdateError } = await supabase
-            .from('kot')
-            .update({ 
-              status: 'preparing', 
-              started_at: now 
-            })
-            .in('id', kotsToUpdate.map(k => k.id))
-
-          if (kotUpdateError) {
-            console.error('Error updating KOT status to preparing:', kotUpdateError)
-          }
-        }
-      }
-    }
-
-    // If order is completed, update table status to available
-    if (status === 'completed') {
-      const { data: order } = await supabase
-        .from('orders')
-        .select('table_id, order_type')
-        .eq('id', orderId)
+      // Call RPC function for cascading status updates
+      const { data: rpcResult, error: rpcError } = await supabase
+        .rpc('update_order_status', {
+          p_order_id: orderId,
+          p_status: status,
+          p_staff_id: staffId,
+          p_user_id: userId,
+        })
         .single()
 
-      if (order && order.table_id && order.order_type === 'dine_in') {
-        await supabase
-          .from('tables')
-          .update({ status: 'available' })
-          .eq('id', order.table_id)
+      if (rpcError) {
+        console.error('[useOrders] RPC error updating order status:', rpcError)
+        throw rpcError
       }
-    }
 
-    return result !== null
-  }, [updateOrder])
+      interface UpdateStatusResult {
+        success: boolean
+        error?: string
+        order?: any
+      }
+      
+      const result = rpcResult as unknown as UpdateStatusResult
+
+      if (!result || !result.success) {
+        const errorMsg = result?.error || 'Failed to update order status'
+        console.error('[useOrders] Order status update failed:', errorMsg)
+        throw new Error(errorMsg)
+      }
+
+      // Refresh orders to get latest state
+      await fetchOrders()
+
+      return true
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to update order status'
+      setError(message)
+      console.error('[useOrders] Error updating order status:', err)
+      return false
+    } finally {
+      setIsLoading(false)
+    }
+  }, [currentStaff, user, fetchOrders])
 
   // ============================================================================
   // RECALCULATE ORDER TOTALS
@@ -1298,7 +1277,7 @@ export function useOrders({ restaurantId, autoFetch = false }: UseOrdersOptions)
   }, [restaurantId])
 
   // ============================================================================
-  // CONFIRM QR ORDER (Send KOT to Kitchen)
+  // CONFIRM QR ORDER (Send KOT to Kitchen - Uses RPC for atomic updates)
   // ============================================================================
 
   const confirmQROrder = useCallback(async (
@@ -1309,60 +1288,52 @@ export function useOrders({ restaurantId, autoFetch = false }: UseOrdersOptions)
     setError(null)
 
     try {
-      // Find pending KOT for this order
-      const { data: kots, error: kotFetchError } = await supabase
-        .from('kot')
-        .select('id, status')
-        .eq('order_id', orderId)
-        .eq('status', 'pending')
+      // Get staff_id and user_id for audit trail
+      const effectiveStaffId = staffId || currentStaff?.id || undefined
+      const userId = user?.id || undefined
 
-      if (kotFetchError) throw kotFetchError
+      // Call RPC function for atomic QR order confirmation
+      const { data: rpcResult, error: rpcError } = await supabase
+        .rpc('confirm_qr_order', {
+          p_order_id: orderId,
+          p_staff_id: effectiveStaffId,
+          p_user_id: userId,
+        })
+        .single()
 
-      if (!kots || kots.length === 0) {
-        setError('No pending KOT found for this order')
+      if (rpcError) {
+        console.error('[useOrders] RPC error confirming QR order:', rpcError)
+        throw rpcError
+      }
+
+      interface ConfirmQROrderResult {
+        success: boolean
+        error?: string
+        order?: any
+      }
+      
+      const result = rpcResult as unknown as ConfirmQROrderResult
+
+      if (!result || !result.success) {
+        const errorMsg = result?.error || 'Failed to confirm QR order'
+        console.error('[useOrders] QR order confirmation failed:', errorMsg)
+        setError(errorMsg)
         return false
       }
 
-      const now = new Date().toISOString()
-
-      // Update all pending KOTs to sent_to_kitchen
-      const { error: kotUpdateError } = await supabase
-        .from('kot')
-        .update({
-          status: 'sent_to_kitchen',
-          sent_to_kitchen_at: now,
-        })
-        .in('id', kots.map(k => k.id))
-
-      if (kotUpdateError) throw kotUpdateError
-
-      // Update order items status
-      const { error: itemsUpdateError } = await supabase
-        .from('order_items')
-        .update({
-          status: 'sent',
-          sent_to_kitchen_at: now,
-        })
-        .eq('order_id', orderId)
-        .eq('status', 'pending')
-
-      if (itemsUpdateError) {
-        console.error('Failed to update order items:', itemsUpdateError)
-        // Don't throw - KOT update succeeded
-      }
-
-      // Refresh orders
+      // Refresh orders to get latest state
       await fetchOrders()
 
       return true
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to confirm QR order'
       setError(message)
+      console.error('[useOrders] Error confirming QR order:', err)
       return false
     } finally {
       setIsLoading(false)
     }
-  }, [fetchOrders, restaurantId])
+  }, [fetchOrders, currentStaff, user])
 
   // ============================================================================
   // RETURN

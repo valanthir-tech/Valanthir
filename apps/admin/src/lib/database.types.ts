@@ -3650,6 +3650,23 @@ export type Database = {
         }
         Returns: string
       }
+      // Staff Portal JWT Functions
+      staff_login_with_jwt: {
+        Args: {
+          p_email: string
+          p_pin: string
+          p_ip_address?: string
+        }
+        Returns: Json
+      }
+      verify_staff_jwt: {
+        Args: { p_token: string }
+        Returns: Json
+      }
+      get_staff_session_from_jwt: {
+        Args: { p_token: string }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

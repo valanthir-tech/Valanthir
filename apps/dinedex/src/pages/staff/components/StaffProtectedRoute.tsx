@@ -34,18 +34,19 @@ export default function StaffProtectedRoute({
     )
   }
 
-  // For staff login, we don't require a Supabase user session
-  // Check if we have staff credentials in localStorage
-  const staffId = localStorage.getItem('staff_id')
+  // For staff login, we use JWT tokens for secure authentication
+  // Check if we have JWT token in localStorage (replaces plain staff_id)
+  const staffToken = localStorage.getItem('staff_token')
   const restaurantId = localStorage.getItem('staff_restaurant_id')
   const sessionExpires = localStorage.getItem('staff_session_expires')
   
-  // Check session expiry for staff login
-  if (staffId && sessionExpires) {
+  // Check session expiry for staff login (client-side check for UX)
+  // Note: JWT token has its own expiry verified server-side
+  if (staffToken && sessionExpires) {
     const expiresAt = parseInt(sessionExpires, 10)
     if (Date.now() > expiresAt) {
       // Session expired - clear credentials and redirect
-      localStorage.removeItem('staff_id')
+      localStorage.removeItem('staff_token')
       localStorage.removeItem('staff_restaurant_id')
       localStorage.removeItem('staff_session_expires')
       sessionStorage.removeItem('staff_data')
@@ -53,14 +54,14 @@ export default function StaffProtectedRoute({
     }
   }
 
-  // Not authenticated (no user session AND no localStorage staff AND no currentStaff)
-  if (!user && !staffId && !currentStaff && !contextLoading) {
+  // Not authenticated (no user session AND no JWT token AND no currentStaff)
+  if (!user && !staffToken && !currentStaff && !contextLoading) {
     return <Navigate to="/dinedex/staff-login" replace />
   }
 
-  // Not a staff member (no staff record and no credentials)
-  // Allow access if we have credentials even if staff is still loading
-  if (!currentStaff && !staffId && !contextLoading) {
+  // Not a staff member (no staff record and no JWT token)
+  // Allow access if we have token even if staff is still loading
+  if (!currentStaff && !staffToken && !contextLoading) {
     return <Navigate to="/dinedex/staff-login" replace />
   }
 

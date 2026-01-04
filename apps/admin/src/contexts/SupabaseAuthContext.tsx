@@ -382,16 +382,16 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
     loadRestaurants()
   }, [currentOrganization, fetchRestaurants])
 
-  // Load staff data from localStorage if staff credentials exist but currentStaff is not loaded
-  // This allows staff to access portal even if Supabase session isn't created yet (e.g., email confirmation pending)
+  // Load staff data from localStorage if staff JWT token exists but currentStaff is not loaded
+  // This allows staff to access portal with secure JWT-based authentication
   useEffect(() => {
     const loadStaffFromLocalStorage = async () => {
       // Load if we have localStorage credentials but no currentStaff yet
       if (!currentStaff) {
         const staffRestaurantId = localStorage.getItem('staff_restaurant_id')
-        const staffId = localStorage.getItem('staff_id')
+        const staffToken = localStorage.getItem('staff_token')
         
-        if (staffRestaurantId && staffId) {
+        if (staffRestaurantId && staffToken) {
           try {
             // Load staff record - try by user_id first if user exists, otherwise by id
             let staffData = null
@@ -414,21 +414,39 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
               staffError = result.error
             }
             
-            // If not found by user_id, try by staff id
+            // If not found by user_id, try using JWT session
             if (!staffData) {
-              const result = await supabase
-                .from('staff')
-                .select(`
-                  *,
-                  role:roles(*)
-                `)
-                .eq('id', staffId)
-                .eq('restaurant_id', staffRestaurantId)
-                .eq('status', 'active')
-                .maybeSingle()
+              // Use JWT to get verified staff session
+              const { data: rawSessionData, error: sessionError } = await supabase
+                .rpc('get_staff_session_from_jwt', { p_token: staffToken })
               
-              staffData = result.data
-              staffError = result.error
+              // Type assertion for RPC response
+              const sessionData = rawSessionData as unknown as {
+                success?: boolean
+                staff?: {
+                  id: string
+                  email: string
+                  display_name: string
+                  restaurant_id: string
+                  role_id: string
+                  role: any
+                }
+              } | null
+
+              if (!sessionError && sessionData?.success && sessionData?.staff) {
+                // Build staff data from JWT session
+                staffData = {
+                  id: sessionData.staff.id,
+                  email: sessionData.staff.email,
+                  display_name: sessionData.staff.display_name,
+                  restaurant_id: sessionData.staff.restaurant_id,
+                  role_id: sessionData.staff.role_id,
+                  status: 'active',
+                  role: sessionData.staff.role
+                }
+              } else {
+                staffError = sessionError
+              }
             }
             
             if (staffData && staffData.role) {
@@ -448,10 +466,14 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
                 }
               }
             } else if (staffError) {
-              console.error('Error loading staff from localStorage:', staffError)
+              console.error('Error loading staff from JWT token:', staffError)
+              // Clear invalid credentials
+              localStorage.removeItem('staff_token')
+              localStorage.removeItem('staff_restaurant_id')
+              localStorage.removeItem('staff_session_expires')
             }
           } catch (error) {
-            console.error('Error loading staff from localStorage:', error)
+            console.error('Error loading staff from JWT token:', error)
           }
         }
       }
@@ -488,9 +510,9 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
       // If no currentRestaurant but we have user, check localStorage for staff
       if (user && !currentRestaurant) {
         const staffRestaurantId = localStorage.getItem('staff_restaurant_id')
-        const staffId = localStorage.getItem('staff_id')
+        const staffToken = localStorage.getItem('staff_token')
         
-        if (staffRestaurantId && staffId) {
+        if (staffRestaurantId && staffToken) {
           // Load staff directly and set restaurant
           fetchStaff(user.id, staffRestaurantId, user.email).then(() => {
             // Also set current restaurant if not set
@@ -517,28 +539,29 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
   // Also check for staff session from localStorage (for staff login) - independent of currentRestaurant
   useEffect(() => {
     const staffRestaurantId = localStorage.getItem('staff_restaurant_id')
-    const staffId = localStorage.getItem('staff_id')
+    const staffToken = localStorage.getItem('staff_token')
     
-    // If we have staff credentials but no currentStaff, load it
-    if (staffRestaurantId && staffId && !currentStaff) {
+    // If we have staff JWT token but no currentStaff, load it
+    if (staffRestaurantId && staffToken && !currentStaff) {
       if (user?.id) {
         // User exists, fetch staff by user_id
         fetchStaff(user.id, staffRestaurantId, user.email)
       } else {
-        // No user yet, but we have staff credentials - load by staff id
+        // No user yet, but we have staff JWT token - verify and load
         supabase
-          .from('staff')
-          .select(`
-            *,
-            role:roles(*)
-          `)
-          .eq('id', staffId)
-          .eq('restaurant_id', staffRestaurantId)
-          .eq('status', 'active')
-          .maybeSingle()
-          .then(({ data: staffData }: { data: any }) => {
-            if (staffData && staffData.role) {
-              setCurrentStaff(staffData as Staff & { role: Role })
+          .rpc('get_staff_session_from_jwt', { p_token: staffToken })
+          .then(({ data: sessionData, error: sessionError }: { data: any, error: any }) => {
+            if (!sessionError && sessionData?.success && sessionData?.staff) {
+              const staffWithRole = {
+                id: sessionData.staff.id,
+                email: sessionData.staff.email,
+                display_name: sessionData.staff.display_name,
+                restaurant_id: sessionData.staff.restaurant_id,
+                role_id: sessionData.staff.role_id,
+                status: 'active',
+                role: sessionData.staff.role
+              } as unknown as Staff & { role: Role }
+              setCurrentStaff(staffWithRole)
               // Also set restaurant
               supabase
                 .from('restaurants')
