@@ -135,7 +135,7 @@ export function useCreateRestaurant() {
             { module: 'finance', actions: { view: true, create: true, edit: true, delete: true } },
             { module: 'settings', actions: { view: true, create: true, edit: true, delete: true } },
           ],
-          is_system_role: true
+          is_system: true
         })
         .select()
         .single()
@@ -149,11 +149,10 @@ export function useCreateRestaurant() {
           restaurant_id: restaurant.id,
           user_id: userId,
           role_id: ownerRole.id,
-          name: (await supabase.auth.getUser()).data.user?.user_metadata?.full_name || 'Owner',
+          display_name: (await supabase.auth.getUser()).data.user?.user_metadata?.full_name || 'Owner',
           email: (await supabase.auth.getUser()).data.user?.email || '',
           phone: data.phone,
-          status: 'active',
-          is_owner: true
+          status: 'active'
         })
 
       if (staffError) throw staffError

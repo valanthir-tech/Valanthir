@@ -121,7 +121,6 @@ export function usePayments({ restaurantId }: UsePaymentsOptions) {
         p_notes: paymentData.notes || undefined,
         p_staff_id: receivedByStaffId || undefined,
         p_user_id: userId || undefined,
-        p_tip_amount: undefined,
         p_mark_order_completed: paymentData.markOrderCompleted ?? true, // Default to completing order
       })
 

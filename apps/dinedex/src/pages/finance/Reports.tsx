@@ -3,6 +3,7 @@ import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState, Loader } fro
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useToast } from '@/contexts/ToastContext'
 import { useOrders, useExpenses, useTransactions } from '@/hooks/api'
+import { usePurchaseInvoices } from '@/hooks/api/usePurchaseInvoices'
 
 const Reports = () => {
   const { currentRestaurant } = useSupabaseAuth()
@@ -12,6 +13,10 @@ const Reports = () => {
     autoFetch: false
   })
   const { expenses, fetchExpenses, isLoading: expensesLoading } = useExpenses({
+    restaurantId: currentRestaurant?.id || '',
+    autoFetch: false
+  })
+  const { invoices: purchaseInvoices, fetchInvoices, isLoading: purchasesLoading } = usePurchaseInvoices({
     restaurantId: currentRestaurant?.id || '',
     autoFetch: false
   })
@@ -74,10 +79,11 @@ const Reports = () => {
       fetchOrders()
       fetchExpenses()
       fetchTransactions()
+      fetchInvoices()
     }
-  }, [currentRestaurant?.id, dateRange, fetchOrders, fetchExpenses, fetchTransactions])
+  }, [currentRestaurant?.id, dateRange, fetchOrders, fetchExpenses, fetchTransactions, fetchInvoices])
 
-  const isLoading = ordersLoading || expensesLoading || transactionsLoading
+  const isLoading = ordersLoading || expensesLoading || transactionsLoading || purchasesLoading
 
   // Filter and calculate sales data using TRANSACTIONS (accurate revenue tracking)
   const salesData = useMemo(() => {
@@ -188,6 +194,21 @@ const Reports = () => {
       return expenseDate >= startDate && expenseDate <= endDate
     })
 
+    const filteredPurchaseInvoices = purchaseInvoices.filter(inv => {
+      const invDate = new Date(inv.invoice_date)
+      return invDate >= startDate && invDate <= endDate
+    })
+
+    const purchaseTotals = filteredPurchaseInvoices.reduce(
+      (acc, inv) => {
+        acc.tax += inv.tax_amount || 0
+        acc.total += inv.total_amount || 0
+        acc.count += 1
+        return acc
+      },
+      { tax: 0, total: 0, count: 0 }
+    )
+
     const categoryBreakdown = Object.entries(categoryStats)
       .map(([category, amount]) => ({
         category,
@@ -199,9 +220,12 @@ const Reports = () => {
     return {
       totalExpenses,
       categoryBreakdown,
-      expenseCount: filteredExpenseTransactions.length // Count from transactions (paid expenses)
+      expenseCount: filteredExpenseTransactions.length, // Count from transactions (paid expenses)
+      purchaseTax: purchaseTotals.tax,
+      purchaseTotal: purchaseTotals.total,
+      purchaseCount: purchaseTotals.count
     }
-  }, [transactions, expenses, dateRange])
+  }, [transactions, expenses, purchaseInvoices, dateRange])
 
   // Calculate profit/loss
   const profitLoss = useMemo(() => {
@@ -526,7 +550,7 @@ const Reports = () => {
             {selectedReport === 'expenses' && (
               <div className="space-y-6">
                 {/* Summary Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <StatsCard
                     icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>}
                     label="Total Expenses"
@@ -544,6 +568,14 @@ const Reports = () => {
                     label="Categories"
                     value={expenseData.categoryBreakdown.length.toString()}
                     iconBg="bg-gradient-to-br from-blue-500 to-indigo-600"
+                  />
+                  <StatsCard
+                    icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 14l6-6m0 0h-3m3 0v3" /></svg>}
+                    label="Input VAT (Purchases)"
+                    value={`Rs. ${expenseData.purchaseTax.toLocaleString()}`}
+                    trend="VAT Credit"
+                    trendType="neutral"
+                    iconBg="bg-gradient-to-br from-teal-500 to-cyan-600"
                   />
                 </div>
 

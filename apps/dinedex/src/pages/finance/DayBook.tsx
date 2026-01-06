@@ -3,6 +3,8 @@ import { PageHeader, StatsCard, ActionButton, EmptyState, Loader } from '@/compo
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useToast } from '@/contexts/ToastContext'
 import { useOrders, useExpenses } from '@/hooks/api'
+import { useReceipts } from '@/hooks/api/useReceipts'
+import { usePurchaseInvoices } from '@/hooks/api/usePurchaseInvoices'
 
 interface DayBookEntry {
   id: string
@@ -25,6 +27,14 @@ const DayBook = () => {
     restaurantId: currentRestaurant?.id || '',
     autoFetch: false
   })
+  const { receipts, fetchReceipts, isLoading: receiptsLoading } = useReceipts({
+    restaurantId: currentRestaurant?.id || '',
+    autoFetch: false
+  })
+  const { invoices: purchaseInvoices, fetchInvoices, isLoading: purchasesLoading } = usePurchaseInvoices({
+    restaurantId: currentRestaurant?.id || '',
+    autoFetch: false
+  })
 
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0])
   const [selectedAccount, setSelectedAccount] = useState('all')
@@ -33,10 +43,12 @@ const DayBook = () => {
     if (currentRestaurant?.id) {
       fetchOrders()
       fetchExpenses()
+      fetchReceipts()
+      fetchInvoices()
     }
-  }, [currentRestaurant?.id, fetchOrders, fetchExpenses])
+  }, [currentRestaurant?.id, fetchOrders, fetchExpenses, fetchReceipts, fetchInvoices])
 
-  const isLoading = ordersLoading || expensesLoading
+  const isLoading = ordersLoading || expensesLoading || receiptsLoading || purchasesLoading
 
   // Process day book entries
   const dayBookData = useMemo(() => {
@@ -44,8 +56,17 @@ const DayBook = () => {
     const startOfDay = new Date(selectedDateObj.setHours(0, 0, 0, 0))
     const endOfDay = new Date(selectedDateObj.setHours(23, 59, 59, 999))
 
+    const normalizeAccount = (method?: string | null) => {
+      if (!method) return 'Cash'
+      const m = method.toLowerCase()
+      if (m.includes('cash')) return 'Cash'
+      if (['bank', 'transfer'].some(k => m.includes(k))) return 'Bank Account'
+      if (['card', 'fonepay', 'esewa', 'khalti'].some(k => m.includes(k))) return 'Payment Gateway'
+      return 'Counter'
+    }
+
     // Receipts from sales
-    const receipts: DayBookEntry[] = orders
+    const orderReceipts: DayBookEntry[] = orders
       .filter(order => {
         const orderDate = new Date((order as any).created_at)
         return orderDate >= startOfDay && orderDate <= endOfDay && (order as any).status === 'completed'
@@ -56,12 +77,30 @@ const DayBook = () => {
           id: orderData.id,
           type: 'receipt' as const,
           category: 'Sales',
-          account: orderData.order_type || 'Dine-in',
+          account: normalizeAccount(orderData.order_type),
           amount: orderData.total_amount || 0,
           date: orderData.created_at,
           description: `Order #${orderData.id.slice(0, 8)} - ${orderData.order_type}`
         }
       })
+
+    // Payment in/out receipts (finance)
+    const financeReceipts = receiptsLoading
+      ? []
+      : receipts
+          .filter(rc => {
+            const rcDate = new Date(rc.receipt_date)
+            return rcDate >= startOfDay && rcDate <= endOfDay && rc.status === 'completed'
+          })
+          .map(rc => ({
+            id: rc.id,
+            type: rc.receipt_type === 'payment_out' ? 'payment' : 'receipt',
+            category: rc.receipt_type === 'payment_out' ? 'Payment' : 'Receipt',
+            account: normalizeAccount(rc.payment_method),
+            amount: rc.amount,
+            date: rc.receipt_date,
+            description: rc.description || rc.party_name || rc.receipt_number
+          }))
 
     // Payments from expenses
     const payments: DayBookEntry[] = expenses
@@ -79,7 +118,23 @@ const DayBook = () => {
         description: expense.description
       }))
 
-    const allEntries = [...receipts, ...payments].sort((a, b) => 
+    // Payments from purchase invoices (only paid portion)
+    const purchasePayments: DayBookEntry[] = purchaseInvoices
+      .filter(inv => {
+        const invDate = new Date(inv.invoice_date)
+        return invDate >= startOfDay && invDate <= endOfDay && inv.paid_amount > 0
+      })
+      .map(inv => ({
+        id: inv.id,
+        type: 'payment' as const,
+        category: 'Purchase',
+        account: 'Bank Account',
+        amount: inv.paid_amount,
+        date: inv.invoice_date,
+        description: `Purchase ${inv.invoice_number || inv.supplier_name}`
+      }))
+
+    const allEntries = [...orderReceipts, ...financeReceipts, ...payments, ...purchasePayments].sort((a, b) => 
       new Date(b.date).getTime() - new Date(a.date).getTime()
     )
 

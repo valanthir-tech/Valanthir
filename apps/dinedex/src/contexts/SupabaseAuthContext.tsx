@@ -205,7 +205,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
             { module: 'finance', actions: { view: true, create: true, edit: true, delete: true } },
             { module: 'settings', actions: { view: true, create: true, edit: true, delete: true } },
           ],
-          is_system_role: true
+          is_system: true
         })
         .select()
         .single()
@@ -223,10 +223,9 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
             restaurant_id: restaurant.id,
             user_id: userId,
             role_id: ownerRole.id,
-            name: userName || 'Owner',
+            display_name: userName || 'Owner',
             email: userEmail,
-            status: 'active',
-            is_owner: true
+            status: 'active'
           })
       }
 

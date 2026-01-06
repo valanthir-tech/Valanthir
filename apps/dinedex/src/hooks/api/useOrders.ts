@@ -14,7 +14,7 @@ import type {
 // TYPES
 // ============================================================================
 
-interface OrderWithItems extends Order {
+export interface OrderWithItems extends Order {
   order_items: OrderItem[]
   table?: { table_number: number; name: string | null } | null
   customer?: { name: string; phone: string | null } | null

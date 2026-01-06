@@ -118,8 +118,7 @@ export function usePayments({ restaurantId }: UseOrdersOptions) {
         p_order_id: paymentData.orderId,
         p_payment_method: dbPaymentMethod,
         p_amount: paymentData.amount,
-        p_staff_id: receivedByStaffId || undefined,
-        p_tip_amount: undefined
+        p_staff_id: receivedByStaffId || undefined
       })
 
       if (rpcError) {

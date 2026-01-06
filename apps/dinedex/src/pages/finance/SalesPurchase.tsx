@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
-import { useOrders } from '@/hooks/api/useOrders'
-import { useExpenses } from '@/hooks/api/useExpenses'
-import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState } from '@/components/ui'
+import { useOrders, type OrderWithItems } from '@/hooks/api/useOrders'
+import { usePurchaseInvoices, type PurchaseInvoice } from '@/hooks/api/usePurchaseInvoices'
+import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState, Loader } from '@/components/ui'
 import { FilterBar, FilterSearch, FilterSelect } from '@/components/ui/FilterBar'
 
 interface Invoice {
@@ -39,90 +39,139 @@ interface InvoiceItem {
 
 export default function SalesPurchase() {
   const { currentRestaurant, user } = useSupabaseAuth()
-  const { orders } = useOrders({ restaurantId: currentRestaurant?.id || '', autoFetch: true })
-  const { expenses } = useExpenses({ restaurantId: currentRestaurant?.id || '', autoFetch: true })
+  const {
+    orders,
+    isLoading: ordersLoading
+  } = useOrders({ restaurantId: currentRestaurant?.id || '', autoFetch: true })
+  const {
+    invoices: purchaseInvoices,
+    isLoading: purchasesLoading
+  } = usePurchaseInvoices({ restaurantId: currentRestaurant?.id || '', autoFetch: true })
 
   const [activeTab, setActiveTab] = useState<'sale' | 'purchase'>('sale')
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('all')
   const [showInvoiceModal, setShowInvoiceModal] = useState(false)
 
-  // Mock data - Replace with actual API calls
-  const mockInvoices: Invoice[] = [
-    {
-      id: '1',
-      type: 'sale',
-      invoiceNo: 'INV-2024-001',
-      date: new Date().toISOString().split('T')[0],
-      partyName: 'Walk-in Customer',
-      partyPhone: '9876543210',
-      items: [
-        { id: '1', name: 'Chicken Momo', quantity: 2, unit: 'plate', rate: 180, amount: 360, taxRate: 13 },
-        { id: '2', name: 'Cold Coffee', quantity: 1, unit: 'glass', rate: 150, amount: 150, taxRate: 13 },
-      ],
-      subtotal: 510,
-      taxAmount: 66.3,
-      taxRate: 13,
-      discount: 0,
-      totalAmount: 576.3,
-      paidAmount: 576.3,
-      dueAmount: 0,
-      paymentMode: 'cash',
-      status: 'paid',
-      notes: '',
-      createdBy: user?.email || '',
-      createdAt: new Date().toISOString(),
-    },
-    {
-      id: '2',
-      type: 'purchase',
-      invoiceNo: 'PURCH-2024-001',
-      date: new Date().toISOString().split('T')[0],
-      partyName: 'ABC Suppliers',
-      partyPhone: '9812345678',
-      items: [
-        { id: '1', name: 'Chicken (Fresh)', quantity: 10, unit: 'kg', rate: 380, amount: 3800, taxRate: 0 },
-        { id: '2', name: 'Vegetables', quantity: 5, unit: 'kg', rate: 120, amount: 600, taxRate: 0 },
-      ],
-      subtotal: 4400,
-      taxAmount: 0,
-      taxRate: 0,
-      discount: 200,
-      totalAmount: 4200,
-      paidAmount: 4200,
-      dueAmount: 0,
-      paymentMode: 'bank_transfer',
-      status: 'paid',
-      notes: 'Weekly purchase order',
-      createdBy: user?.email || '',
-      createdAt: new Date().toISOString(),
-    },
-  ]
+  const saleInvoices: Invoice[] = useMemo(() => {
+    return orders
+      .filter(order => order.status === 'completed')
+      .map(order => {
+        const subtotal = (order as any).subtotal ?? (order.total_amount || 0)
+        const taxAmount = (order as any).tax_amount ?? 0
+        const totalAmount = order.total_amount || subtotal + taxAmount
+        const paidAmount = (order as any).paid_amount ?? 0
+        const dueAmount = Math.max(totalAmount - paidAmount, 0)
+        const status: Invoice['status'] = paidAmount >= totalAmount
+          ? 'paid'
+          : paidAmount > 0
+          ? 'partial'
+          : 'unpaid'
 
-  const filteredInvoices = mockInvoices.filter(invoice => {
-    const matchesType = invoice.type === activeTab
-    const matchesSearch = invoice.partyName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         invoice.invoiceNo.toLowerCase().includes(searchQuery.toLowerCase())
-    const matchesStatus = statusFilter === 'all' || invoice.status === statusFilter
-    return matchesType && matchesSearch && matchesStatus
-  })
+        return {
+          id: order.id,
+          type: 'sale',
+          invoiceNo: (order as any).order_number || `ORD-${order.id.slice(0, 8)}`,
+          date: order.created_at,
+          partyName: (order as any).customer?.name || 'Walk-in Customer',
+          partyPhone: (order as any).customer?.phone || '',
+          items: (order as any).order_items?.map((item: any) => ({
+            id: item.id,
+            name: item.item_name || item.menu_item?.name || 'Item',
+            quantity: item.quantity || 1,
+            unit: item.unit || 'unit',
+            rate: item.unit_price || item.price || 0,
+            amount: item.total_price || item.subtotal || (item.quantity || 1) * (item.unit_price || 0),
+            taxRate: (order as any).tax_rate || 13,
+          })) || [],
+          subtotal,
+          taxAmount,
+          taxRate: (order as any).tax_rate || 13,
+          discount: (order as any).discount_amount || 0,
+          totalAmount,
+          paidAmount,
+          dueAmount,
+          paymentMode: (order as any).order_type || 'cash',
+          status,
+          notes: (order as any).notes || '',
+          createdBy: (order as any).staff?.display_name || user?.email || '',
+          createdAt: order.created_at,
+        }
+      })
+  }, [orders, user?.email])
 
-  const stats = {
-    sale: {
-      total: mockInvoices.filter(i => i.type === 'sale').reduce((sum, i) => sum + i.totalAmount, 0),
-      paid: mockInvoices.filter(i => i.type === 'sale' && i.status === 'paid').reduce((sum, i) => sum + i.totalAmount, 0),
-      due: mockInvoices.filter(i => i.type === 'sale').reduce((sum, i) => sum + i.dueAmount, 0),
-      tax: mockInvoices.filter(i => i.type === 'sale').reduce((sum, i) => sum + i.taxAmount, 0),
-      count: mockInvoices.filter(i => i.type === 'sale').length,
-    },
-    purchase: {
-      total: mockInvoices.filter(i => i.type === 'purchase').reduce((sum, i) => sum + i.totalAmount, 0),
-      paid: mockInvoices.filter(i => i.type === 'purchase' && i.status === 'paid').reduce((sum, i) => sum + i.totalAmount, 0),
-      due: mockInvoices.filter(i => i.type === 'purchase').reduce((sum, i) => sum + i.dueAmount, 0),
-      tax: mockInvoices.filter(i => i.type === 'purchase').reduce((sum, i) => sum + i.taxAmount, 0),
-      count: mockInvoices.filter(i => i.type === 'purchase').length,
-    },
-  }
+  const purchaseInvoicesMapped: Invoice[] = useMemo(() => {
+    const mapInvoice = (invoice: PurchaseInvoice): Invoice => {
+      const statusMap: Record<PurchaseInvoice['payment_status'], Invoice['status']> = {
+        unpaid: 'unpaid',
+        partial: 'partial',
+        paid: 'paid',
+        overpaid: 'paid',
+      }
+
+      return {
+        id: invoice.id,
+        type: 'purchase',
+        invoiceNo: invoice.invoice_number,
+        date: invoice.invoice_date,
+        partyName: invoice.supplier_name,
+        partyPhone: invoice.supplier_phone || '',
+        items: invoice.items?.map(item => ({
+          id: item.id,
+          name: item.item_name,
+          quantity: item.quantity,
+          unit: item.unit,
+          rate: item.unit_price,
+          amount: item.total_amount,
+          taxRate: invoice.tax_percent,
+        })) || [],
+        subtotal: invoice.subtotal,
+        taxAmount: invoice.tax_amount,
+        taxRate: invoice.tax_percent,
+        discount: invoice.discount_amount,
+        totalAmount: invoice.total_amount,
+        paidAmount: invoice.paid_amount,
+        dueAmount: invoice.due_amount ?? Math.max(invoice.total_amount - invoice.paid_amount, 0),
+        paymentMode: 'bank_transfer',
+        status: statusMap[invoice.payment_status],
+        notes: invoice.notes || '',
+        createdBy: invoice.created_by || user?.email || '',
+        createdAt: invoice.created_at,
+      }
+    }
+
+    return purchaseInvoices.map(mapInvoice)
+  }, [purchaseInvoices, user?.email])
+
+  const allInvoices = useMemo(() => [...saleInvoices, ...purchaseInvoicesMapped], [saleInvoices, purchaseInvoicesMapped])
+
+  const filteredInvoices = useMemo(() => {
+    return allInvoices.filter(invoice => {
+      const matchesType = invoice.type === activeTab
+      const matchesSearch = invoice.partyName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        invoice.invoiceNo.toLowerCase().includes(searchQuery.toLowerCase())
+      const matchesStatus = statusFilter === 'all' || invoice.status === statusFilter
+      return matchesType && matchesSearch && matchesStatus
+    })
+  }, [allInvoices, activeTab, searchQuery, statusFilter])
+
+  const stats = useMemo(() => {
+    const sale = saleInvoices
+    const purchase = purchaseInvoicesMapped
+
+    const buildStats = (source: Invoice[]) => ({
+      total: source.reduce((sum, i) => sum + i.totalAmount, 0),
+      paid: source.filter(i => i.status === 'paid').reduce((sum, i) => sum + i.paidAmount, 0),
+      due: source.reduce((sum, i) => sum + i.dueAmount, 0),
+      tax: source.reduce((sum, i) => sum + i.taxAmount, 0),
+      count: source.length,
+    })
+
+    return {
+      sale: buildStats(sale),
+      purchase: buildStats(purchase),
+    }
+  }, [saleInvoices, purchaseInvoicesMapped])
 
   const currentStats = activeTab === 'sale' ? stats.sale : stats.purchase
 
@@ -216,7 +265,11 @@ export default function SalesPurchase() {
         </FilterBar>
 
         {/* Invoices List */}
-        {filteredInvoices.length === 0 ? (
+        {ordersLoading || purchasesLoading ? (
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm flex items-center justify-center py-12">
+            <Loader text="Loading invoices..." />
+          </div>
+        ) : filteredInvoices.length === 0 ? (
           <EmptyState
             icon={<svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>}
             title="No invoices found"
