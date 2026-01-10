@@ -17,7 +17,7 @@ export interface SubscriptionPlan {
 
 export interface Subscription {
   id: string
-  organization_id: string
+  restaurant_id: string | null
   plan_id: number
   status: string
   billing_cycle: string
@@ -145,7 +145,7 @@ export function useSubscription() {
   }, [])
 
   const fetchSubscription = useCallback(async () => {
-    if (!currentRestaurant?.organization_id) {
+    if (!currentRestaurant?.id) {
       setIsLoading(false)
       return
     }
@@ -158,7 +158,7 @@ export function useSubscription() {
       const { data: subscriptionData, error: subscriptionError } = await supabase
         .from('subscriptions')
         .select('*')
-        .eq('organization_id', currentRestaurant.organization_id)
+        .eq('restaurant_id', currentRestaurant.id)
         .eq('status', 'active')
         .order('created_at', { ascending: false })
         .limit(1)
@@ -178,6 +178,7 @@ export function useSubscription() {
 
         const fullSubscription: Subscription = {
           ...subscriptionData,
+          restaurant_id: subscriptionData.restaurant_id,
           plan: planData || undefined
         }
 
@@ -200,7 +201,7 @@ export function useSubscription() {
       const { data: historyData, error: historyError } = await supabase
         .from('subscriptions')
         .select('*')
-        .eq('organization_id', currentRestaurant.organization_id)
+        .eq('restaurant_id', currentRestaurant.id)
         .order('created_at', { ascending: false })
 
       if (historyError) {
@@ -245,7 +246,7 @@ export function useSubscription() {
     } finally {
       setIsLoading(false)
     }
-  }, [currentRestaurant?.organization_id, currentRestaurant?.id])
+  }, [currentRestaurant?.id])
 
   const fetchUsageCounts = async () => {
     if (!currentRestaurant?.id) return
@@ -339,8 +340,8 @@ export function useSubscription() {
     paymentProofUrl: string,
     transactionId?: string
   ) => {
-    if (!currentRestaurant?.organization_id) {
-      throw new Error('No organization found')
+    if (!currentRestaurant?.id) {
+      throw new Error('No restaurant found')
     }
 
     try {
@@ -357,7 +358,7 @@ export function useSubscription() {
       const { data, error } = await supabase
         .from('subscriptions')
         .upsert({
-          organization_id: currentRestaurant.organization_id,
+          restaurant_id: currentRestaurant.id,
           plan_id: planId,
           status: 'pending_approval',
           billing_cycle: billingCycle,
@@ -367,7 +368,7 @@ export function useSubscription() {
           auto_renew: false,
           updated_at: new Date().toISOString()
         }, {
-          onConflict: 'organization_id',
+          onConflict: 'restaurant_id',
           ignoreDuplicates: false
         })
         .select()
@@ -393,7 +394,7 @@ export function useSubscription() {
       console.error('Error submitting payment:', err)
       throw err
     }
-  }, [currentRestaurant?.organization_id, fetchSubscription])
+  }, [currentRestaurant?.id, fetchSubscription])
 
   return {
     currentSubscription,
