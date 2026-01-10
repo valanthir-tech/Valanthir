@@ -5442,3 +5442,27 @@ export const Constants = {
     Enums: {},
   },
 } as const
+
+// Helper type exports for convenience
+export type MenuItem = Tables<'menu_items'>
+export type MenuCategory = Tables<'menu_categories'>
+export type Order = Tables<'orders'>
+export type Table = Tables<'tables'>
+export type Space = Tables<'spaces'>
+export type Customer = Tables<'customers'>
+export type Staff = Tables<'staff'>
+export type KOT = Tables<'kot'>
+export type Restaurant = Tables<'restaurants'>
+export type UserProfile = Tables<'user_profiles'>
+export type OrderItem = Tables<'order_items'>
+export type Inventory = Tables<'inventory'>
+export type Payment = Tables<'payments'>
+export type Reservation = Tables<'reservations'>
+export type Role = Tables<'roles'>
+export type Department = Tables<'departments'>
+export type TableStatus = Database['public']['Tables']['tables']['Row']['status']
+export type Role = Tables<'roles'>
+export type Department = Tables<'departments'>
+
+// Type for table status (enum-like)
+export type TableStatus = 'available' | 'occupied' | 'reserved' | 'maintenance'

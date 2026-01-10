@@ -340,7 +340,7 @@ const SidebarDesktop = () => {
         <div className="p-4 border-t border-gray-200 bg-gray-50">
           <div className="flex items-center gap-2 md:gap-3 group">
             <div className="w-11 h-11 bg-gradient-to-br from-orange-500 to-red-600 rounded-full flex items-center justify-center font-bold text-white shadow-md">
-              {profile?.full_name?.split(' ').map(n => n[0]).join('').toUpperCase() || 'U'}
+              {profile?.full_name?.split(' ').map((n: string) => n[0]).join('').toUpperCase() || 'U'}
             </div>
             <div className="flex-1 min-w-0">
               <div className="font-semibold text-sm text-gray-900 truncate">{profile?.full_name || 'Restaurant Owner'}</div>

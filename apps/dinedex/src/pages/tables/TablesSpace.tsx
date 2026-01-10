@@ -6,6 +6,12 @@ import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useToast } from '@/contexts/ToastContext'
 import type { Space } from '@/lib/database.types'
 
+// Extended space type with display properties
+type DisplaySpace = Space & {
+  floor: string
+  tables: number
+}
+
 const TablesSpace = () => {
   const navigate = useNavigate()
   const { currentRestaurant } = useSupabaseAuth()
@@ -29,7 +35,7 @@ const TablesSpace = () => {
   const [showModal, setShowModal] = useState(false)
   const [showEditModal, setShowEditModal] = useState(false)
   const [showQRModal, setShowQRModal] = useState(false)
-  const [selectedSpaceForQR, setSelectedSpaceForQR] = useState<typeof spaces[0] | null>(null)
+  const [selectedSpaceForQR, setSelectedSpaceForQR] = useState<DisplaySpace | null>(null)
   const [editingSpace, setEditingSpace] = useState<Space | null>(null)
   const [activeTab, setActiveTab] = useState<string>('all')
   const [activeFloor, setActiveFloor] = useState<string>('all')

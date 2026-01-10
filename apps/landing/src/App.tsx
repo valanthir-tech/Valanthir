@@ -1,8 +1,6 @@
 import { Routes, Route } from 'react-router-dom'
-
-// Pages will be imported from copied landing pages
-const Home = () => <div>Home Page - Coming Soon</div>
-const Contact = () => <div>Contact Page - Coming Soon</div>
+import Home from './pages/index'
+import Contact from './pages/Contact'
 
 function App() {
   return (

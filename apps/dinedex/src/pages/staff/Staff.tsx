@@ -452,26 +452,16 @@ export default function StaffPage() {
       return true
     }
 
-    // For additional security, check organization membership (non-blocking)
+    // For additional security, verify user is the owner
     try {
       const { data: restaurant } = await supabase
         .from('restaurants')
-        .select('organization_id')
+        .select('owner_id')
         .eq('id', targetRestaurantId)
         .maybeSingle()
 
-      if (restaurant?.organization_id) {
-        const { data: orgMember } = await supabase
-          .from('organization_members')
-          .select('role')
-          .eq('organization_id', restaurant.organization_id)
-          .eq('user_id', user.id)
-          .eq('is_active', true)
-          .maybeSingle()
-
-        if (orgMember && (orgMember.role === 'owner' || orgMember.role === 'admin')) {
-          return true
-        }
+      if (restaurant && restaurant.owner_id === user.id) {
+        return true
       }
     } catch (err) {
       console.error('Error in checkAdminAccess:', err)
