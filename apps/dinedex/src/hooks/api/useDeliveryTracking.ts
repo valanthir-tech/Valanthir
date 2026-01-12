@@ -6,7 +6,7 @@ import type { Order } from '@/lib/database.types'
 // TYPES
 // ============================================================================
 
-export type DeliveryTrackingStatus = 
+export type DeliveryTrackingStatus =
   | 'ready_for_pickup'
   | 'picked_up'
   | 'delivered'
@@ -51,10 +51,10 @@ interface UseDeliveryTrackingOptions {
 // HOOK
 // ============================================================================
 
-export function useDeliveryTracking({ 
-  restaurantId, 
+export function useDeliveryTracking({
+  restaurantId,
   waiterId,
-  autoFetch = false 
+  autoFetch = false
 }: UseDeliveryTrackingOptions) {
   const [readyOrders, setReadyOrders] = useState<OrderWithDeliveryTracking[]>([])
   const [pickedOrders, setPickedOrders] = useState<OrderWithDeliveryTracking[]>([])
@@ -175,20 +175,8 @@ export function useDeliveryTracking({
 
       if (updateError) throw updateError
 
-      // Update order items
-      const { error: itemsError } = await supabase
-        .from('order_items')
-        .update({
-          picked_up_by: waiterId,
-          picked_up_at: new Date().toISOString(),
-        })
-        .eq('order_id', orderId)
-        .eq('status', 'ready')
-
-      if (itemsError) {
-        console.error('Failed to update order items:', itemsError)
-        // Don't throw - tracking update succeeded
-      }
+      // Note: order_items tracking is handled by order_delivery_tracking table
+      // The order_items table doesn't have pickup tracking columns
 
       return true
     } catch (err) {
@@ -239,20 +227,8 @@ export function useDeliveryTracking({
 
       if (updateError) throw updateError
 
-      // Update order items
-      const { error: itemsError } = await supabase
-        .from('order_items')
-        .update({
-          delivered_by: waiterId,
-          delivered_at: new Date().toISOString(),
-        })
-        .eq('order_id', orderId)
-        .eq('picked_up_by', waiterId)
-
-      if (itemsError) {
-        console.error('Failed to update order items:', itemsError)
-        // Don't throw - tracking update succeeded
-      }
+      // Note: order_items tracking is handled by order_delivery_tracking table
+      // The order_items table doesn't have delivery tracking columns
 
       return true
     } catch (err) {
@@ -288,20 +264,8 @@ export function useDeliveryTracking({
 
       if (updateError) throw updateError
 
-      // Update order items - clear pickup info
-      const { error: itemsError } = await supabase
-        .from('order_items')
-        .update({
-          picked_up_by: null,
-          picked_up_at: null,
-        })
-        .eq('order_id', orderId)
-        .eq('picked_up_by', waiterId)
-
-      if (itemsError) {
-        console.error('Failed to update order items:', itemsError)
-        // Don't throw - tracking update succeeded
-      }
+      // Note: order_items tracking is handled by order_delivery_tracking table
+      // The order_items table doesn't have pickup tracking columns
 
       return true
     } catch (err) {
@@ -362,7 +326,7 @@ export function useDeliveryTracking({
       // This ensures orders are visible even if tracking wasn't created
       const trackedOrderIds = trackingRecords?.map(t => t.order_id) || []
       let readyOrdersWithoutTracking: any[] = []
-      
+
       // Fetch all orders with status='ready'
       const { data: allReadyOrders, error: readyOrdersError } = await supabase
         .from('orders')
@@ -373,7 +337,7 @@ export function useDeliveryTracking({
         `)
         .eq('restaurant_id', restaurantId)
         .eq('status', 'ready')
-      
+
       if (readyOrdersError) {
         // Don't throw - just log and continue with tracking orders
         if (import.meta.env.DEV) {
@@ -381,7 +345,7 @@ export function useDeliveryTracking({
         }
       } else if (allReadyOrders && allReadyOrders.length > 0) {
         // Filter out orders that already have tracking records
-        readyOrdersWithoutTracking = allReadyOrders.filter(order => 
+        readyOrdersWithoutTracking = allReadyOrders.filter(order =>
           !trackedOrderIds.includes(order.id)
         )
       }
@@ -392,7 +356,7 @@ export function useDeliveryTracking({
           ...order,
           delivery_tracking: null,
         } as OrderWithDeliveryTracking))
-        
+
         ordersWithTracking = [...ordersWithTracking, ...ordersWithoutTracking]
       }
 
@@ -565,19 +529,8 @@ export function useDeliveryTracking({
 
       if (updateError) throw updateError
 
-      // Clear order items pickup info
-      const { error: itemsError } = await supabase
-        .from('order_items')
-        .update({
-          picked_up_by: null,
-          picked_up_at: null,
-        })
-        .in('order_id', orderIds)
-        .not('picked_up_by', 'is', null)
-
-      if (itemsError) {
-        console.error('Failed to update order items on auto-release:', itemsError)
-      }
+      // Note: order_items tracking is handled by order_delivery_tracking table
+      // The order_items table doesn't have pickup tracking columns
 
       return stuckOrders.length
     } catch (err) {

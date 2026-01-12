@@ -1,12 +1,12 @@
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useSupabaseAuth } from './SupabaseAuthContext'
-import type { 
-  MenuItem, 
-  MenuCategory, 
-  Order, 
-  Table, 
-  Space, 
+import type {
+  MenuItem,
+  MenuCategory,
+  Order,
+  Table,
+  Space,
   Customer,
   Staff,
   KOT
@@ -37,39 +37,39 @@ interface DashboardStats {
 interface RestaurantDataContextType {
   // Loading States
   isLoading: boolean
-  
+
   // Dashboard
   stats: DashboardStats | null
   refreshStats: () => Promise<void>
-  
+
   // Menu
   menuItems: MenuItem[]
   menuCategories: MenuCategory[]
   refreshMenu: () => Promise<void>
-  
+
   // Orders
   orders: Order[]
   activeOrders: Order[]
   refreshOrders: () => Promise<void>
-  
+
   // Tables
   tables: Table[]
   spaces: Space[]
   refreshTables: () => Promise<void>
-  
+
   // KOT
   kots: KOT[]
   activeKOTs: KOT[]
   refreshKOTs: () => Promise<void>
-  
+
   // Customers
   customers: Customer[]
   refreshCustomers: () => Promise<void>
-  
+
   // Staff
   staffMembers: Staff[]
   refreshStaff: () => Promise<void>
-  
+
   // Real-time subscription status
   isSubscribed: boolean
 }
@@ -90,11 +90,11 @@ interface Props {
 
 export function RestaurantDataProvider({ children }: Props) {
   const { currentRestaurant, isAuthenticated, currentStaff, user } = useSupabaseAuth()
-  
+
   // Loading state
   const [isLoading, setIsLoading] = useState(true)
   const [isSubscribed, setIsSubscribed] = useState(false)
-  
+
   // Data states
   const [stats, setStats] = useState<DashboardStats | null>(null)
   const [menuItems, setMenuItems] = useState<MenuItem[]>([])
@@ -118,7 +118,7 @@ export function RestaurantDataProvider({ children }: Props) {
     if (!restaurantId) {
       return
     }
-    
+
     const today = new Date()
     today.setHours(0, 0, 0, 0)
     const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1)
@@ -290,11 +290,11 @@ export function RestaurantDataProvider({ children }: Props) {
             // Using type cast because TypeScript types may not be regenerated yet
             const { data: allItems, error: itemsError } = await supabase
               .rpc('get_staff_order_items' as any, { p_staff_id: currentStaff.id })
-            
+
             if (itemsError) {
               console.error('[RestaurantData] RPC error fetching order_items:', itemsError)
             }
-            
+
             // Map items to orders
             const itemsArray = Array.isArray(allItems) ? allItems : []
             const itemsByOrderId = itemsArray.reduce((acc: Record<string, any[]>, item: any) => {
@@ -305,13 +305,13 @@ export function RestaurantDataProvider({ children }: Props) {
               acc[orderId].push(item)
               return acc
             }, {})
-            
+
             // Merge items with orders
             const ordersWithItems = ordersData.map((order: any) => ({
               ...order,
               order_items: itemsByOrderId[order.id] || []
             }))
-            
+
             setOrders(ordersWithItems)
             return
           } else {
@@ -336,7 +336,7 @@ export function RestaurantDataProvider({ children }: Props) {
         setOrders([])
         return
       }
-      
+
       setOrders(data || [])
     } catch (error) {
       console.error('[RestaurantData] Error fetching orders:', error)
@@ -361,8 +361,8 @@ export function RestaurantDataProvider({ children }: Props) {
           console.error('[RestaurantData] RPC error fetching tables:', tablesRpcResult.error)
           setTables([])
         } else {
-          // RPC returns array directly - cast to Table type
-          const tablesData = Array.isArray(tablesRpcResult.data) ? tablesRpcResult.data as Table[] : []
+          // RPC returns array directly - use double cast because RPC returns partial data
+          const tablesData = Array.isArray(tablesRpcResult.data) ? tablesRpcResult.data as unknown as Table[] : []
           setTables(tablesData)
         }
 
@@ -428,17 +428,17 @@ export function RestaurantDataProvider({ children }: Props) {
 
         // RPC returns array directly
         const kotsArray = Array.isArray(kotsData) ? kotsData : []
-        
+
         // Fetch order items to get KOT items (items are linked via kot_id in order_items)
         if (kotsArray.length > 0) {
           // Using type cast because TypeScript types may not be regenerated yet
           const { data: allItems, error: itemsError } = await supabase
             .rpc('get_staff_order_items' as any, { p_staff_id: currentStaff.id })
-          
+
           if (itemsError) {
             console.error('[RestaurantData] RPC error fetching KOT items:', itemsError)
           }
-          
+
           // Group items by kot_id
           const itemsArray = Array.isArray(allItems) ? allItems : []
           const itemsByKotId = itemsArray.reduce((acc: Record<string, any[]>, item: any) => {
@@ -450,27 +450,27 @@ export function RestaurantDataProvider({ children }: Props) {
             }
             return acc
           }, {})
-          
+
           // Also fetch orders to get order info (order_type, table_id, etc.)
           const { data: ordersData } = await supabase
             .rpc('get_staff_orders', { p_staff_id: currentStaff.id })
-          
+
           const ordersById = (Array.isArray(ordersData) ? ordersData : []).reduce((acc: Record<string, any>, order: any) => {
             acc[order.id] = order
             return acc
           }, {})
-          
+
           // Merge items and order info with KOTs
           const kotsWithItems = kotsArray.map((kot: any) => ({
             ...kot,
             items: itemsByKotId[kot.id] || [],
             order: ordersById[kot.order_id] || null
           }))
-          
+
           setKOTs(kotsWithItems as KOT[])
           return
         }
-        
+
         setKOTs(kotsArray as KOT[])
         return
       }
@@ -595,13 +595,13 @@ export function RestaurantDataProvider({ children }: Props) {
   // COMPUTED VALUES
   // ============================================================================
 
-  const activeOrders = orders.filter(o => 
+  const activeOrders = orders.filter(o =>
     o.status === 'pending' || o.status === 'preparing' || o.status === 'completed'
   )
 
-  const activeKOTs = kots.filter(k => 
-    k.status === 'pending' || 
-    k.status === 'preparing' || 
+  const activeKOTs = kots.filter(k =>
+    k.status === 'pending' ||
+    k.status === 'preparing' ||
     k.status === 'sent_to_kitchen' ||
     k.status === 'acknowledged' ||
     k.status === 'completed'

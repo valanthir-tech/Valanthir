@@ -330,19 +330,11 @@ export function useInvoices({ restaurantId }: UseInvoicesOptions) {
 
   const getRetentionDays = useCallback(async (): Promise<number> => {
     try {
-      // Get restaurant's organization subscription
-      const { data: restaurant } = await supabase
-        .from('restaurants')
-        .select('organization_id')
-        .eq('id', restaurantId)
-        .single()
-
-      if (!restaurant || !restaurant.organization_id) return 90 // Default
-
+      // Get restaurant's subscription
       const { data: subscription } = await supabase
         .from('subscriptions')
-        .select('plan')
-        .eq('organization_id', restaurant.organization_id)
+        .select('plan_id, subscription_plans(name)')
+        .eq('restaurant_id', restaurantId)
         .eq('status', 'active')
         .single()
 
@@ -358,7 +350,8 @@ export function useInvoices({ restaurantId }: UseInvoicesOptions) {
         'enterprise': 365
       }
 
-      return retentionMap[(subscription as any).plan] || 90
+      const planName = (subscription as any).subscription_plans?.name || 'pro'
+      return retentionMap[planName] || 90
     } catch (err) {
       console.error('Error getting retention days:', err)
       return 90 // Default fallback

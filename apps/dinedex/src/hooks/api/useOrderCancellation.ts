@@ -61,11 +61,12 @@ export function useOrderCancellation({ restaurantId }: UseOrdersOptions) {
       // Determine who is cancelling - staff or user (owner)
       const cancelledBy = currentStaff?.id || user?.id || undefined
 
-      const { data: rawRpcResult, error: rpcError } = await supabase.rpc('cancel_order', {
+      const rpcParams = {
         p_order_id: orderId,
-        p_cancel_reason: reason.trim(),
-        p_cancelled_by: cancelledBy
-      })
+        p_reason: reason.trim(),
+        ...(cancelledBy ? { p_staff_id: cancelledBy } : {})
+      }
+      const { data: rawRpcResult, error: rpcError } = await supabase.rpc('cancel_order', rpcParams as any)
 
       if (rpcError) {
         console.error('RPC cancel order error:', rpcError)
@@ -84,7 +85,7 @@ export function useOrderCancellation({ restaurantId }: UseOrdersOptions) {
         refund_amount?: number
         warnings?: string[]
       }
-      
+
       const rpcResult = rawRpcResult as unknown as CancelOrderResult
 
       if (!rpcResult || !rpcResult.success) {

@@ -1,0 +1,110 @@
+﻿src/contexts/RestaurantDataContext.tsx(365,68): error TS2352: Conversion of type '{ active_session: boolean; id: string; space_id: string; table_number: number; }[]' to type '{ capacity: number; created_at: string; id: string; is_active: boolean; name: string | null; position_x: number | null; position_y: number | null; qr_code_token: string | null; qr_code_url: string | null; ... 5 more ...; updated_at: string; }[]' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type '{ active_session: boolean; id: string; space_id: string; table_number: number; }' is missing the following properties from type '{ capacity: number; created_at: string; id: string; is_active: boolean; name: string | null; position_x: number | null; position_y: number | null; qr_code_token: string | null; qr_code_url: string | null; ... 5 more ...; updated_at: string; }': capacity, created_at, is_active, name, and 8 more.
+src/features/dine-link-builder/components/BlockEditor.tsx(641,52): error TS2339: Property 'image' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'image' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(644,28): error TS2339: Property 'imagePosition' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'imagePosition' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(661,29): error TS2339: Property 'images' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'images' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(666,28): error TS2339: Property 'layout' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'layout' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(674,49): error TS2339: Property 'columns' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'columns' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(675,60): error TS2339: Property 'lightbox' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'lightbox' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(682,47): error TS2339: Property 'title' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'title' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(684,28): error TS2339: Property 'links' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'links' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(689,28): error TS2339: Property 'style' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'style' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(704,47): error TS2339: Property 'title' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'title' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(705,50): error TS2339: Property 'subtitle' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'subtitle' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(706,53): error TS2339: Property 'buttonText' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'buttonText' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(709,28): error TS2339: Property 'linkType' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'linkType' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(716,20): error TS2339: Property 'linkType' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'linkType' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(717,56): error TS2339: Property 'externalUrl' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'externalUrl' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(725,47): error TS2339: Property 'title' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'title' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(726,50): error TS2339: Property 'subtitle' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'subtitle' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(727,53): error TS2339: Property 'buttonText' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'buttonText' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(730,28): error TS2339: Property 'linkType' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'linkType' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(738,20): error TS2339: Property 'linkType' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'linkType' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(739,56): error TS2339: Property 'phoneNumber' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'phoneNumber' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(741,20): error TS2339: Property 'linkType' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'linkType' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(742,56): error TS2339: Property 'externalUrl' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'externalUrl' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(750,55): error TS2339: Property 'sectionTitle' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'sectionTitle' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(752,35): error TS2339: Property 'testimonials' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'testimonials' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(757,28): error TS2339: Property 'layout' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'layout' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(765,57): error TS2339: Property 'showRating' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'showRating' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(772,55): error TS2339: Property 'sectionTitle' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'sectionTitle' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(774,31): error TS2339: Property 'specials' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'specials' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(779,28): error TS2339: Property 'layout' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'layout' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(788,55): error TS2339: Property 'showBadge' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'showBadge' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(797,28): error TS2339: Property 'videoUrl' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'videoUrl' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(803,56): error TS2339: Property 'thumbnail' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'thumbnail' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(804,49): error TS2339: Property 'caption' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'caption' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(807,28): error TS2339: Property 'aspectRatio' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'aspectRatio' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(816,53): error TS2339: Property 'autoplay' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'autoplay' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(817,58): error TS2339: Property 'controls' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'controls' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(818,49): error TS2339: Property 'loop' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'loop' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(819,50): error TS2339: Property 'muted' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'muted' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(826,47): error TS2339: Property 'title' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'title' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(829,28): error TS2339: Property 'contentType' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'contentType' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(836,20): error TS2339: Property 'contentType' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'contentType' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(839,30): error TS2339: Property 'htmlContent' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'htmlContent' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(847,30): error TS2339: Property 'content' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'content' does not exist on type 'LogoBlockContent'.
+src/features/dine-link-builder/components/BlockEditor.tsx(855,28): error TS2339: Property 'textAlign' does not exist on type 'Record<string, unknown> | BlockContent'.
+  Property 'textAlign' does not exist on type 'LogoBlockContent'.
+src/hooks/api/useDeliveryTracking.ts(182,11): error TS2353: Object literal may only specify known properties, and 'picked_up_by' does not exist in type '{ addons?: Json | undefined; addons_total?: number | null | undefined; created_at?: string | undefined; id?: string | undefined; item_name?: string | undefined; kot_id?: string | null | undefined; ... 12 more ...; updated_at?: string | undefined; }'.
+src/hooks/api/useDeliveryTracking.ts(246,11): error TS2353: Object literal may only specify known properties, and 'delivered_by' does not exist in type '{ addons?: Json | undefined; addons_total?: number | null | undefined; created_at?: string | undefined; id?: string | undefined; item_name?: string | undefined; kot_id?: string | null | undefined; ... 12 more ...; updated_at?: string | undefined; }'.
+src/hooks/api/useDeliveryTracking.ts(295,11): error TS2353: Object literal may only specify known properties, and 'picked_up_by' does not exist in type '{ addons?: Json | undefined; addons_total?: number | null | undefined; created_at?: string | undefined; id?: string | undefined; item_name?: string | undefined; kot_id?: string | null | undefined; ... 12 more ...; updated_at?: string | undefined; }'.
+src/hooks/api/useDeliveryTracking.ts(572,11): error TS2353: Object literal may only specify known properties, and 'picked_up_by' does not exist in type '{ addons?: Json | undefined; addons_total?: number | null | undefined; created_at?: string | undefined; id?: string | undefined; item_name?: string | undefined; kot_id?: string | null | undefined; ... 12 more ...; updated_at?: string | undefined; }'.
+src/hooks/api/useInvoices.ts(340,38): error TS2339: Property 'organization_id' does not exist on type 'SelectQueryError<"column 'organization_id' does not exist on 'restaurants'.">'.
+src/hooks/api/useInvoices.ts(345,43): error TS2339: Property 'organization_id' does not exist on type 'SelectQueryError<"column 'organization_id' does not exist on 'restaurants'.">'.
+src/hooks/api/useOrderCancellation.ts(66,9): error TS2353: Object literal may only specify known properties, and 'p_cancel_reason' does not exist in type '{ p_order_id: string; p_reason: string; p_refund_required?: boolean | undefined; p_restaurant_id: string; p_staff_id?: string | undefined; p_user_id?: string | undefined; } | { p_order_id: string; p_reason: string; p_staff_id: string; }'.
+src/pages/finance/JournalVoucher.tsx(36,5): error TS2739: Type '{ account_id: string; debit_amount: number; credit_amount: number; narration: string; }' is missing the following properties from type 'JournalEntryInput': account_name, account_type
+src/pages/finance/JournalVoucher.tsx(37,5): error TS2739: Type '{ account_id: string; debit_amount: number; credit_amount: number; narration: string; }' is missing the following properties from type 'JournalEntryInput': account_name, account_type
+src/pages/finance/JournalVoucher.tsx(45,9): error TS2739: Type '{ account_id: string; debit_amount: number; credit_amount: number; narration: string; }' is missing the following properties from type 'JournalEntryInput': account_name, account_type
+src/pages/finance/JournalVoucher.tsx(46,9): error TS2739: Type '{ account_id: string; debit_amount: number; credit_amount: number; narration: string; }' is missing the following properties from type 'JournalEntryInput': account_name, account_type
+src/pages/finance/JournalVoucher.tsx(54,17): error TS2322: Type 'JournalEntryInput | { account_id: string; debit_amount: number; credit_amount: number; narration: string; }' is not assignable to type 'JournalEntryInput'.
+  Type '{ account_id: string; debit_amount: number; credit_amount: number; narration: string; }' is missing the following properties from type 'JournalEntryInput': account_name, account_type
+src/pages/finance/JournalVoucher.tsx(54,29): error TS2739: Type '{ account_id: string; debit_amount: number; credit_amount: number; narration: string; }' is missing the following properties from type 'JournalEntryInput': account_name, account_type
+src/pages/finance/JournalVoucher.tsx(87,21): error TS2551: Property 'isValid' does not exist on type '{ valid: boolean; error?: string | undefined; }'. Did you mean 'valid'?
+src/pages/finance/JournalVoucher.tsx(208,36): error TS2339: Property 'account_code' does not exist on type 'AccountHead'.
+src/pages/finance/JournalVoucher.tsx(208,57): error TS2339: Property 'account_name' does not exist on type 'AccountHead'.
+src/pages/finance/Payments.tsx(264,9): error TS18047: 'receipt.party_name' is possibly 'null'.

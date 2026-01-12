@@ -25,7 +25,7 @@ interface PaymentFormProps {
 
 function PaymentFormModal({ isOpen, onClose, restaurantId, receiptType, onSuccess }: PaymentFormProps) {
   const { createReceipt, generateReceiptNumber, isLoading } = useReceipts({ restaurantId, autoFetch: false })
-  
+
   const [formData, setFormData] = useState({
     partyName: '',
     partyPhone: '',
@@ -54,12 +54,12 @@ function PaymentFormModal({ isOpen, onClose, restaurantId, receiptType, onSucces
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     if (!formData.partyName.trim()) {
       toast.error('Party name is required')
       return
     }
-    
+
     const amount = parseFloat(formData.amount)
     if (isNaN(amount) || amount <= 0) {
       toast.error('Please enter a valid amount')
@@ -112,7 +112,7 @@ function PaymentFormModal({ isOpen, onClose, restaurantId, receiptType, onSucces
         <DialogHeader>
           <DialogTitle>{getTitle()}</DialogTitle>
         </DialogHeader>
-        
+
         <form onSubmit={handleSubmit} className="space-y-4 px-6 pb-6">
           {/* Receipt Number (Read-only) */}
           <div>
@@ -240,9 +240,9 @@ export default function Payments() {
   const { currentRestaurant } = useSupabaseAuth()
   const restaurantId = currentRestaurant?.id || ''
 
-  const { receipts, isLoading, error, fetchReceipts, cancelReceipt, getStats } = useReceipts({ 
-    restaurantId, 
-    autoFetch: true 
+  const { receipts, isLoading, error, fetchReceipts, cancelReceipt, getStats } = useReceipts({
+    restaurantId,
+    autoFetch: true
   })
 
   const [activeTab, setActiveTab] = useState<'in' | 'out'>('in')
@@ -260,8 +260,8 @@ export default function Payments() {
       const matchesType = activeTab === 'in' ? isIncoming : !isIncoming
 
       // Search filter
-      const matchesSearch = 
-        receipt.party_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      const matchesSearch =
+        (receipt.party_name?.toLowerCase() || '').includes(searchQuery.toLowerCase()) ||
         receipt.receipt_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
         receipt.party_phone?.toLowerCase().includes(searchQuery.toLowerCase())
 
@@ -280,7 +280,7 @@ export default function Payments() {
   // Calculate tab-specific stats
   const inReceipts = receipts.filter(r => ['payment_in', 'advance'].includes(r.receipt_type) && r.status === 'completed')
   const outReceipts = receipts.filter(r => ['payment_out', 'refund'].includes(r.receipt_type) && r.status === 'completed')
-  
+
   const totalIn = inReceipts.reduce((sum, r) => sum + r.amount, 0)
   const totalOut = outReceipts.reduce((sum, r) => sum + r.amount, 0)
   const netFlow = totalIn - totalOut
@@ -437,12 +437,12 @@ export default function Payments() {
         </div>
 
         {/* Type Tabs */}
-        <TabGroup 
-          tabs={typeTabs} 
-          activeTab={activeTab} 
-          onTabChange={(tab) => setActiveTab(tab as 'in' | 'out')} 
-          theme="orange" 
-          className="mb-6" 
+        <TabGroup
+          tabs={typeTabs}
+          activeTab={activeTab}
+          onTabChange={(tab) => setActiveTab(tab as 'in' | 'out')}
+          theme="orange"
+          className="mb-6"
         />
 
         {/* Filters */}
@@ -501,7 +501,7 @@ export default function Payments() {
                   {filteredReceipts.map((receipt) => {
                     const typeBadge = getReceiptTypeBadge(receipt.receipt_type)
                     const isIncoming = ['payment_in', 'advance'].includes(receipt.receipt_type)
-                    
+
                     return (
                       <tr key={receipt.id} className="hover:bg-gray-50">
                         <td className="py-4 px-6">
@@ -544,8 +544,8 @@ export default function Payments() {
                         </td>
                         <td className="py-4 px-6 text-center">
                           <div className="flex items-center justify-center gap-1">
-                            <button 
-                              className="p-2 hover:bg-blue-50 rounded-lg transition-colors group" 
+                            <button
+                              className="p-2 hover:bg-blue-50 rounded-lg transition-colors group"
                               title="View Details"
                             >
                               <svg className="w-5 h-5 text-gray-400 group-hover:text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -553,8 +553,8 @@ export default function Payments() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                               </svg>
                             </button>
-                            <button 
-                              className="p-2 hover:bg-green-50 rounded-lg transition-colors group" 
+                            <button
+                              className="p-2 hover:bg-green-50 rounded-lg transition-colors group"
                               title="Print Receipt"
                             >
                               <svg className="w-5 h-5 text-gray-400 group-hover:text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -562,9 +562,9 @@ export default function Payments() {
                               </svg>
                             </button>
                             {receipt.status === 'completed' && (
-                              <button 
+                              <button
                                 onClick={() => handleCancelReceipt(receipt)}
-                                className="p-2 hover:bg-red-50 rounded-lg transition-colors group" 
+                                className="p-2 hover:bg-red-50 rounded-lg transition-colors group"
                                 title="Cancel Receipt"
                               >
                                 <svg className="w-5 h-5 text-gray-400 group-hover:text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">

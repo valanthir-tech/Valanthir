@@ -33,8 +33,8 @@ function VoucherFormModal({ isOpen, onClose, restaurantId, onSuccess }: VoucherF
   const [description, setDescription] = useState('')
   const [notes, setNotes] = useState('')
   const [entries, setEntries] = useState<JournalEntryInput[]>([
-    { account_id: '', debit_amount: 0, credit_amount: 0, narration: '' },
-    { account_id: '', debit_amount: 0, credit_amount: 0, narration: '' }
+    { account_id: '', account_name: '', account_type: 'expense', debit_amount: 0, credit_amount: 0, narration: '' },
+    { account_id: '', account_name: '', account_type: 'expense', debit_amount: 0, credit_amount: 0, narration: '' }
   ])
 
   useEffect(() => {
@@ -42,8 +42,8 @@ function VoucherFormModal({ isOpen, onClose, restaurantId, onSuccess }: VoucherF
       generateVoucherNumber(voucherType).then(setVoucherNumber)
       fetchAccounts(true)
       setEntries([
-        { account_id: '', debit_amount: 0, credit_amount: 0, narration: '' },
-        { account_id: '', debit_amount: 0, credit_amount: 0, narration: '' }
+        { account_id: '', account_name: '', account_type: 'expense', debit_amount: 0, credit_amount: 0, narration: '' },
+        { account_id: '', account_name: '', account_type: 'expense', debit_amount: 0, credit_amount: 0, narration: '' }
       ])
       setDescription('')
       setNotes('')
@@ -51,7 +51,7 @@ function VoucherFormModal({ isOpen, onClose, restaurantId, onSuccess }: VoucherF
   }, [isOpen, voucherType, generateVoucherNumber, fetchAccounts])
 
   const addEntry = () => {
-    setEntries([...entries, { account_id: '', debit_amount: 0, credit_amount: 0, narration: '' }])
+    setEntries([...entries, { account_id: '', account_name: '', account_type: 'expense', debit_amount: 0, credit_amount: 0, narration: '' }])
   }
 
   const removeEntry = (index: number) => {
@@ -62,7 +62,19 @@ function VoucherFormModal({ isOpen, onClose, restaurantId, onSuccess }: VoucherF
 
   const updateEntry = (index: number, field: keyof JournalEntryInput, value: string | number) => {
     const newEntries = [...entries]
-    newEntries[index] = { ...newEntries[index], [field]: value }
+    // When updating account_id, also update account_name and account_type
+    if (field === 'account_id') {
+      const accountId = String(value)
+      const selectedAccount = accounts.find(acc => acc.id === accountId)
+      newEntries[index] = {
+        ...newEntries[index],
+        account_id: accountId,
+        account_name: selectedAccount?.name || '',
+        account_type: (selectedAccount?.account_type as 'asset' | 'liability' | 'equity' | 'revenue' | 'expense') || 'expense'
+      }
+    } else {
+      newEntries[index] = { ...newEntries[index], [field]: value } as JournalEntryInput
+    }
     setEntries(newEntries)
   }
 
@@ -77,14 +89,14 @@ function VoucherFormModal({ isOpen, onClose, restaurantId, onSuccess }: VoucherF
 
     // Filter out empty entries
     const validEntries = entries.filter(e => e.account_id && (e.debit_amount > 0 || e.credit_amount > 0))
-    
+
     if (validEntries.length < 2) {
       toast.error('At least two entries with amounts are required')
       return
     }
 
     const validation = validateEntries(validEntries)
-    if (!validation.isValid) {
+    if (!validation.valid) {
       toast.error(validation.error || 'Invalid entries')
       return
     }
@@ -205,7 +217,7 @@ function VoucherFormModal({ isOpen, onClose, restaurantId, onSuccess }: VoucherF
                           <option value="">Select account...</option>
                           {accounts.map(acc => (
                             <option key={acc.id} value={acc.id}>
-                              {acc.account_code} - {acc.account_name}
+                              {acc.code} - {acc.name}
                             </option>
                           ))}
                         </select>
@@ -365,7 +377,7 @@ export default function JournalVoucher() {
 
   const filteredEntries = vouchers.filter(entry => {
     const matchesSearch = entry.voucher_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         entry.description.toLowerCase().includes(searchQuery.toLowerCase())
+      entry.description.toLowerCase().includes(searchQuery.toLowerCase())
     const matchesType = typeFilter === 'all' || entry.voucher_type === typeFilter
     const matchesStatus = statusFilter === 'all' || entry.status === statusFilter
     return matchesSearch && matchesType && matchesStatus

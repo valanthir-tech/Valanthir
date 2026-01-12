@@ -76,14 +76,12 @@ const Toggle = ({
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-        checked ? 'bg-green-600' : 'bg-gray-200'
-      }`}
+      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${checked ? 'bg-green-600' : 'bg-gray-200'
+        }`}
     >
       <span
-        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-          checked ? 'translate-x-6' : 'translate-x-1'
-        }`}
+        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${checked ? 'translate-x-6' : 'translate-x-1'
+          }`}
       />
     </button>
   </div>
@@ -145,7 +143,7 @@ const ImageInput = ({
           alt="Preview"
           className="w-full h-full object-cover"
           onError={(e) => {
-            ;(e.target as HTMLImageElement).src =
+            ; (e.target as HTMLImageElement).src =
               'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🖼️</text></svg>'
           }}
         />
@@ -513,7 +511,7 @@ const BlockEditorForm = ({
 }) => {
   // Cast to any for easier property access since we handle defaults
   const c = content as Record<string, unknown>
-  
+
   const update = (key: string, value: unknown) => {
     onChange({ ...content, [key]: value })
   }
@@ -638,10 +636,10 @@ const BlockEditorForm = ({
         <div className="space-y-4">
           <Input label="Title" value={c.title as string || 'About Us'} onChange={(v) => update('title', v)} />
           <Input label="Content" value={c.content as string || ''} onChange={(v) => update('content', v)} type="textarea" />
-          <ImageInput label="Image" value={content.image as string || ''} onChange={(v) => update('image', v)} />
+          <ImageInput label="Image" value={c.image as string || ''} onChange={(v) => update('image', v)} />
           <Select
             label="Image Position"
-            value={content.imagePosition as string || 'right'}
+            value={c.imagePosition as string || 'right'}
             options={[
               { value: 'left', label: 'Left' },
               { value: 'right', label: 'Right' },
@@ -658,12 +656,12 @@ const BlockEditorForm = ({
       return (
         <div className="space-y-4">
           <GalleryEditor
-            images={content.images as { url: string; alt?: string; caption?: string }[] || []}
+            images={c.images as { url: string; alt?: string; caption?: string }[] || []}
             onChange={(v) => update('images', v)}
           />
           <Select
             label="Layout"
-            value={content.layout as string || 'grid'}
+            value={c.layout as string || 'grid'}
             options={[
               { value: 'grid', label: 'Grid' },
               { value: 'masonry', label: 'Masonry' },
@@ -671,22 +669,22 @@ const BlockEditorForm = ({
             ]}
             onChange={(v) => update('layout', v)}
           />
-          <Input label="Columns" value={content.columns as number || 3} onChange={(v) => update('columns', parseInt(v) || 3)} type="number" />
-          <Toggle label="Enable Lightbox" checked={content.lightbox as boolean !== false} onChange={(v) => update('lightbox', v)} />
+          <Input label="Columns" value={c.columns as number || 3} onChange={(v) => update('columns', parseInt(v) || 3)} type="number" />
+          <Toggle label="Enable Lightbox" checked={c.lightbox as boolean !== false} onChange={(v) => update('lightbox', v)} />
         </div>
       )
 
     case 'social':
       return (
         <div className="space-y-4">
-          <Input label="Title" value={content.title as string || ''} onChange={(v) => update('title', v)} placeholder="Follow Us" />
+          <Input label="Title" value={c.title as string || ''} onChange={(v) => update('title', v)} placeholder="Follow Us" />
           <SocialLinksEditor
-            links={content.links as Record<string, string> || {}}
+            links={c.links as Record<string, string> || {}}
             onChange={(v) => update('links', v)}
           />
           <Select
             label="Display Style"
-            value={content.style as string || 'icons'}
+            value={c.style as string || 'icons'}
             options={[
               { value: 'icons', label: 'Icons Only' },
               { value: 'buttons', label: 'Buttons' },
@@ -701,20 +699,20 @@ const BlockEditorForm = ({
     case 'order':
       return (
         <div className="space-y-4">
-          <Input label="Title" value={content.title as string || 'Order Now'} onChange={(v) => update('title', v)} />
-          <Input label="Subtitle" value={content.subtitle as string || ''} onChange={(v) => update('subtitle', v)} />
-          <Input label="Button Text" value={content.buttonText as string || 'Order Online'} onChange={(v) => update('buttonText', v)} />
+          <Input label="Title" value={c.title as string || 'Order Now'} onChange={(v) => update('title', v)} />
+          <Input label="Subtitle" value={c.subtitle as string || ''} onChange={(v) => update('subtitle', v)} />
+          <Input label="Button Text" value={c.buttonText as string || 'Order Online'} onChange={(v) => update('buttonText', v)} />
           <Select
             label="Link Type"
-            value={content.linkType as string || 'internal'}
+            value={c.linkType as string || 'internal'}
             options={[
               { value: 'internal', label: 'Internal (DineDex)' },
               { value: 'external', label: 'External URL' },
             ]}
             onChange={(v) => update('linkType', v)}
           />
-          {content.linkType === 'external' && (
-            <Input label="External URL" value={content.externalUrl as string || ''} onChange={(v) => update('externalUrl', v)} type="url" />
+          {c.linkType === 'external' && (
+            <Input label="External URL" value={c.externalUrl as string || ''} onChange={(v) => update('externalUrl', v)} type="url" />
           )}
         </div>
       )
@@ -722,12 +720,12 @@ const BlockEditorForm = ({
     case 'reservation':
       return (
         <div className="space-y-4">
-          <Input label="Title" value={content.title as string || 'Book a Table'} onChange={(v) => update('title', v)} />
-          <Input label="Subtitle" value={content.subtitle as string || ''} onChange={(v) => update('subtitle', v)} />
-          <Input label="Button Text" value={content.buttonText as string || 'Make Reservation'} onChange={(v) => update('buttonText', v)} />
+          <Input label="Title" value={c.title as string || 'Book a Table'} onChange={(v) => update('title', v)} />
+          <Input label="Subtitle" value={c.subtitle as string || ''} onChange={(v) => update('subtitle', v)} />
+          <Input label="Button Text" value={c.buttonText as string || 'Make Reservation'} onChange={(v) => update('buttonText', v)} />
           <Select
             label="Link Type"
-            value={content.linkType as string || 'internal'}
+            value={c.linkType as string || 'internal'}
             options={[
               { value: 'internal', label: 'Internal (DineDex)' },
               { value: 'phone', label: 'Phone Call' },
@@ -735,11 +733,11 @@ const BlockEditorForm = ({
             ]}
             onChange={(v) => update('linkType', v)}
           />
-          {content.linkType === 'phone' && (
-            <Input label="Phone Number" value={content.phoneNumber as string || ''} onChange={(v) => update('phoneNumber', v)} type="tel" />
+          {c.linkType === 'phone' && (
+            <Input label="Phone Number" value={c.phoneNumber as string || ''} onChange={(v) => update('phoneNumber', v)} type="tel" />
           )}
-          {content.linkType === 'external' && (
-            <Input label="External URL" value={content.externalUrl as string || ''} onChange={(v) => update('externalUrl', v)} type="url" />
+          {c.linkType === 'external' && (
+            <Input label="External URL" value={c.externalUrl as string || ''} onChange={(v) => update('externalUrl', v)} type="url" />
           )}
         </div>
       )
@@ -747,14 +745,14 @@ const BlockEditorForm = ({
     case 'testimonials':
       return (
         <div className="space-y-4">
-          <Input label="Section Title" value={content.sectionTitle as string || 'What Our Guests Say'} onChange={(v) => update('sectionTitle', v)} />
+          <Input label="Section Title" value={c.sectionTitle as string || 'What Our Guests Say'} onChange={(v) => update('sectionTitle', v)} />
           <TestimonialsEditor
-            testimonials={content.testimonials as { name: string; text: string; rating?: number }[] || []}
+            testimonials={c.testimonials as { name: string; text: string; rating?: number }[] || []}
             onChange={(v) => update('testimonials', v)}
           />
           <Select
             label="Layout"
-            value={content.layout as string || 'cards'}
+            value={c.layout as string || 'cards'}
             options={[
               { value: 'list', label: 'List' },
               { value: 'cards', label: 'Cards' },
@@ -762,21 +760,21 @@ const BlockEditorForm = ({
             ]}
             onChange={(v) => update('layout', v)}
           />
-          <Toggle label="Show Ratings" checked={content.showRating as boolean !== false} onChange={(v) => update('showRating', v)} />
+          <Toggle label="Show Ratings" checked={c.showRating as boolean !== false} onChange={(v) => update('showRating', v)} />
         </div>
       )
 
     case 'specials':
       return (
         <div className="space-y-4">
-          <Input label="Section Title" value={content.sectionTitle as string || "Today's Specials"} onChange={(v) => update('sectionTitle', v)} />
+          <Input label="Section Title" value={c.sectionTitle as string || "Today's Specials"} onChange={(v) => update('sectionTitle', v)} />
           <SpecialsEditor
-            specials={content.specials as { name: string; description?: string; price?: number; originalPrice?: number; badge?: string }[] || []}
+            specials={c.specials as { name: string; description?: string; price?: number; originalPrice?: number; badge?: string }[] || []}
             onChange={(v) => update('specials', v)}
           />
           <Select
             label="Layout"
-            value={content.layout as string || 'grid'}
+            value={c.layout as string || 'grid'}
             options={[
               { value: 'featured', label: 'Featured (Single)' },
               { value: 'grid', label: 'Grid' },
@@ -785,7 +783,7 @@ const BlockEditorForm = ({
             ]}
             onChange={(v) => update('layout', v)}
           />
-          <Toggle label="Show Badge" checked={content.showBadge as boolean !== false} onChange={(v) => update('showBadge', v)} />
+          <Toggle label="Show Badge" checked={c.showBadge as boolean !== false} onChange={(v) => update('showBadge', v)} />
         </div>
       )
 
@@ -794,17 +792,17 @@ const BlockEditorForm = ({
         <div className="space-y-4">
           <Input
             label="Video URL"
-            value={content.videoUrl as string || ''}
+            value={c.videoUrl as string || ''}
             onChange={(v) => update('videoUrl', v)}
             type="url"
             placeholder="https://youtube.com/watch?v=..."
             helpText="Supports YouTube, Vimeo, or direct video files"
           />
-          <ImageInput label="Thumbnail" value={content.thumbnail as string || ''} onChange={(v) => update('thumbnail', v)} />
-          <Input label="Caption" value={content.caption as string || ''} onChange={(v) => update('caption', v)} />
+          <ImageInput label="Thumbnail" value={c.thumbnail as string || ''} onChange={(v) => update('thumbnail', v)} />
+          <Input label="Caption" value={c.caption as string || ''} onChange={(v) => update('caption', v)} />
           <Select
             label="Aspect Ratio"
-            value={content.aspectRatio as string || '16:9'}
+            value={c.aspectRatio as string || '16:9'}
             options={[
               { value: '16:9', label: '16:9 (Widescreen)' },
               { value: '4:3', label: '4:3 (Standard)' },
@@ -813,30 +811,30 @@ const BlockEditorForm = ({
             ]}
             onChange={(v) => update('aspectRatio', v)}
           />
-          <Toggle label="Autoplay" checked={content.autoplay as boolean || false} onChange={(v) => update('autoplay', v)} />
-          <Toggle label="Show Controls" checked={content.controls as boolean !== false} onChange={(v) => update('controls', v)} />
-          <Toggle label="Loop" checked={content.loop as boolean || false} onChange={(v) => update('loop', v)} />
-          <Toggle label="Muted" checked={content.muted as boolean || false} onChange={(v) => update('muted', v)} />
+          <Toggle label="Autoplay" checked={c.autoplay as boolean || false} onChange={(v) => update('autoplay', v)} />
+          <Toggle label="Show Controls" checked={c.controls as boolean !== false} onChange={(v) => update('controls', v)} />
+          <Toggle label="Loop" checked={c.loop as boolean || false} onChange={(v) => update('loop', v)} />
+          <Toggle label="Muted" checked={c.muted as boolean || false} onChange={(v) => update('muted', v)} />
         </div>
       )
 
     case 'custom':
       return (
         <div className="space-y-4">
-          <Input label="Title" value={content.title as string || ''} onChange={(v) => update('title', v)} />
+          <Input label="Title" value={c.title as string || ''} onChange={(v) => update('title', v)} />
           <Select
             label="Content Type"
-            value={content.contentType as string || 'text'}
+            value={c.contentType as string || 'text'}
             options={[
               { value: 'text', label: 'Rich Text' },
               { value: 'html', label: 'Custom HTML' },
             ]}
             onChange={(v) => update('contentType', v)}
           />
-          {content.contentType === 'html' ? (
+          {c.contentType === 'html' ? (
             <Input
               label="HTML Content"
-              value={content.htmlContent as string || ''}
+              value={c.htmlContent as string || ''}
               onChange={(v) => update('htmlContent', v)}
               type="textarea"
               helpText="Supports custom HTML (scripts are removed for security)"
@@ -844,7 +842,7 @@ const BlockEditorForm = ({
           ) : (
             <Input
               label="Content"
-              value={content.content as string || ''}
+              value={c.content as string || ''}
               onChange={(v) => update('content', v)}
               type="textarea"
               helpText="Supports markdown-like formatting (## for headings, - for lists)"
@@ -852,7 +850,7 @@ const BlockEditorForm = ({
           )}
           <Select
             label="Text Alignment"
-            value={content.textAlign as string || 'left'}
+            value={c.textAlign as string || 'left'}
             options={[
               { value: 'left', label: 'Left' },
               { value: 'center', label: 'Center' },
