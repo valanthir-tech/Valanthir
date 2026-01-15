@@ -16,6 +16,7 @@ const Support = lazy(() => import('@/pages/Admin/Support'))
 const Settings = lazy(() => import('@/pages/Admin/Settings'))
 const Notifications = lazy(() => import('@/pages/Admin/Notifications'))
 const DineDexUsers = lazy(() => import('@/pages/Admin/DineDexUsers'))
+const Plans = lazy(() => import('@/pages/Admin/Plans'))
 const SuperAdminLogin = lazy(() => import('@/pages/auth/SuperAdminLogin'))
 
 function App() {
@@ -24,10 +25,10 @@ function App() {
       <Routes>
         {/* Public routes */}
         <Route path="/login" element={<SuperAdminLogin />} />
-        
+
         {/* Protected admin routes */}
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        
+
         <Route
           path="/dashboard"
           element={
@@ -124,7 +125,15 @@ function App() {
             </AdminProtectedRoute>
           }
         />
-        
+        <Route
+          path="/plans"
+          element={
+            <AdminProtectedRoute>
+              <Plans />
+            </AdminProtectedRoute>
+          }
+        />
+
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>

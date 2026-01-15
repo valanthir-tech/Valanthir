@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
-import { PageHeader, StatsCard, ActionButton, EmptyState, CustomSelect, Switch, Loader } from '@/components/ui'
+import { PageHeader, ActionButton, EmptyState, CustomSelect, Switch, Loader } from '@/components/ui'
+import { MetricCard } from '@/components/dashboard'
 import { FilterBar, FilterSelect, FilterSearch } from '@/components/ui/FilterBar'
 import { useRestaurantData } from '@/contexts/RestaurantDataContext'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
@@ -28,19 +29,19 @@ const MenuManagement = () => {
   const { currentRestaurant } = useSupabaseAuth()
   const restaurantId = currentRestaurant?.id || ''
   const toast = useToast()
-  
+
   // Use RestaurantDataContext as primary data source (avoids duplicate fetches)
-  const { 
-    menuItems: contextMenuItems, 
-    menuCategories: contextCategories, 
-    isLoading: contextLoading, 
-    refreshMenu 
+  const {
+    menuItems: contextMenuItems,
+    menuCategories: contextCategories,
+    isLoading: contextLoading,
+    refreshMenu
   } = useRestaurantData()
-  
+
   // Use the menu hook ONLY for CRUD operations (not for fetching)
-  const { 
-    createItem, 
-    updateItem, 
+  const {
+    createItem,
+    updateItem,
     deleteItem,
     toggleItemAvailability,
     createCategory,
@@ -49,8 +50,8 @@ const MenuManagement = () => {
     linkAddonToItem,
     unlinkAddonFromItem,
     updateItemAddon,
-    error: menuError 
-  } = useMenu({ 
+    error: menuError
+  } = useMenu({
     restaurantId,
     autoFetch: false // Disable auto-fetch to prevent duplicate calls
   })
@@ -66,17 +67,17 @@ const MenuManagement = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [activeTab, setActiveTab] = useState<'basic' | 'details' | 'pricing'>('basic')
   const [isSaving, setIsSaving] = useState(false)
-  
+
   // Bulk operations state
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set())
   const [isBulkMode, setIsBulkMode] = useState(false)
   const [showBulkDeleteModal, setShowBulkDeleteModal] = useState(false)
-  
+
   // Addons linking state
   const [showAddonsModal, setShowAddonsModal] = useState(false)
   const [itemAddons, setItemAddons] = useState<any[]>([])
   const [selectedItemForAddons, setSelectedItemForAddons] = useState<MenuItem | null>(null)
-  
+
   // Initialize formData with empty category_id - will be set when categories load
   const [formData, setFormData] = useState<MenuFormData>({
     name: '',
@@ -336,7 +337,7 @@ const MenuManagement = () => {
     return menuItems.filter(item => {
       const matchesCategory = selectedCategory === 'all' || item.category_id === selectedCategory
       const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                           (item.description || '').toLowerCase().includes(searchQuery.toLowerCase())
+        (item.description || '').toLowerCase().includes(searchQuery.toLowerCase())
       return matchesCategory && matchesSearch
     })
   }, [menuItems, selectedCategory, searchQuery])
@@ -346,7 +347,7 @@ const MenuManagement = () => {
     total: menuItems.length,
     available: menuItems.filter(i => i.is_available).length,
     outOfStock: menuItems.filter(i => !i.is_available).length,
-    avgPrice: menuItems.length > 0 
+    avgPrice: menuItems.length > 0
       ? Math.round(menuItems.reduce((sum, i) => sum + i.price, 0) / menuItems.length)
       : 0
   }), [menuItems])
@@ -482,37 +483,37 @@ const MenuManagement = () => {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
-          <StatsCard
+          <MetricCard
             icon={
               <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
               </svg>
             }
             label="Total Items"
-            value={menuStats.total}
+            value={String(menuStats.total)}
             iconBg="bg-gradient-to-br from-orange-500 to-red-600"
           />
-          <StatsCard
+          <MetricCard
             icon={
               <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             }
             label="Available"
-            value={menuStats.available}
+            value={String(menuStats.available)}
             iconBg="bg-gradient-to-br from-green-500 to-emerald-600"
           />
-          <StatsCard
+          <MetricCard
             icon={
               <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             }
             label="Out of Stock"
-            value={menuStats.outOfStock}
+            value={String(menuStats.outOfStock)}
             iconBg="bg-gradient-to-br from-red-500 to-rose-600"
           />
-          <StatsCard
+          <MetricCard
             icon={
               <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -546,11 +547,10 @@ const MenuManagement = () => {
             <button
               key={cat.value}
               onClick={() => setSelectedCategory(cat.value)}
-              className={`px-3 py-1.5 rounded-full font-medium text-xs md:text-sm transition-all ${
-                selectedCategory === cat.value
+              className={`px-3 py-1.5 rounded-full font-medium text-xs md:text-sm transition-all ${selectedCategory === cat.value
                   ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-md'
                   : 'bg-white text-gray-700 border border-gray-200 hover:border-orange-300'
-              }`}
+                }`}
             >
               {cat.label}
             </button>
@@ -568,7 +568,7 @@ const MenuManagement = () => {
                 className="w-5 h-5 text-orange-600 rounded border-gray-300 focus:ring-orange-500"
               />
               <span className="text-sm font-medium text-gray-700">
-                {selectedItems.size > 0 
+                {selectedItems.size > 0
                   ? `${selectedItems.size} item(s) selected`
                   : 'Select items to perform bulk actions'}
               </span>
@@ -590,7 +590,7 @@ const MenuManagement = () => {
           <EmptyState
             icon={<svg className="w-full h-full" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>}
             title="No Menu Items Found"
-            description={menuItems.length === 0 
+            description={menuItems.length === 0
               ? "Your menu is empty. Start by adding your first item."
               : "No items match your search. Try adjusting filters."}
             actionLabel="Add New Item"
@@ -599,13 +599,12 @@ const MenuManagement = () => {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {filteredItems.map((item) => (
-              <div 
-                key={item.id} 
-                className={`bg-white rounded-2xl border shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group ${
-                  isBulkMode && selectedItems.has(item.id)
+              <div
+                key={item.id}
+                className={`bg-white rounded-2xl border shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group ${isBulkMode && selectedItems.has(item.id)
                     ? 'border-orange-500 ring-2 ring-orange-200'
                     : 'border-gray-100 hover:border-orange-200'
-                }`}
+                  }`}
               >
                 {/* Bulk Selection Checkbox */}
                 {isBulkMode && (
@@ -626,11 +625,10 @@ const MenuManagement = () => {
                       {getCategoryName(item.category_id)}
                     </span>
                     <span
-                      className={`px-2.5 py-1 rounded-full text-xs font-bold ${
-                        item.is_available
+                      className={`px-2.5 py-1 rounded-full text-xs font-bold ${item.is_available
                           ? 'bg-green-100 text-green-700'
                           : 'bg-red-100 text-red-700'
-                      }`}
+                        }`}
                     >
                       {item.is_available ? 'Available' : 'Out of Stock'}
                     </span>
@@ -649,14 +647,12 @@ const MenuManagement = () => {
                     </h3>
                     {item.is_veg !== undefined && (
                       <span
-                        className={`w-4 h-4 border-2 rounded flex-shrink-0 ml-2 flex items-center justify-center ${
-                          item.is_veg ? 'border-green-600' : 'border-red-600'
-                        }`}
+                        className={`w-4 h-4 border-2 rounded flex-shrink-0 ml-2 flex items-center justify-center ${item.is_veg ? 'border-green-600' : 'border-red-600'
+                          }`}
                       >
                         <span
-                          className={`w-2 h-2 rounded-full ${
-                            item.is_veg ? 'bg-green-600' : 'bg-red-600'
-                          }`}
+                          className={`w-2 h-2 rounded-full ${item.is_veg ? 'bg-green-600' : 'bg-red-600'
+                            }`}
                         />
                       </span>
                     )}
@@ -681,7 +677,7 @@ const MenuManagement = () => {
                   <p className="text-sm text-gray-500 mb-3 line-clamp-2 min-h-[40px]">
                     {item.description || 'No description'}
                   </p>
-                  
+
                   {/* Spice Level */}
                   {item.spice_level && (
                     <div className="flex items-center gap-1 mb-2">
@@ -691,10 +687,10 @@ const MenuManagement = () => {
                           const spiceLevels = ['mild', 'medium', 'hot', 'extra-hot']
                           const itemLevel = spiceLevels.indexOf(item.spice_level || 'mild')
                           return (
-                            <svg 
-                              key={level} 
-                              className={`w-3 h-3 ${idx <= itemLevel ? 'text-red-500' : 'text-gray-200'}`} 
-                              fill="currentColor" 
+                            <svg
+                              key={level}
+                              className={`w-3 h-3 ${idx <= itemLevel ? 'text-red-500' : 'text-gray-200'}`}
+                              fill="currentColor"
                               viewBox="0 0 20 20"
                             >
                               <path fillRule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clipRule="evenodd" />
@@ -704,7 +700,7 @@ const MenuManagement = () => {
                       </div>
                     </div>
                   )}
-                  
+
                   {/* Price & Toggle */}
                   <div className="flex items-center justify-between mb-4">
                     <div>
@@ -780,7 +776,7 @@ const MenuManagement = () => {
                   <h2 className="text-xl md:text-2xl font-bold text-gray-900">
                     {editingItem ? 'Edit Menu Item' : 'Add New Item'}
                   </h2>
-                  <button 
+                  <button
                     onClick={() => {
                       setShowAddModal(false)
                       resetForm()
@@ -803,11 +799,10 @@ const MenuManagement = () => {
                     <button
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id as 'basic' | 'details' | 'pricing')}
-                      className={`flex-1 px-4 py-2 rounded-lg font-medium text-sm transition-all ${
-                        activeTab === tab.id
+                      className={`flex-1 px-4 py-2 rounded-lg font-medium text-sm transition-all ${activeTab === tab.id
                           ? 'bg-white text-orange-600 shadow-sm'
                           : 'text-gray-600 hover:text-gray-900'
-                      }`}
+                        }`}
                     >
                       {tab.label}
                     </button>
@@ -901,12 +896,10 @@ const MenuManagement = () => {
                         onClick={() => setFormData({ ...formData, is_available: !formData.is_available })}
                         className="relative"
                       >
-                        <div className={`w-12 h-7 rounded-full transition-colors ${
-                          formData.is_available ? 'bg-green-500' : 'bg-gray-300'
-                        }`}>
-                          <div className={`absolute top-1 left-1 w-5 h-5 bg-white rounded-full shadow transition-transform ${
-                            formData.is_available ? 'translate-x-5' : ''
-                          }`} />
+                        <div className={`w-12 h-7 rounded-full transition-colors ${formData.is_available ? 'bg-green-500' : 'bg-gray-300'
+                          }`}>
+                          <div className={`absolute top-1 left-1 w-5 h-5 bg-white rounded-full shadow transition-transform ${formData.is_available ? 'translate-x-5' : ''
+                            }`} />
                         </div>
                       </button>
                     </div>
@@ -946,11 +939,10 @@ const MenuManagement = () => {
                             key={level.id}
                             type="button"
                             onClick={() => setFormData({ ...formData, spice_level: level.id })}
-                            className={`px-3 py-2.5 rounded-xl font-medium text-xs transition-all ${
-                              formData.spice_level === level.id
+                            className={`px-3 py-2.5 rounded-xl font-medium text-xs transition-all ${formData.spice_level === level.id
                                 ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-md'
                                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            }`}
+                              }`}
                           >
                             <span className="flex justify-center gap-0.5 mb-0.5">
                               {Array.from({ length: level.level }).map((_, i) => (
@@ -974,8 +966,8 @@ const MenuManagement = () => {
                         type="text"
                         placeholder="Comma-separated (e.g., Gluten, Dairy, Nuts)"
                         value={formData.allergens.join(', ')}
-                        onChange={(e) => setFormData({ 
-                          ...formData, 
+                        onChange={(e) => setFormData({
+                          ...formData,
                           allergens: e.target.value.split(',').map(i => i.trim()).filter(Boolean)
                         })}
                         className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all text-gray-900 placeholder:text-gray-400"
@@ -1014,12 +1006,10 @@ const MenuManagement = () => {
                             onClick={() => setFormData({ ...formData, is_veg: !formData.is_veg })}
                             className="relative"
                           >
-                            <div className={`w-12 h-7 rounded-full transition-colors ${
-                              formData.is_veg ? 'bg-green-500' : 'bg-gray-300'
-                            }`}>
-                              <div className={`absolute top-1 left-1 w-5 h-5 bg-white rounded-full shadow transition-transform ${
-                                formData.is_veg ? 'translate-x-5' : ''
-                              }`} />
+                            <div className={`w-12 h-7 rounded-full transition-colors ${formData.is_veg ? 'bg-green-500' : 'bg-gray-300'
+                              }`}>
+                              <div className={`absolute top-1 left-1 w-5 h-5 bg-white rounded-full shadow transition-transform ${formData.is_veg ? 'translate-x-5' : ''
+                                }`} />
                             </div>
                           </button>
                         </div>
@@ -1037,12 +1027,10 @@ const MenuManagement = () => {
                             onClick={() => setFormData({ ...formData, is_vegan: !formData.is_vegan })}
                             className="relative"
                           >
-                            <div className={`w-12 h-7 rounded-full transition-colors ${
-                              formData.is_vegan ? 'bg-green-600' : 'bg-gray-300'
-                            }`}>
-                              <div className={`absolute top-1 left-1 w-5 h-5 bg-white rounded-full shadow transition-transform ${
-                                formData.is_vegan ? 'translate-x-5' : ''
-                              }`} />
+                            <div className={`w-12 h-7 rounded-full transition-colors ${formData.is_vegan ? 'bg-green-600' : 'bg-gray-300'
+                              }`}>
+                              <div className={`absolute top-1 left-1 w-5 h-5 bg-white rounded-full shadow transition-transform ${formData.is_vegan ? 'translate-x-5' : ''
+                                }`} />
                             </div>
                           </button>
                         </div>
@@ -1060,12 +1048,10 @@ const MenuManagement = () => {
                             onClick={() => setFormData({ ...formData, is_gluten_free: !formData.is_gluten_free })}
                             className="relative"
                           >
-                            <div className={`w-12 h-7 rounded-full transition-colors ${
-                              formData.is_gluten_free ? 'bg-amber-500' : 'bg-gray-300'
-                            }`}>
-                              <div className={`absolute top-1 left-1 w-5 h-5 bg-white rounded-full shadow transition-transform ${
-                                formData.is_gluten_free ? 'translate-x-5' : ''
-                              }`} />
+                            <div className={`w-12 h-7 rounded-full transition-colors ${formData.is_gluten_free ? 'bg-amber-500' : 'bg-gray-300'
+                              }`}>
+                              <div className={`absolute top-1 left-1 w-5 h-5 bg-white rounded-full shadow transition-transform ${formData.is_gluten_free ? 'translate-x-5' : ''
+                                }`} />
                             </div>
                           </button>
                         </div>
@@ -1180,7 +1166,7 @@ const MenuManagement = () => {
                     </h2>
                     <p className="text-sm text-gray-500 mt-1">Link addons that customers can select with this item</p>
                   </div>
-                  <button 
+                  <button
                     onClick={() => {
                       setShowAddonsModal(false)
                       setSelectedItemForAddons(null)
@@ -1205,15 +1191,14 @@ const MenuManagement = () => {
                       {menuAddons.map((addon) => {
                         const isLinked = itemAddons.some(ia => ia.addon_id === addon.id)
                         const linkedData = itemAddons.find(ia => ia.addon_id === addon.id)
-                        
+
                         return (
                           <div
                             key={addon.id}
-                            className={`p-4 rounded-xl border-2 transition-all ${
-                              isLinked
+                            className={`p-4 rounded-xl border-2 transition-all ${isLinked
                                 ? 'border-orange-500 bg-orange-50'
                                 : 'border-gray-200 bg-white hover:border-orange-200'
-                            }`}
+                              }`}
                           >
                             <div className="flex items-center justify-between">
                               <div className="flex-1">
@@ -1248,7 +1233,7 @@ const MenuManagement = () => {
                                     </p>
                                   </div>
                                 </div>
-                                
+
                                 {/* Linked Addon Options */}
                                 {isLinked && linkedData && (
                                   <div className="ml-8 mt-3 p-3 bg-white rounded-lg border border-orange-200 space-y-2">

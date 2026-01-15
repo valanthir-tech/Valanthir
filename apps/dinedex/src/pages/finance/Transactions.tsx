@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
-import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState, CustomSelect, Loader } from '@/components/ui'
+import { PageHeader, TabGroup, ActionButton, EmptyState, CustomSelect, Loader } from '@/components/ui'
+import { MetricCard, TableCard } from '@/components/dashboard'
 import { FilterBar, FilterSearch } from '@/components/ui/FilterBar'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useToast } from '@/contexts/ToastContext'
@@ -90,7 +91,7 @@ const Transactions = () => {
     return transactions.filter(txn => {
       const typeMatch = activeTab === 'all' || txn.txnType.toLowerCase() === activeTab.toLowerCase()
       const txnTypeFilter = filterTxnType === 'all' || txn.txnType === filterTxnType
-      const searchMatch = 
+      const searchMatch =
         txn.txnNo.toLowerCase().includes(searchQuery.toLowerCase()) ||
         txn.particular.toLowerCase().includes(searchQuery.toLowerCase()) ||
         txn.parties.toLowerCase().includes(searchQuery.toLowerCase())
@@ -165,8 +166,8 @@ const Transactions = () => {
     <div className="min-h-screen bg-gray-50">
       <div className="p-4 md:p-6 lg:p-8">
         {/* Header */}
-        <PageHeader 
-          title="Transactions" 
+        <PageHeader
+          title="Transactions"
           subtitle="Track all financial transactions in one place"
         >
           <div className="flex gap-2">
@@ -182,37 +183,37 @@ const Transactions = () => {
 
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4 mb-6">
-          <StatsCard
+          <MetricCard
             icon={getTxnTypeIcon('Sales')}
             label="Sales"
             value={`Rs. ${stats.salesAmount.toLocaleString()}`}
             iconBg={`bg-gradient-to-br ${getTxnTypeColor('Sales')}`}
           />
-          <StatsCard
+          <MetricCard
             icon={getTxnTypeIcon('Purchase')}
             label="Purchase"
             value="Rs. 0"
             iconBg={`bg-gradient-to-br ${getTxnTypeColor('Purchase')}`}
           />
-          <StatsCard
+          <MetricCard
             icon={getTxnTypeIcon('Income')}
             label="Income"
             value={`Rs. ${stats.incomeAmount.toLocaleString()}`}
             iconBg={`bg-gradient-to-br ${getTxnTypeColor('Income')}`}
           />
-          <StatsCard
+          <MetricCard
             icon={getTxnTypeIcon('Expense')}
             label="Expenses"
             value={`Rs. ${stats.expenseAmount.toLocaleString()}`}
             iconBg={`bg-gradient-to-br ${getTxnTypeColor('Expense')}`}
           />
-          <StatsCard
+          <MetricCard
             icon={getTxnTypeIcon('Payment In')}
             label="Payment In"
             value={`Rs. ${stats.paymentInAmount.toLocaleString()}`}
             iconBg={`bg-gradient-to-br ${getTxnTypeColor('Payment In')}`}
           />
-          <StatsCard
+          <MetricCard
             icon={getTxnTypeIcon('Payment Out')}
             label="Payment Out"
             value={`Rs. ${stats.paymentOutAmount.toLocaleString()}`}
@@ -252,7 +253,7 @@ const Transactions = () => {
         </FilterBar>
 
         {/* Transactions Table */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <TableCard title="Recent Transactions">
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
               <Loader text="Loading transactions..." />
@@ -322,7 +323,7 @@ const Transactions = () => {
               </table>
             </div>
           )}
-        </div>
+        </TableCard>
 
         <div className="mt-4 text-center text-sm text-gray-500">
           Showing {filteredTransactions.length} of {transactions.length} transactions

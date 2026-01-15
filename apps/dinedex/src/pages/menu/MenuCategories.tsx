@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef } from 'react'
-import { PageHeader, StatsCard, ActionButton, EmptyState, Switch, Loader } from '@/components/ui'
+import { PageHeader, ActionButton, EmptyState, Switch, Loader } from '@/components/ui'
+import { MetricCard } from '@/components/dashboard'
 import { useRestaurantData } from '@/contexts/RestaurantDataContext'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useToast } from '@/contexts/ToastContext'
@@ -34,16 +35,16 @@ const MenuCategories = () => {
   const { currentRestaurant } = useSupabaseAuth()
   const restaurantId = currentRestaurant?.id || ''
   const toast = useToast()
-  
-  const { 
+
+  const {
     menuCategories: contextCategories,
     menuItems: contextMenuItems,
     isLoading: contextLoading,
     refreshMenu
   } = useRestaurantData()
-  
+
   // Use menu hook for category CRUD
-  const { 
+  const {
     categories: hookCategories,
     createCategory,
     updateCategory,
@@ -51,7 +52,7 @@ const MenuCategories = () => {
     fetchCategories,
     isLoading: menuLoading,
     error: menuError
-  } = useMenu({ 
+  } = useMenu({
     restaurantId,
     autoFetch: true
   })
@@ -62,12 +63,12 @@ const MenuCategories = () => {
 
   const [showModal, setShowModal] = useState(false)
   const [editingCategory, setEditingCategory] = useState<MenuCategory | null>(null)
-  const [formData, setFormData] = useState<CategoryFormData>({ 
-    name: '', 
-    description: '', 
-    color: 'orange', 
+  const [formData, setFormData] = useState<CategoryFormData>({
+    name: '',
+    description: '',
+    color: 'orange',
     is_active: true,
-    image_url: '' 
+    image_url: ''
   })
   const [isSaving, setIsSaving] = useState(false)
   const [isUploadingImage, setIsUploadingImage] = useState(false)
@@ -104,19 +105,19 @@ const MenuCategories = () => {
     }
   }
 
-  const openAddModal = () => { 
+  const openAddModal = () => {
     resetForm()
-    setShowModal(true) 
+    setShowModal(true)
   }
-  
+
   const openEditModal = (category: MenuCategory) => {
     setEditingCategory(category)
-    setFormData({ 
-      name: category.name, 
-      description: category.description || '', 
-      color: category.color || 'orange', 
+    setFormData({
+      name: category.name,
+      description: category.description || '',
+      color: category.color || 'orange',
       is_active: category.is_active,
-      image_url: category.image_url || '' 
+      image_url: category.image_url || ''
     })
     setImagePreview(category.image_url || null)
     setShowModal(true)
@@ -150,10 +151,10 @@ const MenuCategories = () => {
 
       // Upload to Supabase storage
       const fileExt = file.name.split('.').pop()
-      const fileName = editingCategory 
+      const fileName = editingCategory
         ? `${restaurantId}/menu-categories/${editingCategory.id}.${fileExt}`
         : `${restaurantId}/menu-categories/temp_${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`
-      
+
       const { error: uploadError } = await supabase.storage
         .from('restaurant-assets')
         .upload(fileName, file, {
@@ -195,7 +196,7 @@ const MenuCategories = () => {
       toast.warning('Validation Error', 'Please enter category name')
       return
     }
-    
+
     setIsSaving(true)
     try {
       if (editingCategory) {
@@ -248,7 +249,7 @@ const MenuCategories = () => {
       toast.warning('Cannot Delete', `Category has ${itemCount} items. Move or delete items first.`)
       return
     }
-    
+
     if (confirm('Are you sure you want to delete this category?')) {
       const success = await deleteCategory(id)
       if (success) {
@@ -297,19 +298,19 @@ const MenuCategories = () => {
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3 md:gap-4 mb-6">
-          <StatsCard icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg>} label="Categories" value={stats.total} iconBg="bg-gradient-to-br from-orange-500 to-red-600" />
-          <StatsCard icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>} label="Active" value={stats.active} iconBg="bg-gradient-to-br from-green-500 to-emerald-600" />
-          <StatsCard icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>} label="Items" value={stats.totalItems} iconBg="bg-gradient-to-br from-blue-500 to-indigo-600" />
+          <MetricCard icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg>} label="Categories" value={String(stats.total)} iconBg="bg-gradient-to-br from-orange-500 to-red-600" />
+          <MetricCard icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>} label="Active" value={String(stats.active)} iconBg="bg-gradient-to-br from-green-500 to-emerald-600" />
+          <MetricCard icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>} label="Items" value={String(stats.totalItems)} iconBg="bg-gradient-to-br from-blue-500 to-indigo-600" />
         </div>
 
         {/* Categories Grid */}
         {categories.length === 0 ? (
-          <EmptyState 
-            icon={<FolderIcon className="w-full h-full" />} 
-            title="No Categories" 
-            description="Create categories to organize your menu items." 
-            actionLabel="Add Category" 
-            onAction={openAddModal} 
+          <EmptyState
+            icon={<FolderIcon className="w-full h-full" />}
+            title="No Categories"
+            description="Create categories to organize your menu items."
+            actionLabel="Add Category"
+            onAction={openAddModal}
           />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -320,9 +321,9 @@ const MenuCategories = () => {
                   {/* Category Image */}
                   <div className="relative h-32 bg-gradient-to-br from-gray-100 to-gray-50 overflow-hidden">
                     {category.image_url ? (
-                      <img 
-                        src={category.image_url} 
-                        alt={category.name} 
+                      <img
+                        src={category.image_url}
+                        alt={category.name}
                         className="w-full h-full object-cover"
                         onError={(e) => {
                           e.currentTarget.style.display = 'none'
@@ -370,11 +371,11 @@ const MenuCategories = () => {
                     {/* Actions */}
                     <div className="flex gap-2 pt-2 border-t border-gray-100">
                       <ActionButton variant="primary" size="sm" fullWidth onClick={() => openEditModal(category)}>Edit</ActionButton>
-                      <ActionButton 
-                        variant="outline" 
-                        size="sm" 
-                        fullWidth 
-                        onClick={() => handleDelete(category.id)} 
+                      <ActionButton
+                        variant="outline"
+                        size="sm"
+                        fullWidth
+                        onClick={() => handleDelete(category.id)}
                         className={itemCount > 0 ? 'opacity-50 cursor-not-allowed' : ''}
                       >
                         Delete
@@ -401,23 +402,23 @@ const MenuCategories = () => {
               <div className="p-5 space-y-5">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Name *</label>
-                  <input 
-                    type="text" 
-                    value={formData.name} 
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })} 
-                    placeholder="e.g., Appetizers" 
-                    className="w-full px-4 py-3 bg-white text-gray-900 placeholder:text-gray-400 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all" 
+                  <input
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    placeholder="e.g., Appetizers"
+                    className="w-full px-4 py-3 bg-white text-gray-900 placeholder:text-gray-400 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all"
                   />
                 </div>
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Description</label>
-                  <textarea 
-                    value={formData.description} 
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })} 
-                    placeholder="Brief description..." 
-                    rows={2} 
-                    className="w-full px-4 py-3 bg-white text-gray-900 placeholder:text-gray-400 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all resize-none" 
+                  <textarea
+                    value={formData.description}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    placeholder="Brief description..."
+                    rows={2}
+                    className="w-full px-4 py-3 bg-white text-gray-900 placeholder:text-gray-400 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all resize-none"
                   />
                 </div>
 
@@ -428,9 +429,9 @@ const MenuCategories = () => {
                     {/* Image Preview */}
                     {(imagePreview || formData.image_url) && (
                       <div className="relative w-full h-48 bg-gray-100 rounded-xl overflow-hidden border-2 border-gray-200">
-                        <img 
-                          src={imagePreview || formData.image_url || ''} 
-                          alt="Category preview" 
+                        <img
+                          src={imagePreview || formData.image_url || ''}
+                          alt="Category preview"
                           className="w-full h-full object-cover"
                           onError={(e) => {
                             e.currentTarget.style.display = 'none'
@@ -447,7 +448,7 @@ const MenuCategories = () => {
                         </button>
                       </div>
                     )}
-                    
+
                     {/* Upload Button */}
                     <label className="cursor-pointer w-full flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-gray-300 rounded-xl hover:border-orange-400 hover:bg-orange-50 transition-all bg-white">
                       <input
@@ -509,11 +510,11 @@ const MenuCategories = () => {
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Color</label>
                   <div className="grid grid-cols-4 gap-2">
                     {colorOptions.map((color) => (
-                      <button 
-                        key={color.value} 
+                      <button
+                        key={color.value}
                         type="button"
-                        onClick={() => setFormData({ ...formData, color: color.value })} 
-                        className={`h-12 rounded-xl bg-gradient-to-br ${color.gradient} transition-all ${formData.color === color.value ? 'ring-4 ring-offset-2 ring-orange-300 scale-105' : ''}`} 
+                        onClick={() => setFormData({ ...formData, color: color.value })}
+                        className={`h-12 rounded-xl bg-gradient-to-br ${color.gradient} transition-all ${formData.color === color.value ? 'ring-4 ring-offset-2 ring-orange-300 scale-105' : ''}`}
                       />
                     ))}
                   </div>
@@ -524,9 +525,9 @@ const MenuCategories = () => {
                     <p className="font-semibold text-gray-900">Active Status</p>
                     <p className="text-xs text-gray-500">Show in menu</p>
                   </div>
-                  <button 
+                  <button
                     type="button"
-                    onClick={() => setFormData({ ...formData, is_active: !formData.is_active })} 
+                    onClick={() => setFormData({ ...formData, is_active: !formData.is_active })}
                     className="relative"
                   >
                     <div className={`w-14 h-8 rounded-full transition-colors ${formData.is_active ? 'bg-green-500' : 'bg-gray-300'}`}></div>
@@ -536,10 +537,10 @@ const MenuCategories = () => {
               </div>
 
               <div className="p-5 border-t border-gray-100 flex gap-3">
-                <ActionButton 
-                  variant="primary" 
-                  size="lg" 
-                  fullWidth 
+                <ActionButton
+                  variant="primary"
+                  size="lg"
+                  fullWidth
                   onClick={handleSave}
                   disabled={isSaving}
                   icon={isSaving ? (

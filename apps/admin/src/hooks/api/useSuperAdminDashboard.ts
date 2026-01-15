@@ -690,6 +690,183 @@ export function useDeleteTenant() {
 }
 
 // ============================================================================
+// Subscription Payment Approval Hook
+// ============================================================================
+export function useApproveSubscriptionPayment() {
+  const [isPending, setIsPending] = useState(false)
+  const [error, setError] = useState<Error | null>(null)
+
+  const mutateAsync = async (params: {
+    subscriptionId: string
+    adminId: string
+    notes?: string
+  }) => {
+    try {
+      setIsPending(true)
+      setError(null)
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data, error: rpcError } = await (supabase.rpc as any)('approve_subscription_payment', {
+        p_subscription_id: params.subscriptionId,
+        p_admin_id: params.adminId,
+        p_notes: params.notes || null
+      })
+
+      if (rpcError) throw rpcError
+      return data
+    } catch (err) {
+      const error = err instanceof Error ? err : new Error('Failed to approve payment')
+      setError(error)
+      throw error
+    } finally {
+      setIsPending(false)
+    }
+  }
+
+  return { mutateAsync, isPending, error }
+}
+
+// ============================================================================
+// Subscription Payment Rejection Hook
+// ============================================================================
+export function useRejectSubscriptionPayment() {
+  const [isPending, setIsPending] = useState(false)
+  const [error, setError] = useState<Error | null>(null)
+
+  const mutateAsync = async (params: {
+    subscriptionId: string
+    adminId: string
+    reason: string
+  }) => {
+    try {
+      setIsPending(true)
+      setError(null)
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data, error: rpcError } = await (supabase.rpc as any)('reject_subscription_payment', {
+        p_subscription_id: params.subscriptionId,
+        p_admin_id: params.adminId,
+        p_reason: params.reason
+      })
+
+      if (rpcError) throw rpcError
+      return data
+    } catch (err) {
+      const error = err instanceof Error ? err : new Error('Failed to reject payment')
+      setError(error)
+      throw error
+    } finally {
+      setIsPending(false)
+    }
+  }
+
+  return { mutateAsync, isPending, error }
+}
+
+// ============================================================================
+// Subscription Plans Hook
+// ============================================================================
+export function useSubscriptionPlans() {
+  const [data, setData] = useState<SubscriptionPlan[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<Error | null>(null)
+
+  const fetchPlans = useCallback(async () => {
+    try {
+      setIsLoading(true)
+      setError(null)
+
+      const { data: plans, error: queryError } = await supabase
+        .from('subscription_plans')
+        .select('*')
+        .order('sort_order')
+
+      if (queryError) throw queryError
+      // Cast to our interface because DB types may be outdated
+      setData((plans || []) as unknown as SubscriptionPlan[])
+    } catch (err) {
+      console.error('Error fetching subscription plans:', err)
+      setError(err instanceof Error ? err : new Error('Failed to fetch plans'))
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchPlans()
+  }, [fetchPlans])
+
+  return { data, isLoading, error, refetch: fetchPlans }
+}
+
+// Subscription Plan type for the hook
+interface SubscriptionPlan {
+  id: number
+  name: string
+  display_name: string
+  description: string
+  price_monthly: number
+  price_bimonthly: number
+  price_yearly: number
+  currency: string
+  trial_days: number
+  max_menu_items: number
+  max_categories: number
+  max_tables: number
+  max_staff_per_restaurant: number
+  max_orders_per_month: number
+  insights_level: string
+  dine_link_access: boolean
+  domain_routing_available: boolean
+  domain_routing_fee: number
+  data_retention_days: number
+  data_access_grace_days: number
+  billing_period_days: number
+  monthly_report_email: boolean
+  is_unlimited: boolean
+  features: string[]
+  is_active: boolean
+  sort_order: number
+}
+
+// ============================================================================
+// Update Subscription Plan Hook
+// ============================================================================
+export function useUpdateSubscriptionPlan() {
+  const [isPending, setIsPending] = useState(false)
+  const [error, setError] = useState<Error | null>(null)
+
+  const mutateAsync = async (params: {
+    id: number
+    data: Partial<SubscriptionPlan>
+  }) => {
+    try {
+      setIsPending(true)
+      setError(null)
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { error: updateError } = await supabase
+        .from('subscription_plans')
+        .update({
+          ...params.data,
+          updated_at: new Date().toISOString()
+        } as any)
+        .eq('id', params.id)
+
+      if (updateError) throw updateError
+    } catch (err) {
+      const error = err instanceof Error ? err : new Error('Failed to update plan')
+      setError(error)
+      throw error
+    } finally {
+      setIsPending(false)
+    }
+  }
+
+  return { mutateAsync, isPending, error }
+}
+
+// ============================================================================
 // Default export - Combined hook for backward compatibility
 // ============================================================================
 export default function useSuperAdminDashboard() {
@@ -716,3 +893,4 @@ export default function useSuperAdminDashboard() {
     }
   }
 }
+

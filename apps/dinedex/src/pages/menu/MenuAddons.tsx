@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
-import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState, Switch, Loader } from '@/components/ui'
+import { PageHeader, TabGroup, ActionButton, EmptyState, Switch, Loader } from '@/components/ui'
+import { MetricCard } from '@/components/dashboard'
 import { useRestaurantData } from '@/contexts/RestaurantDataContext'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useMenu } from '@/hooks/api'
@@ -32,15 +33,15 @@ const MenuAddons = () => {
   const { currentRestaurant } = useSupabaseAuth()
   const restaurantId = currentRestaurant?.id || ''
   const toast = useToast()
-  
-  const { 
+
+  const {
     menuCategories: contextCategories,
     isLoading: contextLoading,
     refreshMenu
   } = useRestaurantData()
-  
+
   // Use menu hook for addons CRUD
-  const { 
+  const {
     addons: contextAddons,
     categories: hookCategories,
     createAddon,
@@ -50,7 +51,7 @@ const MenuAddons = () => {
     fetchAddons,
     isLoading: menuLoading,
     error: menuError
-  } = useMenu({ 
+  } = useMenu({
     restaurantId,
     autoFetch: true
   })
@@ -58,10 +59,10 @@ const MenuAddons = () => {
   const isLoading = contextLoading || menuLoading
   const addons = contextAddons || []
   const categories = contextCategories || hookCategories || []
-  
+
   // Valid addon categories (from database schema)
   const addonCategories = ['topping', 'side', 'extra', 'sauce', 'size', 'other']
-  
+
   // Get unique addon categories for tabs (from existing addons)
   const categoryNames = useMemo(() => {
     const usedCategories = [...new Set(addons.map(a => a.category).filter((cat): cat is string => Boolean(cat)))]
@@ -70,32 +71,32 @@ const MenuAddons = () => {
 
   const [showModal, setShowModal] = useState(false)
   const [editingAddon, setEditingAddon] = useState<MenuAddon | null>(null)
-  const [formData, setFormData] = useState<AddonFormData>({ 
-    name: '', 
-    price: 0, 
+  const [formData, setFormData] = useState<AddonFormData>({
+    name: '',
+    price: 0,
     category: 'extra', // Default to 'extra' as valid category
-    is_active: true 
+    is_active: true
   })
   const [activeTab, setActiveTab] = useState<string>('All')
   const [isSaving, setIsSaving] = useState(false)
 
-  const resetForm = () => { 
+  const resetForm = () => {
     setFormData({ name: '', price: 0, category: 'extra', is_active: true })
-    setEditingAddon(null) 
+    setEditingAddon(null)
   }
-  
-  const openAddModal = () => { 
+
+  const openAddModal = () => {
     resetForm()
-    setShowModal(true) 
+    setShowModal(true)
   }
-  
+
   const openEditModal = (addon: MenuAddon) => {
     setEditingAddon(addon)
-    setFormData({ 
-      name: addon.name, 
-      price: addon.price, 
-      category: addon.category || '', 
-      is_active: addon.is_active 
+    setFormData({
+      name: addon.name,
+      price: addon.price,
+      category: addon.category || '',
+      is_active: addon.is_active
     })
     setShowModal(true)
   }
@@ -105,7 +106,7 @@ const MenuAddons = () => {
       toast.warning('Validation Error', 'Please enter addon name')
       return
     }
-    
+
     setIsSaving(true)
     try {
       if (editingAddon) {
@@ -160,7 +161,7 @@ const MenuAddons = () => {
       }
     }
   }
-  
+
   const handleToggleActive = async (id: string, currentStatus: boolean) => {
     const success = await toggleAddonActive(id, !currentStatus)
     if (success) {
@@ -181,7 +182,7 @@ const MenuAddons = () => {
   const stats = useMemo(() => ({
     total: addons.length,
     active: addons.filter(a => a.is_active).length,
-    avgPrice: addons.length > 0 
+    avgPrice: addons.length > 0
       ? Math.round(addons.reduce((sum, a) => sum + a.price, 0) / addons.length)
       : 0,
     free: addons.filter(a => a.price === 0).length
@@ -190,9 +191,9 @@ const MenuAddons = () => {
   // Build tabs from categories
   const tabs = useMemo(() => [
     { id: 'All', label: `All (${addons.length})` },
-    ...categoryNames.map(cat => ({ 
-      id: cat, 
-      label: `${cat} (${addons.filter(a => a.category === cat).length})` 
+    ...categoryNames.map(cat => ({
+      id: cat,
+      label: `${cat} (${addons.filter(a => a.category === cat).length})`
     }))
   ], [categoryNames, addons])
 
@@ -215,10 +216,10 @@ const MenuAddons = () => {
 
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
-          <StatsCard icon={<PlusIcon className="w-5 h-5" />} label="Total" value={stats.total} iconBg="bg-gradient-to-br from-orange-500 to-red-600" />
-          <StatsCard icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>} label="Active" value={stats.active} iconBg="bg-gradient-to-br from-green-500 to-emerald-600" />
-          <StatsCard icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>} label="Avg Price" value={`Rs. ${stats.avgPrice}`} iconBg="bg-gradient-to-br from-blue-500 to-indigo-600" />
-          <StatsCard icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" /></svg>} label="Free" value={stats.free} iconBg="bg-gradient-to-br from-purple-500 to-pink-600" />
+          <MetricCard icon={<PlusIcon className="w-6 h-6" />} label="Total" value={stats.total} iconBg="bg-gradient-to-br from-orange-500 to-red-600" />
+          <MetricCard icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>} label="Active" value={stats.active} iconBg="bg-gradient-to-br from-green-500 to-emerald-600" />
+          <MetricCard icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>} label="Avg Price" value={`Rs. ${stats.avgPrice}`} iconBg="bg-gradient-to-br from-blue-500 to-indigo-600" />
+          <MetricCard icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" /></svg>} label="Free" value={stats.free} iconBg="bg-gradient-to-br from-purple-500 to-pink-600" />
         </div>
 
         {/* Tabs */}
@@ -228,15 +229,15 @@ const MenuAddons = () => {
 
         {/* Addons Grid */}
         {filteredAddons.length === 0 ? (
-          <EmptyState 
-            icon={<PlusIcon className="w-full h-full" />} 
-            title="No Add-ons Found" 
-            description={addons.length === 0 
+          <EmptyState
+            icon={<PlusIcon className="w-full h-full" />}
+            title="No Add-ons Found"
+            description={addons.length === 0
               ? "Create add-ons to enhance your menu items."
               : "No addons in this category."
             }
-            actionLabel="Add Add-on" 
-            onAction={openAddModal} 
+            actionLabel="Add Add-on"
+            onAction={openAddModal}
           />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -301,22 +302,22 @@ const MenuAddons = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Name *</label>
-                    <input 
-                      type="text" 
-                      value={formData.name} 
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })} 
-                      placeholder="e.g., Extra Cheese" 
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400" 
+                    <input
+                      type="text"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      placeholder="e.g., Extra Cheese"
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                     />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Price (Rs. )</label>
-                    <input 
-                      type="number" 
-                      value={formData.price} 
-                      onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })} 
-                      min="0" 
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400" 
+                    <input
+                      type="number"
+                      value={formData.price}
+                      onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
+                      min="0"
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                     />
                   </div>
                 </div>
@@ -340,9 +341,9 @@ const MenuAddons = () => {
                     <p className="font-semibold text-gray-900 text-sm">Active</p>
                     <p className="text-xs text-gray-500">Available for selection</p>
                   </div>
-                  <button 
+                  <button
                     type="button"
-                    onClick={() => setFormData({ ...formData, is_active: !formData.is_active })} 
+                    onClick={() => setFormData({ ...formData, is_active: !formData.is_active })}
                     className="relative"
                   >
                     <div className={`w-12 h-7 rounded-full transition-colors ${formData.is_active ? 'bg-green-500' : 'bg-gray-300'}`}>
@@ -353,10 +354,10 @@ const MenuAddons = () => {
               </div>
 
               <div className="p-5 border-t border-gray-100 flex gap-3">
-                <ActionButton 
-                  variant="primary" 
-                  size="lg" 
-                  fullWidth 
+                <ActionButton
+                  variant="primary"
+                  size="lg"
+                  fullWidth
                   onClick={handleSave}
                   disabled={isSaving}
                   icon={isSaving ? (

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { PageHeader, ActionButton, StatsCard, EmptyState, TabGroup, CustomSelect, Loader } from '@/components/ui'
+import { PageHeader, ActionButton, EmptyState, TabGroup, CustomSelect, Loader } from '@/components/ui'
+import { MetricCard } from '@/components/dashboard'
 import { useToast } from '@/contexts/ToastContext'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useSupport } from '@/hooks/api'
@@ -120,25 +121,25 @@ const SupportFeedback = () => {
 
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>}
             label="Total Tickets"
             value={isLoading ? '...' : stats.total}
             iconBg="bg-gradient-to-br from-orange-500 to-red-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Open"
             value={isLoading ? '...' : stats.open}
             iconBg="bg-gradient-to-br from-blue-500 to-indigo-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>}
             label="In Progress"
             value={isLoading ? '...' : stats.inProgress}
             iconBg="bg-gradient-to-br from-yellow-500 to-amber-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Resolved"
             value={isLoading ? '...' : stats.resolved}

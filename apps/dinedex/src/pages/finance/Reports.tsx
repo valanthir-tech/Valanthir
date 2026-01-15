@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
-import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState, Loader } from '@/components/ui'
+import { PageHeader, TabGroup, ActionButton, EmptyState, Loader } from '@/components/ui'
+import { MetricCard } from '@/components/dashboard'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useToast } from '@/contexts/ToastContext'
 import { useOrders, useExpenses, useTransactions } from '@/hooks/api'
@@ -57,14 +58,14 @@ const Reports = () => {
 
   // Get date range for transactions
   const { startDate: txStartDate, endDate: txEndDate } = getDateRange()
-  
+
   // Fetch ALL transactions (Sales, Expenses, Income) for complete financial tracking
-  const { 
-    transactions, 
+  const {
+    transactions,
     stats: transactionStats,
     paymentMethodBreakdown: txPaymentMethodBreakdown,
     fetchTransactions,
-    isLoading: transactionsLoading 
+    isLoading: transactionsLoading
   } = useTransactions({
     restaurantId: currentRestaurant?.id || '',
     autoFetch: true,
@@ -88,7 +89,7 @@ const Reports = () => {
   // Filter and calculate sales data using TRANSACTIONS (accurate revenue tracking)
   const salesData = useMemo(() => {
     const { startDate, endDate } = getDateRange()
-    
+
     // Use transactions for accurate revenue (only completed payments create transactions)
     const filteredTransactions = transactions.filter(tx => {
       const txDate = new Date(tx.transaction_date)
@@ -97,7 +98,7 @@ const Reports = () => {
 
     // Calculate revenue from transactions (this is the accurate source)
     const totalRevenue = filteredTransactions.reduce((sum, tx) => sum + tx.amount, 0)
-    
+
     // Get unique orders from transactions to count total orders
     const uniqueOrderIds = new Set(filteredTransactions.map(tx => tx.order_id).filter(Boolean))
     const totalOrders = uniqueOrderIds.size
@@ -153,10 +154,10 @@ const Reports = () => {
       category: type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()),
       amount,
       percentage: totalRevenue > 0 ? Math.round((amount / totalRevenue) * 100) : 0,
-      color: type === 'dine_in' ? 'from-orange-500 to-red-500' 
-           : type === 'takeaway' ? 'from-blue-500 to-indigo-500'
-           : type === 'delivery' ? 'from-green-500 to-emerald-500'
-           : 'from-purple-500 to-pink-500'
+      color: type === 'dine_in' ? 'from-orange-500 to-red-500'
+        : type === 'takeaway' ? 'from-blue-500 to-indigo-500'
+          : type === 'delivery' ? 'from-green-500 to-emerald-500'
+            : 'from-purple-500 to-pink-500'
     }))
 
     return {
@@ -172,7 +173,7 @@ const Reports = () => {
   // Filter and calculate expense data using TRANSACTIONS (accurate expense tracking)
   const expenseData = useMemo(() => {
     const { startDate, endDate } = getDateRange()
-    
+
     // Use transactions for accurate expense tracking (only paid expenses create transactions)
     const filteredExpenseTransactions = transactions.filter(tx => {
       const txDate = new Date(tx.transaction_date)
@@ -180,14 +181,14 @@ const Reports = () => {
     })
 
     const totalExpenses = filteredExpenseTransactions.reduce((sum, tx) => sum + tx.amount, 0)
-    
+
     // Category breakdown from transactions
     const categoryStats: Record<string, number> = {}
     filteredExpenseTransactions.forEach(tx => {
       const category = tx.category || 'Uncategorized'
       categoryStats[category] = (categoryStats[category] || 0) + tx.amount
     })
-    
+
     // Also get expense details for display (from expenses table)
     const filteredExpenses = expenses.filter(expense => {
       const expenseDate = new Date(expense.expense_date)
@@ -233,7 +234,7 @@ const Reports = () => {
       revenue: salesData.totalRevenue,
       expenses: expenseData.totalExpenses,
       profit: salesData.totalRevenue - expenseData.totalExpenses,
-      margin: salesData.totalRevenue > 0 
+      margin: salesData.totalRevenue > 0
         ? Math.round(((salesData.totalRevenue - expenseData.totalExpenses) / salesData.totalRevenue) * 100)
         : 0
     }
@@ -259,11 +260,11 @@ const Reports = () => {
       toast.warning('No Data', 'No data available to export')
       return
     }
-    
+
     const headers = Object.keys(data[0])
     const csvContent = [
       headers.join(','),
-      ...data.map(row => 
+      ...data.map(row =>
         headers.map(header => {
           const value = row[header]
           // Handle strings with commas or quotes
@@ -274,13 +275,13 @@ const Reports = () => {
         }).join(',')
       )
     ].join('\n')
-    
+
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const link = document.createElement('a')
     link.href = URL.createObjectURL(blob)
     link.download = `${filename}_${new Date().toISOString().split('T')[0]}.csv`
     link.click()
-    
+
     toast.success('Export Successful', `${filename} has been downloaded`)
   }
 
@@ -293,7 +294,7 @@ const Reports = () => {
   const handleExportExcel = () => {
     let exportData: Record<string, unknown>[] = []
     let filename = ''
-    
+
     switch (selectedReport) {
       case 'sales':
         exportData = [
@@ -331,7 +332,7 @@ const Reports = () => {
         filename = 'profit_loss_report'
         break
     }
-    
+
     exportToCSV(exportData, filename)
   }
 
@@ -378,24 +379,21 @@ const Reports = () => {
             <button
               key={report.id}
               onClick={() => setSelectedReport(report.id)}
-              className={`p-5 rounded-2xl border-2 transition-all text-left group ${
-                selectedReport === report.id
+              className={`p-5 rounded-2xl border-2 transition-all text-left group ${selectedReport === report.id
                   ? 'border-orange-500 bg-gradient-to-br from-orange-50 to-red-50 shadow-lg'
                   : 'border-gray-100 bg-white hover:border-orange-200 hover:shadow-md'
-              }`}
+                }`}
             >
               <div className="flex items-start gap-4">
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all ${
-                  selectedReport === report.id 
-                    ? 'bg-gradient-to-br from-orange-500 to-red-600 text-white' 
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all ${selectedReport === report.id
+                    ? 'bg-gradient-to-br from-orange-500 to-red-600 text-white'
                     : 'bg-gray-100 text-gray-500 group-hover:bg-orange-100 group-hover:text-orange-600'
-                }`}>
+                  }`}>
                   {getReportIcon(report.icon)}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className={`text-base font-bold mb-1 transition-colors ${
-                    selectedReport === report.id ? 'text-orange-600' : 'text-gray-900'
-                  }`}>
+                  <h3 className={`text-base font-bold mb-1 transition-colors ${selectedReport === report.id ? 'text-orange-600' : 'text-gray-900'
+                    }`}>
                     {report.name}
                   </h3>
                   <p className="text-sm text-gray-500">{report.description}</p>
@@ -422,19 +420,19 @@ const Reports = () => {
               <div className="space-y-6">
                 {/* Summary Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <StatsCard
+                  <MetricCard
                     icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
                     label="Total Revenue"
                     value={`Rs. ${salesData.totalRevenue.toLocaleString()}`}
                     iconBg="bg-gradient-to-br from-orange-500 to-red-600"
                   />
-                  <StatsCard
+                  <MetricCard
                     icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>}
                     label="Total Orders"
                     value={salesData.totalOrders.toString()}
                     iconBg="bg-gradient-to-br from-green-500 to-emerald-600"
                   />
-                  <StatsCard
+                  <MetricCard
                     icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>}
                     label="Avg Order Value"
                     value={`Rs. ${salesData.avgOrderValue.toLocaleString()}`}
@@ -456,12 +454,11 @@ const Reports = () => {
                       {salesData.topItems.map((item, index) => (
                         <div key={index} className="flex items-center justify-between p-4 hover:bg-gray-50 transition-colors">
                           <div className="flex items-center gap-4">
-                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold ${
-                              index === 0 ? 'bg-gradient-to-br from-yellow-400 to-amber-500' :
-                              index === 1 ? 'bg-gradient-to-br from-gray-300 to-gray-400' :
-                              index === 2 ? 'bg-gradient-to-br from-amber-600 to-orange-700' :
-                              'bg-gradient-to-br from-gray-500 to-gray-600'
-                            }`}>
+                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold ${index === 0 ? 'bg-gradient-to-br from-yellow-400 to-amber-500' :
+                                index === 1 ? 'bg-gradient-to-br from-gray-300 to-gray-400' :
+                                  index === 2 ? 'bg-gradient-to-br from-amber-600 to-orange-700' :
+                                    'bg-gradient-to-br from-gray-500 to-gray-600'
+                              }`}>
                               {index + 1}
                             </div>
                             <div>
@@ -511,11 +508,10 @@ const Reports = () => {
                       <div className="space-y-5">
                         {salesData.paymentMethods.map((payment, index) => (
                           <div key={index} className="flex items-center gap-4">
-                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                              payment.method === 'Cash' || payment.method === 'cash' ? 'bg-green-100 text-green-600' :
-                              payment.method === 'Card' || payment.method === 'card' ? 'bg-blue-100 text-blue-600' :
-                              'bg-purple-100 text-purple-600'
-                            }`}>
+                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${payment.method === 'Cash' || payment.method === 'cash' ? 'bg-green-100 text-green-600' :
+                                payment.method === 'Card' || payment.method === 'card' ? 'bg-blue-100 text-blue-600' :
+                                  'bg-purple-100 text-purple-600'
+                              }`}>
                               {payment.method.toLowerCase() === 'cash' ? (
                                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
                               ) : payment.method.toLowerCase() === 'card' ? (
@@ -551,25 +547,25 @@ const Reports = () => {
               <div className="space-y-6">
                 {/* Summary Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <StatsCard
+                  <MetricCard
                     icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>}
                     label="Total Expenses"
                     value={`Rs. ${expenseData.totalExpenses.toLocaleString()}`}
                     iconBg="bg-gradient-to-br from-red-500 to-pink-600"
                   />
-                  <StatsCard
+                  <MetricCard
                     icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>}
                     label="Total Transactions"
                     value={expenseData.expenseCount.toString()}
                     iconBg="bg-gradient-to-br from-orange-500 to-amber-600"
                   />
-                  <StatsCard
+                  <MetricCard
                     icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" /></svg>}
                     label="Categories"
                     value={expenseData.categoryBreakdown.length.toString()}
                     iconBg="bg-gradient-to-br from-blue-500 to-indigo-600"
                   />
-                  <StatsCard
+                  <MetricCard
                     icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 14l6-6m0 0h-3m3 0v3" /></svg>}
                     label="Input VAT (Purchases)"
                     value={`Rs. ${expenseData.purchaseTax.toLocaleString()}`}
@@ -617,19 +613,19 @@ const Reports = () => {
               <div className="space-y-6">
                 {/* Summary Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <StatsCard
+                  <MetricCard
                     icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
                     label="Total Revenue"
                     value={`Rs. ${profitLoss.revenue.toLocaleString()}`}
                     iconBg="bg-gradient-to-br from-green-500 to-emerald-600"
                   />
-                  <StatsCard
+                  <MetricCard
                     icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>}
                     label="Total Expenses"
                     value={`Rs. ${profitLoss.expenses.toLocaleString()}`}
                     iconBg="bg-gradient-to-br from-red-500 to-pink-600"
                   />
-                  <StatsCard
+                  <MetricCard
                     icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>}
                     label="Net Profit"
                     value={`Rs. ${profitLoss.profit.toLocaleString()}`}
@@ -637,7 +633,7 @@ const Reports = () => {
                     trendType={profitLoss.profit >= 0 ? 'up' : 'down'}
                     iconBg={profitLoss.profit >= 0 ? "bg-gradient-to-br from-blue-500 to-indigo-600" : "bg-gradient-to-br from-red-500 to-pink-600"}
                   />
-                  <StatsCard
+                  <MetricCard
                     icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" /></svg>}
                     label="Profit Margin"
                     value={`${profitLoss.margin}%`}

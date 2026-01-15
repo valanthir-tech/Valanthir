@@ -1,6 +1,8 @@
 import { useState, useCallback, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
-import { Department } from '../../lib/database.types'
+import type { Database } from '@/types/supabase.types'
+
+type Department = Database['public']['Tables']['departments']['Row']
 
 interface UseDepartmentsProps {
   restaurantId: string
@@ -14,10 +16,10 @@ export function useDepartments({ restaurantId }: UseDepartmentsProps) {
   // Fetch all departments for the restaurant
   const fetchDepartments = useCallback(async () => {
     if (!restaurantId) return []
-    
+
     setIsLoading(true)
     setError(null)
-    
+
     try {
       const { data, error: fetchError } = await supabase
         .from('departments')
@@ -26,7 +28,7 @@ export function useDepartments({ restaurantId }: UseDepartmentsProps) {
         .order('sort_order', { ascending: true })
 
       if (fetchError) throw fetchError
-      
+
       setDepartments(data || [])
       return data || []
     } catch (err) {
@@ -46,10 +48,10 @@ export function useDepartments({ restaurantId }: UseDepartmentsProps) {
     sort_order?: number
   }) => {
     if (!restaurantId) return null
-    
+
     setIsLoading(true)
     setError(null)
-    
+
     try {
       const { data, error: createError } = await supabase
         .from('departments')
@@ -63,7 +65,7 @@ export function useDepartments({ restaurantId }: UseDepartmentsProps) {
         .single()
 
       if (createError) throw createError
-      
+
       // Refresh the list
       await fetchDepartments()
       return data
@@ -88,7 +90,7 @@ export function useDepartments({ restaurantId }: UseDepartmentsProps) {
   ) => {
     setIsLoading(true)
     setError(null)
-    
+
     try {
       const { data, error: updateError } = await supabase
         .from('departments')
@@ -101,7 +103,7 @@ export function useDepartments({ restaurantId }: UseDepartmentsProps) {
         .single()
 
       if (updateError) throw updateError
-      
+
       // Refresh the list
       await fetchDepartments()
       return data
@@ -118,7 +120,7 @@ export function useDepartments({ restaurantId }: UseDepartmentsProps) {
   const deleteDepartment = useCallback(async (departmentId: string) => {
     setIsLoading(true)
     setError(null)
-    
+
     try {
       // First, get the department data before deletion
       const { data: departmentData, error: fetchError } = await supabase
@@ -144,7 +146,7 @@ export function useDepartments({ restaurantId }: UseDepartmentsProps) {
         .in('status', ['pending', 'acknowledged', 'preparing', 'ready'])
 
       if (kotError) throw kotError
-      
+
       if (activeKOTs && activeKOTs.length > 0) {
         throw new Error(`Cannot delete department with ${activeKOTs.length} active KOT(s). Please complete or cancel all active KOTs first.`)
       }
@@ -185,10 +187,10 @@ export function useDepartments({ restaurantId }: UseDepartmentsProps) {
         .eq('id', departmentId)
 
       if (deleteError) throw deleteError
-      
+
       // Refresh the list
       await fetchDepartments()
-      
+
       // Return success with warnings if any
       return {
         success: true,
@@ -214,7 +216,7 @@ export function useDepartments({ restaurantId }: UseDepartmentsProps) {
   const toggleDepartmentStatus = useCallback(async (departmentId: string) => {
     const department = departments.find(d => d.id === departmentId)
     if (!department) return false
-    
+
     return updateDepartment(departmentId, { is_active: !department.is_active })
   }, [departments, updateDepartment])
 

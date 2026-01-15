@@ -1,12 +1,15 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { PageHeader, ActionButton, StatsCard, EmptyState, Modal, Button, Badge } from '@/components/ui'
+import { PageHeader, ActionButton, EmptyState, Modal, Button, Badge } from '@/components/ui'
+import { MetricCard } from '@/components/dashboard'
 import { FilterBar, FilterSearch } from '@/components/ui/FilterBar'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useDepartments } from '@/hooks/api'
 import { useToast } from '@/contexts/ToastContext'
-import { Department } from '@/lib/database.types'
+import { Database } from '@/types/supabase.types'
 import { supabase } from '@/lib/supabase'
+
+type Department = Database['public']['Tables']['departments']['Row']
 
 interface DepartmentUI extends Department {
   color: string
@@ -211,19 +214,19 @@ const DepartmentPage = () => {
 
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4 mb-6">
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>}
             label="Total Departments"
             value={isLoading ? '...' : departments.length}
             iconBg="bg-gradient-to-br from-orange-500 to-red-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Active"
             value={isLoading ? '...' : activeDepartments}
             iconBg="bg-gradient-to-br from-green-500 to-emerald-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>}
             label="Inactive"
             value={isLoading ? '...' : departments.length - activeDepartments}

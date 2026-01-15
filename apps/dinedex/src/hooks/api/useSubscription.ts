@@ -6,25 +6,45 @@ export interface SubscriptionPlan {
   id: number
   name: string
   display_name: string
+  description: string
   price_monthly: number
+  price_bimonthly: number
   price_yearly: number
   currency: string
+  trial_days: number
   max_staff_per_restaurant: number
   max_menu_items: number
   max_orders_per_month: number
   max_restaurants: number
+  max_categories: number
+  max_tables: number
+  insights_level: string
+  dine_link_access: boolean
+  domain_routing_available: boolean
+  domain_routing_fee: number
+  data_retention_days: number
+  data_access_grace_days: number
+  billing_period_days: number
+  monthly_report_email: boolean
+  is_unlimited: boolean
+  features: string[]
 }
 
 export interface Subscription {
   id: string
   restaurant_id: string | null
   plan_id: number
-  status: string
+  status: 'trial' | 'active' | 'pending_payment' | 'pending_approval' | 'expired' | 'payment_rejected' | 'data_access_expired' | 'cancelled'
   billing_cycle: string
   current_period_start: string
   current_period_end: string
+  trial_ends_at: string | null
+  data_access_expires_at: string | null
   auto_renew: boolean
   payment_method: string | null
+  payment_proof_url: string | null
+  transaction_id: string | null
+  rejection_reason: string | null
   created_at: string
   updated_at: string
   plan?: SubscriptionPlan
@@ -96,7 +116,7 @@ export function useSubscription() {
         .from('platform_settings')
         .select('key, value')
         .in('key', ['payment_esewa', 'payment_bank'])
-      
+
       if (error) {
         console.error('Error fetching payment settings:', error)
         return
@@ -105,7 +125,7 @@ export function useSubscription() {
       if (data) {
         const esewaSettings = data.find(s => s.key === 'payment_esewa')?.value as Record<string, string> | null
         const bankSettings = data.find(s => s.key === 'payment_bank')?.value as Record<string, string> | null
-        
+
         setPaymentQRCodes({
           esewa_qr_url: esewaSettings?.qr_url || null,
           esewa_id: esewaSettings?.esewa_id || null,
@@ -130,12 +150,12 @@ export function useSubscription() {
         .select('*')
         .eq('is_active', true)
         .order('sort_order', { ascending: true })
-      
+
       if (error) {
         console.error('Error fetching plans:', error)
         return
       }
-      
+
       if (data) {
         setAvailablePlans(data as SubscriptionPlan[])
       }
@@ -183,7 +203,7 @@ export function useSubscription() {
         }
 
         setCurrentSubscription(fullSubscription)
-        
+
         // Set limits from plan
         if (planData) {
           setUsage(prev => ({
@@ -211,7 +231,7 @@ export function useSubscription() {
       if (historyData && historyData.length > 0) {
         // Get all plan IDs
         const planIds = [...new Set(historyData.map(sub => sub.plan_id))]
-        
+
         // Fetch all plans at once
         const { data: plansData } = await supabase
           .from('subscription_plans')
@@ -316,26 +336,29 @@ export function useSubscription() {
 
     return {
       name: currentSubscription.plan?.display_name || currentSubscription.plan?.name || 'Premium Plan',
-      type: currentSubscription.billing_cycle === 'yearly' ? 'Annual' : 'Monthly',
-      startDate: new Date(currentSubscription.current_period_start).toLocaleDateString('en-US', { 
-        day: '2-digit', 
-        month: 'short', 
-        year: 'numeric' 
+      type: currentSubscription.billing_cycle === 'yearly' ? 'Annual' : currentSubscription.billing_cycle === 'bimonthly' ? 'Bi-Monthly' : 'Monthly',
+      startDate: new Date(currentSubscription.current_period_start).toLocaleDateString('en-US', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
       }),
-      expiryDate: new Date(currentSubscription.current_period_end).toLocaleDateString('en-US', { 
-        day: '2-digit', 
-        month: 'short', 
-        year: 'numeric' 
+      expiryDate: new Date(currentSubscription.current_period_end).toLocaleDateString('en-US', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
       }),
       daysRemaining: getDaysRemaining(),
-      status: currentSubscription.status
+      status: currentSubscription.status,
+      rejectionReason: currentSubscription.rejection_reason,
+      trialEndsAt: currentSubscription.trial_ends_at,
+      dataAccessExpiresAt: currentSubscription.data_access_expires_at
     }
   }
 
   // Submit payment with proof for pending subscription
   const submitPayment = useCallback(async (
     planId: number,
-    billingCycle: 'monthly' | 'yearly',
+    billingCycle: 'monthly' | 'bimonthly' | 'yearly',
     paymentMethod: string,
     paymentProofUrl: string,
     transactionId?: string
@@ -345,17 +368,31 @@ export function useSubscription() {
     }
 
     try {
-      // Calculate period dates
+      // Get the plan details for billing period
+      const { data: planData } = await supabase
+        .from('subscription_plans')
+        .select('billing_period_days, price_monthly, price_bimonthly, price_yearly')
+        .eq('id', planId)
+        .single()
+
+      // Calculate period dates based on billing cycle
       const startDate = new Date()
       const endDate = new Date()
+      let amount = 0
+
       if (billingCycle === 'yearly') {
         endDate.setFullYear(endDate.getFullYear() + 1)
+        amount = planData?.price_yearly || 0
+      } else if (billingCycle === 'bimonthly') {
+        endDate.setDate(endDate.getDate() + (planData?.billing_period_days || 60))
+        amount = planData?.price_bimonthly || 0
       } else {
         endDate.setMonth(endDate.getMonth() + 1)
+        amount = planData?.price_monthly || 0
       }
 
       // Create or update subscription with pending_approval status
-      const { data, error } = await supabase
+      const { data: subscriptionData, error: subscriptionError } = await supabase
         .from('subscriptions')
         .upsert({
           restaurant_id: currentRestaurant.id,
@@ -365,6 +402,8 @@ export function useSubscription() {
           current_period_start: startDate.toISOString(),
           current_period_end: endDate.toISOString(),
           payment_method: paymentMethod,
+          payment_proof_url: paymentProofUrl || null,
+          transaction_id: transactionId || null,
           auto_renew: false,
           updated_at: new Date().toISOString()
         }, {
@@ -374,27 +413,78 @@ export function useSubscription() {
         .select()
         .single()
 
-      if (error) throw error
+      if (subscriptionError) throw subscriptionError
 
-      // Store payment metadata separately using update
-      if (data) {
-        await supabase
-          .from('subscriptions')
-          .update({
-            // Store payment proof in a JSON column or create a separate payments table
-            // For now, we'll update the status to indicate payment submitted
-            status: 'pending_approval'
+      // Create payment record in subscription_payments table
+      if (subscriptionData) {
+        const { error: paymentError } = await supabase
+          .from('subscription_payments')
+          .insert({
+            subscription_id: subscriptionData.id,
+            restaurant_id: currentRestaurant.id,
+            plan_id: planId,
+            amount: amount,
+            currency: 'NPR',
+            payment_method: paymentMethod,
+            transaction_id: transactionId || null,
+            payment_proof_url: paymentProofUrl || null,
+            status: 'pending',
+            billing_period_start: startDate.toISOString(),
+            billing_period_end: endDate.toISOString()
           })
-          .eq('id', data.id)
+
+        if (paymentError) {
+          console.error('Error creating payment record:', paymentError)
+          // Don't throw - subscription was created, payment record is supplementary
+        }
       }
 
       await fetchSubscription()
-      return { success: true, data }
+      return { success: true, data: subscriptionData }
     } catch (err) {
       console.error('Error submitting payment:', err)
       throw err
     }
   }, [currentRestaurant?.id, fetchSubscription])
+
+  // Check if user can access features (trial or active subscription)
+  const canAccessFeatures = useCallback(() => {
+    if (!currentSubscription) return false
+
+    const accessibleStatuses = ['trial', 'active', 'pending_payment', 'expired']
+    if (!accessibleStatuses.includes(currentSubscription.status)) return false
+
+    // If expired, check data access expiry
+    if (currentSubscription.status === 'expired' && currentSubscription.data_access_expires_at) {
+      return new Date(currentSubscription.data_access_expires_at) > new Date()
+    }
+
+    return true
+  }, [currentSubscription])
+
+  // Get subscription limits
+  const getSubscriptionLimits = useCallback(() => {
+    const defaults = {
+      maxMenuItems: 50,
+      maxCategories: 10,
+      maxTables: 15,
+      maxStaff: 10,
+      dineLinkAccess: false,
+      insightsLevel: 'limited'
+    }
+
+    if (!currentSubscription?.plan) return defaults
+
+    const plan = currentSubscription.plan
+    return {
+      maxMenuItems: plan.max_menu_items === -1 ? Infinity : plan.max_menu_items,
+      maxCategories: plan.max_categories === -1 ? Infinity : plan.max_categories,
+      maxTables: plan.max_tables === -1 ? Infinity : plan.max_tables,
+      maxStaff: plan.max_staff_per_restaurant === -1 ? Infinity : plan.max_staff_per_restaurant,
+      dineLinkAccess: plan.dine_link_access,
+      insightsLevel: plan.insights_level
+    }
+  }, [currentSubscription])
 
   return {
     currentSubscription,
@@ -407,6 +497,9 @@ export function useSubscription() {
     isLoading,
     error,
     refetch: fetchSubscription,
-    submitPayment
+    submitPayment,
+    canAccessFeatures,
+    getSubscriptionLimits
   }
 }
+

@@ -1,6 +1,11 @@
 import { useState, useCallback } from 'react'
 import { supabase } from '@/lib/supabase'
-import type { Staff, StaffInsert, StaffUpdate, Role } from '@/lib/database.types'
+import type { Database } from '@/types/supabase.types'
+
+type Staff = Database['public']['Tables']['staff']['Row']
+type StaffInsert = Database['public']['Tables']['staff']['Insert']
+type StaffUpdate = Database['public']['Tables']['staff']['Update']
+type Role = Database['public']['Tables']['roles']['Row']
 
 // ============================================================================
 // TYPES
@@ -52,7 +57,7 @@ export function useStaff({ restaurantId }: UseStaffOptions) {
         console.error('fetchStaff: Error fetching staff:', fetchError)
         throw fetchError
       }
-      
+
       setStaff(data as StaffWithRole[] || [])
       return data as StaffWithRole[]
     } catch (err) {
@@ -90,7 +95,7 @@ export function useStaff({ restaurantId }: UseStaffOptions) {
         console.error('Supabase error creating staff:', createError)
         throw createError
       }
-      
+
       await fetchStaff()
       return data
     } catch (err) {
@@ -121,7 +126,7 @@ export function useStaff({ restaurantId }: UseStaffOptions) {
         .eq('id', staffId)
 
       if (updateError) throw updateError
-      
+
       await fetchStaff()
       return true
     } catch (err) {
@@ -169,7 +174,7 @@ export function useStaff({ restaurantId }: UseStaffOptions) {
         .eq('id', staffId)
 
       if (deleteError) throw deleteError
-      
+
       await fetchStaff()
       return true
     } catch (err) {

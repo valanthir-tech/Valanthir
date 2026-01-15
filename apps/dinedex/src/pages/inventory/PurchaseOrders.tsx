@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState, Loader } from '@/components/ui'
+import { PageHeader, TabGroup, ActionButton, EmptyState, Loader } from '@/components/ui'
+import { MetricCard, TableCard } from '@/components/dashboard'
 import { FilterBar, FilterSelect, FilterSearch } from '@/components/ui/FilterBar'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useInventory } from '@/hooks/api'
@@ -207,31 +208,39 @@ const PurchaseOrders = () => {
           </div>
         </PageHeader>
 
-        {/* Stats Cards */}
+        {/* Stats Cards - Updated to MetricCard */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>}
             label="Total Orders"
             value={purchaseOrders.length.toString()}
-            iconBg="bg-gradient-to-br from-orange-500 to-red-600"
+            iconBg="bg-gradient-to-br from-orange-500 to-red-600 font-bold"
+            trend={`${purchaseOrders.length} total`}
+            showBadge={false}
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Pending Orders"
             value={pendingCount.toString()}
-            iconBg="bg-gradient-to-br from-yellow-500 to-amber-600"
+            iconBg="bg-gradient-to-br from-yellow-500 to-amber-600 text-white"
+            trend="Needs attention"
+            trendType="neutral"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Received"
             value={receivedCount.toString()}
-            iconBg="bg-gradient-to-br from-green-500 to-emerald-600"
+            iconBg="bg-gradient-to-br from-green-500 to-emerald-600 text-white"
+            trend="Completed"
+            trendType="up"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Total Value"
             value={formatCurrency(totalValue)}
-            iconBg="bg-gradient-to-br from-blue-500 to-cyan-600"
+            iconBg="bg-gradient-to-br from-blue-500 to-cyan-600 text-white"
+            trend="Lifetime"
+            trendType="neutral"
           />
         </div>
 
@@ -266,63 +275,66 @@ const PurchaseOrders = () => {
             description={searchQuery || filterSupplier !== 'all' ? 'No orders match your filters' : 'Get started by creating your first purchase order'}
           />
         ) : (
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-100">
-                  <tr>
-                    <th className="text-left px-6 py-4 text-sm font-bold text-gray-700">PO Number</th>
-                    <th className="text-left px-6 py-4 text-sm font-bold text-gray-700">Supplier</th>
-                    <th className="text-left px-6 py-4 text-sm font-bold text-gray-700">Order Date</th>
-                    <th className="text-left px-6 py-4 text-sm font-bold text-gray-700">Expected</th>
-                    <th className="text-left px-6 py-4 text-sm font-bold text-gray-700">Amount</th>
-                    <th className="text-left px-6 py-4 text-sm font-bold text-gray-700">Status</th>
-                    <th className="text-left px-6 py-4 text-sm font-bold text-gray-700">Payment</th>
-                    <th className="text-center px-6 py-4 text-sm font-bold text-gray-700">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {filteredOrders.map((order) => (
-                    <tr key={order.id} className="hover:bg-gray-50/50 transition-colors">
-                      <td className="px-6 py-4">
+          <TableCard title="Orders List">
+            <table className="w-full">
+              <thead className="bg-gray-50 border-b border-gray-100">
+                <tr>
+                  <th className="text-left px-6 py-4 text-sm font-bold text-gray-700">PO Number</th>
+                  <th className="text-left px-6 py-4 text-sm font-bold text-gray-700">Supplier</th>
+                  <th className="text-left px-6 py-4 text-sm font-bold text-gray-700">Order Date</th>
+                  <th className="text-left px-6 py-4 text-sm font-bold text-gray-700">Expected</th>
+                  <th className="text-left px-6 py-4 text-sm font-bold text-gray-700">Amount</th>
+                  <th className="text-left px-6 py-4 text-sm font-bold text-gray-700">Status</th>
+                  <th className="text-left px-6 py-4 text-sm font-bold text-gray-700">Payment</th>
+                  <th className="text-center px-6 py-4 text-sm font-bold text-gray-700">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {filteredOrders.map((order) => (
+                  <tr key={order.id} className="hover:bg-gray-50/50 transition-colors">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 bg-gradient-to-br from-orange-100 to-orange-200 text-orange-700 rounded-lg flex items-center justify-center font-bold text-xs">
+                          PO
+                        </div>
                         <span className="font-bold text-gray-900">{order.po_number}</span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="text-gray-600">{getSupplierName(order.supplier_id)}</span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="text-gray-600">{formatDate(order.order_date)}</span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="text-gray-600">{formatDate(order.expected_date)}</span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="font-bold text-gray-900">{formatCurrency(order.total_amount || 0)}</span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`px-3 py-1 rounded-full text-xs font-bold border capitalize ${getStatusBadge(order.status)}`}>
-                          {order.status}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`px-3 py-1 rounded-full text-xs font-bold border capitalize ${getPaymentBadge(order.payment_status)}`}>
-                          {order.payment_status}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-center">
-                        <button
-                          onClick={() => handleViewDetails(order)}
-                          className="px-4 py-2 text-orange-600 hover:bg-orange-50 rounded-lg text-sm font-medium transition-colors"
-                        >
-                          View
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="text-gray-600">{getSupplierName(order.supplier_id)}</span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="text-gray-600">{formatDate(order.order_date)}</span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="text-gray-600">{formatDate(order.expected_date)}</span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="font-bold text-gray-900">{formatCurrency(order.total_amount || 0)}</span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className={`px-3 py-1 rounded-full text-xs font-bold border capitalize ${getStatusBadge(order.status)}`}>
+                        {order.status}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className={`px-3 py-1 rounded-full text-xs font-bold border capitalize ${getPaymentBadge(order.payment_status)}`}>
+                        {order.payment_status}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      <button
+                        onClick={() => handleViewDetails(order)}
+                        className="px-4 py-2 text-orange-600 hover:bg-orange-50 rounded-lg text-sm font-medium transition-colors"
+                      >
+                        View
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableCard>
         )}
 
         {/* Order Detail Modal */}

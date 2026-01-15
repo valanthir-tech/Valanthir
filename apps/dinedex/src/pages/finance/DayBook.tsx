@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
-import { PageHeader, StatsCard, ActionButton, EmptyState, Loader } from '@/components/ui'
+import { PageHeader, ActionButton, EmptyState, Loader } from '@/components/ui'
+import { MetricCard, TableCard } from '@/components/dashboard'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useToast } from '@/contexts/ToastContext'
 import { useOrders, useExpenses } from '@/hooks/api'
@@ -88,19 +89,19 @@ const DayBook = () => {
     const financeReceipts = receiptsLoading
       ? []
       : receipts
-          .filter(rc => {
-            const rcDate = new Date(rc.receipt_date)
-            return rcDate >= startOfDay && rcDate <= endOfDay && rc.status === 'completed'
-          })
-          .map(rc => ({
-            id: rc.id,
-            type: rc.receipt_type === 'payment_out' ? 'payment' : 'receipt',
-            category: rc.receipt_type === 'payment_out' ? 'Payment' : 'Receipt',
-            account: normalizeAccount(rc.payment_method),
-            amount: rc.amount,
-            date: rc.receipt_date,
-            description: rc.description || rc.party_name || rc.receipt_number
-          }))
+        .filter(rc => {
+          const rcDate = new Date(rc.receipt_date)
+          return rcDate >= startOfDay && rcDate <= endOfDay && rc.status === 'completed'
+        })
+        .map(rc => ({
+          id: rc.id,
+          type: rc.receipt_type === 'payment_out' ? 'payment' : 'receipt',
+          category: rc.receipt_type === 'payment_out' ? 'Payment' : 'Receipt',
+          account: normalizeAccount(rc.payment_method),
+          amount: rc.amount,
+          date: rc.receipt_date,
+          description: rc.description || rc.party_name || rc.receipt_number
+        }))
 
     // Payments from expenses
     const payments: DayBookEntry[] = expenses
@@ -134,13 +135,13 @@ const DayBook = () => {
         description: `Purchase ${inv.invoice_number || inv.supplier_name}`
       }))
 
-    const allEntries = [...orderReceipts, ...financeReceipts, ...payments, ...purchasePayments].sort((a, b) => 
+    const allEntries = [...orderReceipts, ...financeReceipts, ...payments, ...purchasePayments].sort((a, b) =>
       new Date(b.date).getTime() - new Date(a.date).getTime()
     )
 
     // Filter by account if needed
-    const filteredEntries = selectedAccount === 'all' 
-      ? allEntries 
+    const filteredEntries = selectedAccount === 'all'
+      ? allEntries
       : allEntries.filter(entry => entry.account.toLowerCase() === selectedAccount.toLowerCase())
 
     // Calculate totals by account
@@ -153,11 +154,11 @@ const DayBook = () => {
     }
 
     allEntries.forEach(entry => {
-      const account = entry.account === 'Credit Card' || entry.account === 'Debit Card' 
-        ? 'Payment Gateway' 
-        : entry.account === 'Dine-in' || entry.account === 'Takeaway' 
-        ? 'Counter' 
-        : entry.account
+      const account = entry.account === 'Credit Card' || entry.account === 'Debit Card'
+        ? 'Payment Gateway'
+        : entry.account === 'Dine-in' || entry.account === 'Takeaway'
+          ? 'Counter'
+          : entry.account
 
       if (!accountTotals[account]) {
         accountTotals[account] = { receipts: 0, payments: 0, balance: 0 }
@@ -194,8 +195,8 @@ const DayBook = () => {
     <div className="min-h-screen bg-gray-50">
       <div className="p-4 md:p-6 lg:p-8">
         {/* Header */}
-        <PageHeader 
-          title="Day Book" 
+        <PageHeader
+          title="Day Book"
           subtitle="Daily cash flow and transaction summary"
         >
           <div className="flex flex-wrap gap-2">
@@ -249,7 +250,7 @@ const DayBook = () => {
 
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 11l5-5m0 0l5 5m-5-5v12" /></svg>}
             label="Total Receipts"
             value={`Rs. ${dayBookData.accountTotals['Total'].receipts.toLocaleString()}`}
@@ -257,7 +258,7 @@ const DayBook = () => {
             trendType="up"
             iconBg="bg-gradient-to-br from-green-500 to-emerald-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 13l-5 5m0 0l-5-5m5 5V6" /></svg>}
             label="Total Payments"
             value={`Rs. ${dayBookData.accountTotals['Total'].payments.toLocaleString()}`}
@@ -265,7 +266,7 @@ const DayBook = () => {
             trendType="neutral"
             iconBg="bg-gradient-to-br from-red-500 to-rose-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>}
             label="Net Balance"
             value={`Rs. ${dayBookData.accountTotals['Total'].balance.toLocaleString()}`}
@@ -273,7 +274,7 @@ const DayBook = () => {
             trendType={dayBookData.accountTotals['Total'].balance >= 0 ? "up" : "down"}
             iconBg="bg-gradient-to-br from-blue-500 to-indigo-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>}
             label="Total Transactions"
             value={dayBookData.entries.length.toString()}
@@ -282,11 +283,8 @@ const DayBook = () => {
         </div>
 
         {/* Account Summary Table */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-6">
-          <div className="p-6 border-b border-gray-100">
-            <h2 className="text-lg font-bold text-gray-900">Account Summary</h2>
-          </div>
-          <div className="overflow-x-auto">
+        <div className="mb-6">
+          <TableCard title="Account Summary">
             <table className="w-full">
               <thead className="bg-gray-50 border-b border-gray-100">
                 <tr>
@@ -333,15 +331,11 @@ const DayBook = () => {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </TableCard>
         </div>
 
         {/* Transactions List */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-          <div className="p-6 border-b border-gray-100">
-            <h2 className="text-lg font-bold text-gray-900">Today's Transactions</h2>
-          </div>
-          
+        <TableCard title="Today's Transactions">
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
               <Loader text="Loading transactions..." />
@@ -360,11 +354,10 @@ const DayBook = () => {
                 <div key={entry.id} className="p-6 hover:bg-gray-50 transition-colors">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                        entry.type === 'receipt' 
-                          ? 'bg-gradient-to-br from-green-500 to-emerald-600' 
+                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${entry.type === 'receipt'
+                          ? 'bg-gradient-to-br from-green-500 to-emerald-600'
                           : 'bg-gradient-to-br from-red-500 to-rose-600'
-                      } text-white`}>
+                        } text-white`}>
                         {entry.type === 'receipt' ? (
                           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 11l5-5m0 0l5 5m-5-5v12" /></svg>
                         ) : (
@@ -378,18 +371,17 @@ const DayBook = () => {
                           <span className="text-xs text-gray-500">{entry.account}</span>
                           <span className="text-xs text-gray-400">•</span>
                           <span className="text-xs text-gray-500">
-                            {new Date(entry.date).toLocaleTimeString('en-US', { 
-                              hour: '2-digit', 
-                              minute: '2-digit' 
+                            {new Date(entry.date).toLocaleTimeString('en-US', {
+                              hour: '2-digit',
+                              minute: '2-digit'
                             })}
                           </span>
                         </div>
                       </div>
                     </div>
                     <div className="text-right">
-                      <span className={`text-xl font-bold ${
-                        entry.type === 'receipt' ? 'text-green-600' : 'text-red-600'
-                      }`}>
+                      <span className={`text-xl font-bold ${entry.type === 'receipt' ? 'text-green-600' : 'text-red-600'
+                        }`}>
                         {entry.type === 'receipt' ? '+' : '-'}Rs. {entry.amount.toLocaleString()}
                       </span>
                       <p className="text-xs text-gray-500 mt-1">
@@ -401,7 +393,7 @@ const DayBook = () => {
               ))}
             </div>
           )}
-        </div>
+        </TableCard>
       </div>
     </div>
   )

@@ -17,23 +17,34 @@ const RenewSubscription = () => {
   const [paymentProofPreview, setPaymentProofPreview] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
+  const [selectedPlanId, setSelectedPlanId] = useState<number | null>(null)
+
+  // Get the selected plan details
+  const selectedPlan = availablePlans.find(p => p.id === selectedPlanId) || availablePlans[0]
+
+  useEffect(() => {
+    // Default to current plan or first available
+    if (!selectedPlanId && availablePlans.length > 0) {
+      setSelectedPlanId(currentSubscription?.plan_id || availablePlans[0]?.id)
+    }
+  }, [availablePlans, currentSubscription, selectedPlanId])
 
   const subscriptionDetails = {
-    plan: 'DineDex Premium',
-    duration: 'Semi-Annual Subscription',
-    subtotal: 13274.34,
-    tax: 1725.66,
-    total: 15000
+    plan: selectedPlan?.display_name || 'DineDex Premium',
+    duration: 'Bi-Monthly Subscription (2 months)',
+    subtotal: Math.round((selectedPlan?.price_bimonthly || 0) / 1.13),
+    tax: Math.round((selectedPlan?.price_bimonthly || 0) - (selectedPlan?.price_bimonthly || 0) / 1.13),
+    total: selectedPlan?.price_bimonthly || 0
   }
 
   const features = [
-    'Up to 24 Members Login',
-    'Up to 50 Tables',
-    'Up to 1000 Dishes',
-    'Free setup and onboarding assistance',
-    '24/7 customer support',
-    'Cancel or change plan anytime',
-    'All payments processed securely'
+    `Up to ${selectedPlan?.max_staff_per_restaurant === -1 ? 'Unlimited' : selectedPlan?.max_staff_per_restaurant} Staff Members`,
+    `Up to ${selectedPlan?.max_tables === -1 ? 'Unlimited' : selectedPlan?.max_tables} Tables`,
+    `Up to ${selectedPlan?.max_menu_items === -1 ? 'Unlimited' : selectedPlan?.max_menu_items} Menu Items`,
+    `${selectedPlan?.trial_days || 14} days free trial`,
+    selectedPlan?.dine_link_access ? 'DineLink access included' : 'No DineLink access',
+    `${selectedPlan?.insights_level === 'limited' ? 'Limited' : 'Full'} Analytics & Insights`,
+    `Data retained for ${selectedPlan?.data_retention_days === -1 ? 'Unlimited' : selectedPlan?.data_retention_days} days`
   ]
 
   // Check if we have any QR codes available
@@ -121,14 +132,16 @@ const RenewSubscription = () => {
       }
     }
 
+    if (!selectedPlanId) {
+      toast.error('Plan Required', 'Please select a subscription plan.')
+      return
+    }
+
     setIsSubmitting(true)
     try {
-      // Get the plan ID (use current plan or first available plan)
-      const planId = currentSubscription?.plan_id || availablePlans[0]?.id || 1
-
       const result = await submitPayment(
-        planId,
-        'monthly', // Default to monthly, could be dynamic
+        selectedPlanId,
+        'bimonthly', // Use bimonthly billing (2 months) as default
         paymentMethod,
         paymentProof || '',
         transactionId.trim()
@@ -195,8 +208,8 @@ const RenewSubscription = () => {
                     key={method.id}
                     onClick={() => setPaymentMethod(method.id as typeof paymentMethod)}
                     className={`p-4 rounded-xl border-2 transition-all text-left ${paymentMethod === method.id
-                        ? 'border-orange-500 bg-orange-50'
-                        : 'border-gray-200 hover:border-gray-300'
+                      ? 'border-orange-500 bg-orange-50'
+                      : 'border-gray-200 hover:border-gray-300'
                       }`}
                   >
                     <div className="flex items-center gap-3">

@@ -1,14 +1,20 @@
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react'
 import type { User, Session } from '@supabase/supabase-js'
 import supabase from '@/lib/supabase'
-import { 
-  signInWithEmail, 
+import {
+  signInWithEmail,
   signUpWithEmail,
   signOut as authSignOut,
   ensureUserProfile,
-  onAuthStateChange 
+  onAuthStateChange
 } from '@/lib/auth'
-import type { UserProfile, Organization, Restaurant, Staff, Role } from '@/lib/database.types'
+import type { Database } from '@/types/supabase.types'
+
+type UserProfile = Database['public']['Tables']['user_profiles']['Row']
+type Organization = Database['public']['Tables']['organizations']['Row']
+type Restaurant = Database['public']['Tables']['restaurants']['Row']
+type Staff = Database['public']['Tables']['staff']['Row']
+type Role = Database['public']['Tables']['roles']['Row']
 
 // ============================================================================
 // TYPES
@@ -31,31 +37,31 @@ interface AuthContextType {
   profile: UserProfile | null
   isLoading: boolean
   isAuthenticated: boolean
-  
+
   // Current context (selected org/restaurant)
   currentOrganization: Organization | null
   currentRestaurant: Restaurant | null
   currentStaff: (Staff & { role: Role }) | null
-  
+
   // Organizations and restaurants user has access to
   organizations: Organization[]
   restaurants: Restaurant[]
   restaurantsLoaded: boolean
-  
+
   // Auth methods
   signInWithEmail: (email: string, password: string) => Promise<{ error: Error | null }>
   signUpWithEmail: (email: string, password: string, metadata?: { full_name?: string }) => Promise<{ error: Error | null }>
   signOut: () => Promise<void>
-  
+
   // Context switching
   setCurrentOrganization: (org: Organization | null) => void
   setCurrentRestaurant: (restaurant: Restaurant | null) => void
-  
+
   // Refresh
   refreshUser: () => Promise<void>
   refreshOrganizations: () => Promise<void>
   refreshRestaurants: () => Promise<void>
-  
+
   // Permission helpers
   hasPermission: (module: string, action: 'view' | 'create' | 'edit' | 'delete') => boolean
   canView: (module: string) => boolean
@@ -86,7 +92,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-  
+
   // Context state
   const [organizations, setOrganizations] = useState<Organization[]>([])
   const [restaurants, setRestaurants] = useState<Restaurant[]>([])
@@ -105,7 +111,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
       .select('*')
       .eq('id', userId)
       .single()
-    
+
     return data
   }, [])
 
@@ -118,19 +124,19 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         `)
         .eq('user_id', userId)
         .eq('is_active', true)
-      
+
       if (error) {
         console.error('Error fetching organizations:', error)
         setOrganizations([])
         return
       }
-      
+
       if (data) {
         const orgs = data
           .map((d: any) => d.organization)
           .filter((org: any): org is Organization => org !== null)
         setOrganizations(orgs)
-        
+
         // Auto-select first org if none selected
         if (orgs.length > 0) {
           setCurrentOrganization(orgs[0])
@@ -156,7 +162,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         .eq('organization_id', organizationId)
         .eq('status', 'active')
         .order('name')
-      
+
       if (error) {
         console.error('Error fetching restaurants:', error)
         setRestaurants([])
@@ -164,10 +170,10 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         setRestaurantsLoaded(true) // CRITICAL: Always set loaded even on error
         return
       }
-      
+
       if (data) {
         setRestaurants(data)
-        
+
         // Auto-select first restaurant if data exists
         if (data.length > 0) {
           setCurrentRestaurant(data[0])
@@ -178,7 +184,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         setRestaurants([])
         setCurrentRestaurant(null)
       }
-      
+
       // CRITICAL: Always mark as loaded, even if no data or error
       setRestaurantsLoaded(true)
     } catch (err) {
@@ -201,7 +207,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
       .eq('restaurant_id', restaurantId)
       .eq('status', 'active')
       .maybeSingle()
-    
+
     // If not found by user_id, try to find by email (for staff without user_id yet)
     if (!data && userEmail) {
       const { data: staffByEmail, error: emailError } = await supabase
@@ -214,7 +220,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         .eq('restaurant_id', restaurantId)
         .eq('status', 'active')
         .maybeSingle()
-      
+
       if (staffByEmail) {
         data = staffByEmail
         // Update staff record with user_id if missing
@@ -226,7 +232,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         }
       }
     }
-    
+
     if (data && data.role) {
       setCurrentStaff(data as Staff & { role: Role })
     } else {
@@ -246,10 +252,10 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         let initialSession = null
         let attempts = 0
         const maxAttempts = 3
-        
+
         while (attempts < maxAttempts && !initialSession) {
           const { data: { session }, error: sessionError } = await supabase.auth.getSession()
-          
+
           if (sessionError) {
             console.error('Error getting session:', sessionError)
             if (attempts === maxAttempts - 1) {
@@ -258,23 +264,23 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
               return
             }
           }
-          
+
           if (session?.user) {
             initialSession = session
             break
           }
-          
+
           if (attempts < maxAttempts - 1) {
             // Wait a bit before retrying
             await new Promise(resolve => setTimeout(resolve, 300))
           }
           attempts++
         }
-        
+
         if (initialSession?.user) {
           setSession(initialSession)
           setUser(initialSession.user)
-          
+
           try {
             // Ensure profile exists (non-blocking)
             ensureUserProfile(initialSession.user)
@@ -286,7 +292,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
               .catch((profileError) => {
                 console.warn('Profile creation failed (non-blocking):', profileError)
               })
-            
+
             // Fetch organizations and wait for completion
             await fetchOrganizations(initialSession.user.id)
           } catch (profileError) {
@@ -315,7 +321,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
       if (event === 'SIGNED_IN' && newSession?.user) {
         setSession(newSession)
         setUser(newSession.user)
-        
+
         try {
           // Ensure profile exists (non-blocking - don't fail login if profile creation fails)
           ensureUserProfile(newSession.user)
@@ -329,7 +335,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
               // Profile creation failed, but don't block login
               // Profile can be created later or retried
             })
-          
+
           await fetchOrganizations(newSession.user.id)
         } catch (error) {
           console.error('Error during sign in flow:', error)
@@ -362,7 +368,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
     const loadRestaurants = async () => {
       // Reset loaded state when organization changes
       setRestaurantsLoaded(false)
-      
+
       if (currentOrganization) {
         try {
           await fetchRestaurants(currentOrganization.id)
@@ -378,7 +384,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         setRestaurantsLoaded(true) // No org = no restaurants, but still loaded
       }
     }
-    
+
     loadRestaurants()
   }, [currentOrganization, fetchRestaurants])
 
@@ -390,13 +396,13 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
       if (!currentStaff) {
         const staffRestaurantId = localStorage.getItem('staff_restaurant_id')
         const staffToken = localStorage.getItem('staff_token')
-        
+
         if (staffRestaurantId && staffToken) {
           try {
             // Load staff record - try by user_id first if user exists, otherwise by id
             let staffData = null
             let staffError = null
-            
+
             if (user?.id) {
               // Try to load by user_id first
               const result = await supabase
@@ -409,17 +415,17 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
                 .eq('restaurant_id', staffRestaurantId)
                 .eq('status', 'active')
                 .maybeSingle()
-              
+
               staffData = result.data
               staffError = result.error
             }
-            
+
             // If not found by user_id, try using JWT session
             if (!staffData) {
               // Use JWT to get verified staff session
               const { data: rawSessionData, error: sessionError } = await supabase
                 .rpc('get_staff_session_from_jwt', { p_token: staffToken })
-              
+
               // Type assertion for RPC response
               const sessionData = rawSessionData as unknown as {
                 success?: boolean
@@ -448,10 +454,10 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
                 staffError = sessionError
               }
             }
-            
+
             if (staffData && staffData.role) {
               setCurrentStaff(staffData as Staff & { role: Role })
-              
+
               // Also set current restaurant if not set
               const currentRestaurantId = currentRestaurant?.id
               if (!currentRestaurantId || currentRestaurantId !== staffRestaurantId) {
@@ -460,7 +466,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
                   .select('*')
                   .eq('id', staffRestaurantId)
                   .maybeSingle()
-                
+
                 if (restaurantData) {
                   setCurrentRestaurant(restaurantData as Restaurant)
                 }
@@ -478,7 +484,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         }
       }
     }
-    
+
     loadStaffFromLocalStorage()
   }, [user, currentStaff, currentRestaurant]) // Include currentRestaurant to set it if needed
 
@@ -511,7 +517,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
       if (user && !currentRestaurant) {
         const staffRestaurantId = localStorage.getItem('staff_restaurant_id')
         const staffToken = localStorage.getItem('staff_token')
-        
+
         if (staffRestaurantId && staffToken) {
           // Load staff directly and set restaurant
           fetchStaff(user.id, staffRestaurantId, user.email).then(() => {
@@ -540,7 +546,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
   useEffect(() => {
     const staffRestaurantId = localStorage.getItem('staff_restaurant_id')
     const staffToken = localStorage.getItem('staff_token')
-    
+
     // If we have staff JWT token but no currentStaff, load it
     if (staffRestaurantId && staffToken && !currentStaff) {
       if (user?.id) {
@@ -589,8 +595,8 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
   }
 
   const handleSignUpWithEmail = async (
-    email: string, 
-    password: string, 
+    email: string,
+    password: string,
     metadata?: { full_name?: string }
   ) => {
     const { error } = await signUpWithEmail(email, password, metadata)
@@ -631,7 +637,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
   // Permission helper functions
   const hasPermission = useCallback((module: string, action: 'view' | 'create' | 'edit' | 'delete'): boolean => {
     if (!currentStaff?.role?.permissions) return false
-    
+
     const permissions = currentStaff.role.permissions as unknown as Permission[]
     const permission = permissions.find(p => p.module.toLowerCase() === module.toLowerCase())
     return permission?.actions[action] || false
@@ -655,17 +661,17 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
 
   const hasAnyPermission = useCallback((module: string): boolean => {
     if (!currentStaff?.role?.permissions) return false
-    
+
     const permissions = currentStaff.role.permissions as unknown as Permission[]
     const permission = permissions.find(p => p.module.toLowerCase() === module.toLowerCase())
     if (!permission) return false
-    
+
     return Object.values(permission.actions).some(allowed => allowed)
   }, [currentStaff])
 
   const getAccessibleModules = useCallback((): string[] => {
     if (!currentStaff?.role?.permissions) return []
-    
+
     const permissions = currentStaff.role.permissions as unknown as Permission[]
     return permissions
       .filter(p => p.actions.view)
@@ -678,26 +684,26 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
     profile,
     isLoading,
     isAuthenticated: !!user,
-    
+
     currentOrganization,
     currentRestaurant,
     currentStaff,
-    
+
     organizations,
     restaurants,
     restaurantsLoaded,
-    
+
     signInWithEmail: handleSignInWithEmail,
     signUpWithEmail: handleSignUpWithEmail,
     signOut: handleSignOut,
-    
+
     setCurrentOrganization,
     setCurrentRestaurant,
-    
+
     refreshUser,
     refreshOrganizations,
     refreshRestaurants,
-    
+
     hasPermission,
     canView,
     canCreate,
@@ -720,11 +726,11 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
 
 export function useSupabaseAuth() {
   const context = useContext(AuthContext)
-  
+
   if (context === undefined) {
     throw new Error('useSupabaseAuth must be used within a SupabaseAuthProvider')
   }
-  
+
   return context
 }
 

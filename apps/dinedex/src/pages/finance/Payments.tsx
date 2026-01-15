@@ -5,7 +5,8 @@
 
 import { useState, useEffect } from 'react'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
-import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState } from '@/components/ui'
+import { PageHeader, TabGroup, ActionButton, EmptyState } from '@/components/ui'
+import { MetricCard, TableCard } from '@/components/dashboard'
 import { FilterBar, FilterSearch, FilterSelect } from '@/components/ui/FilterBar'
 import { useReceipts, type Receipt, type ReceiptType, type PaymentMethod } from '@/hooks/api/useReceipts'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/Dialog'
@@ -402,7 +403,7 @@ export default function Payments() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Total Received"
             value={`Rs. ${totalIn.toLocaleString()}`}
@@ -410,7 +411,7 @@ export default function Payments() {
             trendType="neutral"
             iconBg="bg-gradient-to-br from-green-500 to-emerald-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>}
             label="Total Paid"
             value={`Rs. ${totalOut.toLocaleString()}`}
@@ -418,7 +419,7 @@ export default function Payments() {
             trendType="neutral"
             iconBg="bg-gradient-to-br from-red-500 to-rose-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>}
             label="Net Flow"
             value={`Rs. ${Math.abs(netFlow).toLocaleString()}`}
@@ -426,7 +427,7 @@ export default function Payments() {
             trendType={netFlow >= 0 ? 'up' : 'down'}
             iconBg="bg-gradient-to-br from-purple-500 to-purple-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>}
             label="Total Receipts"
             value={`${receipts.length}`}
@@ -482,7 +483,8 @@ export default function Payments() {
             onAction={() => handleNewPayment(activeTab === 'in' ? 'payment_in' : 'payment_out')}
           />
         ) : (
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          /* Payment Records Table */
+          <TableCard title="Payment Records">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
@@ -580,7 +582,7 @@ export default function Payments() {
                 </tbody>
               </table>
             </div>
-          </div>
+          </TableCard>
         )}
 
         {/* Payment Form Modal */}

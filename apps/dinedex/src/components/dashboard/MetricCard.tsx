@@ -46,6 +46,7 @@ interface MetricCardProps {
   trendType?: 'up' | 'down' | 'neutral'
   showBadge?: boolean
   dark?: boolean
+  className?: string
 }
 
 export const MetricCard = ({
@@ -56,26 +57,27 @@ export const MetricCard = ({
   trend,
   trendType = 'neutral',
   showBadge = true,
-  dark = false
+  dark = false,
+  className = ''
 }: MetricCardProps) => {
   return (
     <div
       className={`
         rounded-2xl border p-4 hover:shadow-md transition-shadow
         ${dark ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-gray-200'}
+        ${className}
       `}
     >
       <div
-        className={`flex items-center justify-center w-10 h-10 rounded-lg mb-3 ${
-          dark ? `${iconBg} shadow-[0_0_0_1px_rgba(255,255,255,0.08)]` : iconBg
-        }`}
+        className={`flex items-center justify-center w-10 h-10 rounded-lg mb-3 ${dark ? `${iconBg} shadow-[0_0_0_1px_rgba(255,255,255,0.08)]` : iconBg
+          }`}
       >
         <span className={dark ? 'text-white' : 'text-white'}>{icon}</span>
       </div>
 
       <span className={`text-xs font-medium ${dark ? 'text-gray-300' : 'text-gray-500'}`}>{label}</span>
       <h4 className={`mt-1 font-bold text-xl ${dark ? 'text-gray-50' : 'text-gray-800'}`}>{value}</h4>
-      
+
       {showBadge && trend && (
         <div className="mt-2">
           <Badge

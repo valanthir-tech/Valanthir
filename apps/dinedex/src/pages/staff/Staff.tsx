@@ -29,7 +29,8 @@ import {
 import { useStaff, useStaffInvitations, useActivityLogs } from '@/hooks/api'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useToast } from '@/contexts/ToastContext'
-import { PageHeader, StatsCard, ActionButton, EmptyState, CustomSelect, TabGroup, Loader } from '@/components/ui'
+import { PageHeader, ActionButton, EmptyState, CustomSelect, TabGroup, Loader } from '@/components/ui'
+import { MetricCard, TableCard } from '@/components/dashboard'
 import { FilterSearch } from '@/components/ui/FilterBar'
 import StaffInviteModal from '@/components/staff/StaffInviteModal'
 import { supabase } from '@/lib/supabase'
@@ -878,28 +879,28 @@ export default function StaffPage() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-          <StatsCard
+          <MetricCard
             icon={<Users className="w-5 h-5" />}
             label="Total Staff"
-            value={totalStaff}
+            value={String(totalStaff)}
             iconBg="bg-gradient-to-br from-orange-500 to-red-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<UserCheck className="w-5 h-5" />}
             label="Active"
-            value={activeStaff}
+            value={String(activeStaff)}
             iconBg="bg-gradient-to-br from-green-500 to-emerald-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<Clock className="w-5 h-5" />}
             label="Pending"
-            value={pendingStaff.length}
+            value={String(pendingStaff.length)}
             iconBg="bg-gradient-to-br from-amber-500 to-orange-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<Mail className="w-5 h-5" />}
             label="Invitations"
-            value={invitations.filter(i => i.status === 'pending').length}
+            value={String(invitations.filter(i => i.status === 'pending').length)}
             iconBg="bg-gradient-to-br from-blue-500 to-indigo-600"
           />
         </div>
@@ -993,8 +994,8 @@ export default function StaffPage() {
             {!isLoading && filteredStaff.length > 0 && (
               <>
                 {/* Desktop Table View */}
-                <div className="hidden md:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                  <div className="overflow-x-auto">
+                <div className="hidden md:block">
+                  <TableCard title="Staff Directory">
                     <table className="w-full">
                       <thead className="bg-gray-50 border-b border-gray-200">
                         <tr>
@@ -1049,8 +1050,8 @@ export default function StaffPage() {
                               <td className="px-6 py-4 text-sm text-gray-600">{member.email || '-'}</td>
                               <td className="px-6 py-4">
                                 <span className={`px-3 py-1 rounded-full text-xs font-semibold ${member.status === 'active'
-                                    ? 'bg-green-100 text-green-700'
-                                    : 'bg-red-100 text-red-700'
+                                  ? 'bg-green-100 text-green-700'
+                                  : 'bg-red-100 text-red-700'
                                   }`}>
                                   {member.status === 'active' ? 'Active' : 'Inactive'}
                                 </span>
@@ -1067,8 +1068,8 @@ export default function StaffPage() {
                                   <button
                                     onClick={() => handleToggleStatus(member)}
                                     className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-1 ${member.status === 'active'
-                                        ? 'bg-red-100 text-red-700 hover:bg-red-200'
-                                        : 'bg-green-100 text-green-700 hover:bg-green-200'
+                                      ? 'bg-red-100 text-red-700 hover:bg-red-200'
+                                      : 'bg-green-100 text-green-700 hover:bg-green-200'
                                       }`}
                                   >
                                     {member.status === 'active' ? <UserX className="w-4 h-4" /> : <UserCheck className="w-4 h-4" />}
@@ -1088,7 +1089,7 @@ export default function StaffPage() {
                         })}
                       </tbody>
                     </table>
-                  </div>
+                  </TableCard>
                 </div>
 
                 {/* Mobile Card View */}
@@ -1151,8 +1152,8 @@ export default function StaffPage() {
                           <button
                             onClick={() => handleToggleStatus(member)}
                             className={`flex-1 flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg transition-colors text-sm font-semibold ${member.status === 'active'
-                                ? 'bg-amber-100 text-amber-700 hover:bg-amber-200'
-                                : 'bg-green-100 text-green-700 hover:bg-green-200'
+                              ? 'bg-amber-100 text-amber-700 hover:bg-amber-200'
+                              : 'bg-green-100 text-green-700 hover:bg-green-200'
                               }`}
                           >
                             {member.status === 'active' ? <UserX className="w-4 h-4" /> : <UserCheck className="w-4 h-4" />}

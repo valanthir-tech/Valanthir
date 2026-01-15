@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useOrders, type OrderWithItems } from '@/hooks/api/useOrders'
 import { usePurchaseInvoices, type PurchaseInvoice } from '@/hooks/api/usePurchaseInvoices'
-import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState, Loader } from '@/components/ui'
+import { PageHeader, TabGroup, ActionButton, EmptyState, Loader } from '@/components/ui'
+import { MetricCard, TableCard } from '@/components/dashboard'
 import { FilterBar, FilterSearch, FilterSelect } from '@/components/ui/FilterBar'
 
 interface Invoice {
@@ -65,8 +66,8 @@ export default function SalesPurchase() {
         const status: Invoice['status'] = paidAmount >= totalAmount
           ? 'paid'
           : paidAmount > 0
-          ? 'partial'
-          : 'unpaid'
+            ? 'partial'
+            : 'unpaid'
 
         return {
           id: order.id,
@@ -213,13 +214,13 @@ export default function SalesPurchase() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>}
             label={activeTab === 'sale' ? 'Total Sales' : 'Total Purchases'}
             value={`Rs. ${currentStats.total.toLocaleString()}`}
             iconBg={activeTab === 'sale' ? 'bg-gradient-to-br from-green-500 to-emerald-600' : 'bg-gradient-to-br from-blue-500 to-blue-600'}
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Paid Amount"
             value={`Rs. ${currentStats.paid.toLocaleString()}`}
@@ -227,7 +228,7 @@ export default function SalesPurchase() {
             trendType="neutral"
             iconBg="bg-gradient-to-br from-teal-500 to-cyan-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Due Amount"
             value={`Rs. ${currentStats.due.toLocaleString()}`}
@@ -235,7 +236,7 @@ export default function SalesPurchase() {
             trendType="neutral"
             iconBg="bg-gradient-to-br from-yellow-500 to-amber-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" /></svg>}
             label="Tax Collected"
             value={`Rs. ${currentStats.tax.toLocaleString()}`}
@@ -278,7 +279,7 @@ export default function SalesPurchase() {
             onAction={() => setShowInvoiceModal(true)}
           />
         ) : (
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <TableCard title={activeTab === 'sale' ? 'Sales Invoices' : 'Purchase Orders'}>
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
@@ -356,7 +357,7 @@ export default function SalesPurchase() {
                 </tbody>
               </table>
             </div>
-          </div>
+          </TableCard>
         )}
 
         {/* Info Card */}

@@ -5,7 +5,8 @@
 
 import { useState, useEffect } from 'react'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
-import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState } from '@/components/ui'
+import { PageHeader, TabGroup, ActionButton, EmptyState } from '@/components/ui'
+import { MetricCard } from '@/components/dashboard'
 import { FilterBar, FilterSearch, FilterSelect } from '@/components/ui/FilterBar'
 import { useJournalVouchers, type JournalVoucher as JVType, type VoucherType, type JournalEntryInput } from '@/hooks/api/useJournalVouchers'
 import { useAccountHeads } from '@/hooks/api/useAccountHeads'
@@ -463,7 +464,7 @@ export default function JournalVoucher() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>}
             label="Total Entries"
             value={stats.totalVouchers.toString()}
@@ -471,7 +472,7 @@ export default function JournalVoucher() {
             trendType="neutral"
             iconBg="bg-gradient-to-br from-purple-500 to-purple-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Posted Entries"
             value={stats.postedCount.toString()}
@@ -479,7 +480,7 @@ export default function JournalVoucher() {
             trendType="neutral"
             iconBg="bg-gradient-to-br from-green-500 to-green-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>}
             label="Total Debit"
             value={`Rs. ${stats.totalDebit.toLocaleString()}`}
@@ -487,7 +488,7 @@ export default function JournalVoucher() {
             trendType="neutral"
             iconBg="bg-gradient-to-br from-blue-500 to-blue-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" /></svg>}
             label="Total Credit"
             value={`Rs. ${stats.totalCredit.toLocaleString()}`}

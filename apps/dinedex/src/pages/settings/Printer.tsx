@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { PageHeader, ActionButton, StatsCard, EmptyState, CustomSelect, Loader } from '@/components/ui'
+import { PageHeader, ActionButton, EmptyState, CustomSelect, Loader } from '@/components/ui'
+import { MetricCard } from '@/components/dashboard'
 import { FilterBar, FilterSearch } from '@/components/ui/FilterBar'
 import { usePrint } from '../../hooks/usePrint'
 import { useToast } from '@/contexts/ToastContext'
@@ -226,25 +227,25 @@ const Printer = () => {
 
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>}
             label="Total Printers"
             value={isLoading ? '...' : stats.total}
             iconBg="bg-gradient-to-br from-orange-500 to-red-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Online"
             value={isLoading ? '...' : stats.online}
             iconBg="bg-gradient-to-br from-green-500 to-emerald-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>}
             label="KOT Printers"
             value={isLoading ? '...' : stats.kotPrinters}
             iconBg="bg-gradient-to-br from-blue-500 to-indigo-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>}
             label="Bill Printers"
             value={isLoading ? '...' : stats.billPrinters}
@@ -296,8 +297,8 @@ const Printer = () => {
                     </div>
                   </div>
                   <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${printer.status === 'online'
-                      ? 'bg-green-100 text-green-700'
-                      : 'bg-red-100 text-red-700'
+                    ? 'bg-green-100 text-green-700'
+                    : 'bg-red-100 text-red-700'
                     }`}>
                     {printer.status === 'online' ? 'Online' : 'Offline'}
                   </span>
@@ -434,8 +435,8 @@ const Printer = () => {
                     <button
                       onClick={() => setActiveTab('KOT & BOT')}
                       className={`flex-1 px-4 py-3 rounded-xl font-medium transition-all ${activeTab === 'KOT & BOT'
-                          ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                         }`}
                     >
                       KOT & BOT
@@ -443,8 +444,8 @@ const Printer = () => {
                     <button
                       onClick={() => setActiveTab('Bills & Receipts')}
                       className={`flex-1 px-4 py-3 rounded-xl font-medium transition-all ${activeTab === 'Bills & Receipts'
-                          ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                         }`}
                     >
                       Bills & Receipts

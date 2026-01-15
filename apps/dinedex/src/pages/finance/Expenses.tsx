@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState, CustomSelect, Loader } from '@/components/ui'
+import { PageHeader, TabGroup, ActionButton, EmptyState, CustomSelect, Loader } from '@/components/ui'
+import { MetricCard, TableCard } from '@/components/dashboard'
 import { FilterBar, FilterSelect, FilterSearch } from '@/components/ui/FilterBar'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useToast } from '@/contexts/ToastContext'
@@ -9,15 +10,15 @@ import type { Expense } from '@/lib/database.types'
 const Expenses = () => {
   const { currentRestaurant, user } = useSupabaseAuth()
   const toast = useToast()
-  const { 
-    expenses, 
-    isLoading, 
-    fetchExpenses, 
-    createExpense, 
-    updateExpense, 
+  const {
+    expenses,
+    isLoading,
+    fetchExpenses,
+    createExpense,
+    updateExpense,
     updateExpenseStatus,
     deleteExpense,
-    getExpenseStats 
+    getExpenseStats
   } = useExpenses({
     restaurantId: currentRestaurant?.id || '',
     autoFetch: false
@@ -50,9 +51,9 @@ const Expenses = () => {
 
   // Categories matching database constraint
   const categories = ['all', 'rent', 'utilities', 'salary', 'supplies', 'maintenance', 'marketing', 'equipment', 'taxes', 'other']
-  
+
   const stats = getExpenseStats()
-  
+
   const statusTabs = [
     { id: 'all', label: `All (${expenses.length})` },
     { id: 'paid', label: `Paid (${stats.countByStatus.paid || 0})` },
@@ -63,8 +64,8 @@ const Expenses = () => {
   const filteredExpenses = expenses.filter(expense => {
     const categoryMatch = filterCategory === 'all' || expense.category === filterCategory
     const statusMatch = filterStatus === 'all' || expense.status === filterStatus
-    const searchMatch = 
-      expense.description.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    const searchMatch =
+      expense.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
       expense.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (expense.vendor_name?.toLowerCase().includes(searchQuery.toLowerCase()))
     return categoryMatch && statusMatch && searchMatch
@@ -145,12 +146,12 @@ const Expenses = () => {
       toast.error('Error', 'No restaurant selected')
       return
     }
-    
+
     if (!formData.description) {
       toast.warning('Validation Error', 'Please enter a description')
       return
     }
-    
+
     if (!formData.amount || parseFloat(formData.amount) <= 0) {
       toast.warning('Validation Error', 'Please enter a valid amount')
       return
@@ -209,7 +210,7 @@ const Expenses = () => {
     const result = await updateExpenseStatus(expense.id, newStatus, {
       approvedBy: user?.id
     })
-    
+
     if (result.success) {
       const statusMessages: Record<string, string> = {
         approved: 'Expense has been approved',
@@ -250,19 +251,19 @@ const Expenses = () => {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Total Expenses"
             value={`Rs. ${totalExpenses.toLocaleString()}`}
             iconBg="bg-gradient-to-br from-orange-500 to-red-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Paid Expenses"
             value={`Rs. ${paidExpenses.toLocaleString()}`}
             iconBg="bg-gradient-to-br from-green-500 to-emerald-600"
           />
-          <StatsCard
+          <MetricCard
             icon={<svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
             label="Pending Expenses"
             value={`Rs. ${pendingExpenses.toLocaleString()}`}
@@ -305,104 +306,102 @@ const Expenses = () => {
             onAction={handleOpenAddModal}
           />
         ) : (
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-100">
-                  <tr>
-                    <th className="px-5 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Expense</th>
-                    <th className="px-5 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Amount</th>
-                    <th className="px-5 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Date</th>
-                    <th className="px-5 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Vendor</th>
-                    <th className="px-5 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Status</th>
-                    <th className="px-5 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {filteredExpenses.map((expense) => (
-                    <tr key={expense.id} className="hover:bg-gray-50 transition-colors group">
-                      <td className="px-5 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-100 to-red-100 flex items-center justify-center text-orange-600">
-                            {getCategoryIcon(expense.category)}
-                          </div>
-                          <div>
-                            <p className="font-semibold text-gray-900">{expense.description}</p>
-                            <div className="flex items-center gap-2 text-sm text-gray-500">
-                              <span className="font-mono text-xs">{expense.id.slice(0, 8)}...</span>
-                              <span>·</span>
-                              <span>{expense.category}</span>
-                            </div>
+          <TableCard title="Expense Records">
+            <table className="w-full">
+              <thead className="bg-gray-50 border-b border-gray-100">
+                <tr>
+                  <th className="px-5 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Expense</th>
+                  <th className="px-5 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Amount</th>
+                  <th className="px-5 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Date</th>
+                  <th className="px-5 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Vendor</th>
+                  <th className="px-5 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Status</th>
+                  <th className="px-5 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {filteredExpenses.map((expense) => (
+                  <tr key={expense.id} className="hover:bg-gray-50 transition-colors group">
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-100 to-red-100 flex items-center justify-center text-orange-600">
+                          {getCategoryIcon(expense.category)}
+                        </div>
+                        <div>
+                          <p className="font-semibold text-gray-900">{expense.description}</p>
+                          <div className="flex items-center gap-2 text-sm text-gray-500">
+                            <span className="font-mono text-xs">{expense.id.slice(0, 8)}...</span>
+                            <span>·</span>
+                            <span>{expense.category}</span>
                           </div>
                         </div>
-                      </td>
-                      <td className="px-5 py-4">
-                        <span className="text-lg font-bold text-gray-900">Rs. {expense.amount.toLocaleString()}</span>
-                      </td>
-                      <td className="px-5 py-4 text-sm text-gray-600">
-                        {new Date(expense.expense_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                      </td>
-                      <td className="px-5 py-4">
-                        {expense.vendor_name ? (
-                          <span className="text-sm text-gray-700">{expense.vendor_name}</span>
-                        ) : (
-                          <span className="text-sm text-gray-400">-</span>
-                        )}
-                      </td>
-                      <td className="px-5 py-4">
-                        <span className={`px-3 py-1 rounded-full text-xs font-bold border ${getStatusBadge(expense.status)}`}>
-                          {expense.status.charAt(0).toUpperCase() + expense.status.slice(1)}
-                        </span>
-                      </td>
-                      <td className="px-5 py-4">
-                        <div className="flex items-center gap-1">
-                          {expense.status === 'pending' && (
-                            <>
-                              <button 
-                                onClick={() => handleStatusChange(expense, 'approved')}
-                                className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
-                                title="Approve"
-                              >
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-                              </button>
-                              <button 
-                                onClick={() => handleStatusChange(expense, 'rejected')}
-                                className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                                title="Reject"
-                              >
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-                              </button>
-                            </>
-                          )}
-                          {expense.status === 'approved' && (
-                            <button 
-                              onClick={() => handleStatusChange(expense, 'paid')}
-                              className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                              title="Mark as Paid"
+                      </div>
+                    </td>
+                    <td className="px-5 py-4">
+                      <span className="text-lg font-bold text-gray-900">Rs. {expense.amount.toLocaleString()}</span>
+                    </td>
+                    <td className="px-5 py-4 text-sm text-gray-600">
+                      {new Date(expense.expense_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                    </td>
+                    <td className="px-5 py-4">
+                      {expense.vendor_name ? (
+                        <span className="text-sm text-gray-700">{expense.vendor_name}</span>
+                      ) : (
+                        <span className="text-sm text-gray-400">-</span>
+                      )}
+                    </td>
+                    <td className="px-5 py-4">
+                      <span className={`px-3 py-1 rounded-full text-xs font-bold border ${getStatusBadge(expense.status)}`}>
+                        {expense.status.charAt(0).toUpperCase() + expense.status.slice(1)}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-1">
+                        {expense.status === 'pending' && (
+                          <>
+                            <button
+                              onClick={() => handleStatusChange(expense, 'approved')}
+                              className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                              title="Approve"
                             >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
                             </button>
-                          )}
-                          <button 
-                            onClick={() => handleOpenEditModal(expense)}
-                            className="p-2 text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
+                            <button
+                              onClick={() => handleStatusChange(expense, 'rejected')}
+                              className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                              title="Reject"
+                            >
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                            </button>
+                          </>
+                        )}
+                        {expense.status === 'approved' && (
+                          <button
+                            onClick={() => handleStatusChange(expense, 'paid')}
+                            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                            title="Mark as Paid"
                           >
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
                           </button>
-                          <button 
-                            onClick={() => handleDelete(expense.id)}
-                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                          >
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                        )}
+                        <button
+                          onClick={() => handleOpenEditModal(expense)}
+                          className="p-2 text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                        </button>
+                        <button
+                          onClick={() => handleDelete(expense.id)}
+                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableCard>
         )}
 
         {/* Results Count */}
@@ -437,32 +436,32 @@ const Expenses = () => {
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Description *</label>
-                  <input 
-                    type="text" 
-                    placeholder="Enter expense description" 
+                  <input
+                    type="text"
+                    placeholder="Enter expense description"
                     value={formData.description}
                     onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400" 
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Amount (Rs.) *</label>
-                    <input 
-                      type="number" 
-                      placeholder="0" 
+                    <input
+                      type="number"
+                      placeholder="0"
                       value={formData.amount}
                       onChange={(e) => setFormData(prev => ({ ...prev, amount: e.target.value }))}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400" 
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                     />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Date *</label>
-                    <input 
-                      type="date" 
+                    <input
+                      type="date"
                       value={formData.expense_date}
                       onChange={(e) => setFormData(prev => ({ ...prev, expense_date: e.target.value }))}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400" 
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                     />
                   </div>
                 </div>
@@ -482,31 +481,31 @@ const Expenses = () => {
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Vendor (Optional)</label>
-                  <input 
-                    type="text" 
-                    placeholder="Enter vendor name" 
+                  <input
+                    type="text"
+                    placeholder="Enter vendor name"
                     value={formData.vendor_name}
                     onChange={(e) => setFormData(prev => ({ ...prev, vendor_name: e.target.value }))}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400" 
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Notes (Optional)</label>
-                  <textarea 
-                    placeholder="Additional notes..." 
+                  <textarea
+                    placeholder="Additional notes..."
                     value={formData.notes}
                     onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
                     rows={3}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 resize-none" 
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 resize-none"
                   />
                 </div>
               </div>
 
               <div className="p-5 border-t border-gray-100 flex gap-3">
-                <ActionButton 
-                  variant="primary" 
-                  size="lg" 
-                  fullWidth 
+                <ActionButton
+                  variant="primary"
+                  size="lg"
+                  fullWidth
                   onClick={handleSubmit}
                   disabled={isSubmitting || !formData.description || !formData.amount}
                 >

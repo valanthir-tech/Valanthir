@@ -5,7 +5,8 @@ import { useToast } from '@/contexts/ToastContext'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useStaff } from '@/hooks/api'
 import Checkbox from '@/components/shared/Checkbox'
-import type { Role } from '@/lib/database.types'
+import type { Database } from '@/types/supabase.types'
+type Role = Database['public']['Tables']['roles']['Row']
 
 // Module-level permission structure
 interface ModulePermission {
@@ -538,8 +539,8 @@ const UsersRole = () => {
           <button
             onClick={() => setActiveTab('roles')}
             className={`px-4 py-2 rounded-xl font-semibold text-sm transition-all ${activeTab === 'roles'
-                ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg'
-                : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
+              ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg'
+              : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
               }`}
           >
             Roles ({roles.length})
@@ -547,8 +548,8 @@ const UsersRole = () => {
           <button
             onClick={() => setActiveTab('permissions')}
             className={`px-4 py-2 rounded-xl font-semibold text-sm transition-all ${activeTab === 'permissions'
-                ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg'
-                : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
+              ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg'
+              : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
               }`}
           >
             Permission Matrix
@@ -947,8 +948,8 @@ const UsersRole = () => {
                         key={color.value}
                         onClick={() => setSelectedColor(color.value)}
                         className={`w-12 h-12 rounded-xl bg-gradient-to-br ${color.gradient} transition-all ${selectedColor === color.value
-                            ? 'ring-4 ring-offset-2 ring-orange-300 scale-110'
-                            : 'hover:scale-105'
+                          ? 'ring-4 ring-offset-2 ring-orange-300 scale-110'
+                          : 'hover:scale-105'
                           }`}
                         title={color.name}
                       />
@@ -1040,8 +1041,8 @@ const UsersRole = () => {
                         key={color.value}
                         onClick={() => setSelectedColor(color.value)}
                         className={`w-12 h-12 rounded-xl bg-gradient-to-br ${color.gradient} transition-all ${selectedColor === color.value
-                            ? 'ring-4 ring-offset-2 ring-orange-300 scale-110'
-                            : 'hover:scale-105'
+                          ? 'ring-4 ring-offset-2 ring-orange-300 scale-110'
+                          : 'hover:scale-105'
                           }`}
                         title={color.name}
                       />

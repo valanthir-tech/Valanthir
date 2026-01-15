@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { PageHeader, StatsCard, TabGroup, ActionButton, EmptyState, Loader, Badge, Button } from '@/components/ui'
+import { PageHeader, TabGroup, ActionButton, EmptyState, Loader, Badge, Button } from '@/components/ui'
+import { MetricCard } from '@/components/dashboard'
 import { FilterBar, FilterSelect, FilterSearch, FilterResults } from '@/components/ui/FilterBar'
 import Checkbox from '@/components/shared/Checkbox'
 import { useRestaurantData } from '@/contexts/RestaurantDataContext'
@@ -475,63 +476,63 @@ const Orders = () => {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4 mb-6">
-        <StatsCard
+        <MetricCard
           icon={
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
             </svg>
           }
           label="All Orders"
-          value={orderStats.total}
+          value={String(orderStats.total)}
           iconBg="bg-gray-600"
         />
-        <StatsCard
+        <MetricCard
           icon={
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           }
           label="Pending"
-          value={orderStats.pending}
+          value={String(orderStats.pending)}
           trend="Needs action"
           trendType="neutral"
           iconBg="bg-gradient-to-br from-yellow-500 to-amber-600"
         />
-        <StatsCard
+        <MetricCard
           icon={
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
           }
           label="Preparing"
-          value={orderStats.preparing}
+          value={String(orderStats.preparing)}
           trend="In kitchen"
           trendType="neutral"
           iconBg="bg-gradient-to-br from-blue-500 to-indigo-600"
         />
-        <StatsCard
+        <MetricCard
           icon={
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           }
           label="Ready"
-          value={orderStats.ready}
+          value={String(orderStats.ready)}
           trend="To serve"
           trendType="up"
           iconBg="bg-gradient-to-br from-green-500 to-emerald-600"
         />
-        <StatsCard
+        <MetricCard
           icon={
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           }
           label="Completed"
-          value={orderStats.completed}
+          value={String(orderStats.completed)}
           iconBg="bg-gray-500"
         />
-        <StatsCard
+        <MetricCard
           icon={
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -742,10 +743,10 @@ const Orders = () => {
               <div
                 key={order.id}
                 className={`bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group relative z-0 ${isBulkMode
-                    ? isSelected
-                      ? 'border-orange-500 ring-2 ring-orange-200 cursor-pointer'
-                      : 'border-gray-100 cursor-pointer'
-                    : 'border-gray-100 hover:border-orange-200 cursor-pointer'
+                  ? isSelected
+                    ? 'border-orange-500 ring-2 ring-orange-200 cursor-pointer'
+                    : 'border-gray-100 cursor-pointer'
+                  : 'border-gray-100 hover:border-orange-200 cursor-pointer'
                   }`}
                 onClick={(e) => {
                   if (isBulkMode) {
@@ -857,10 +858,10 @@ const Orders = () => {
                         <div
                           key={item.id || idx}
                           className={`flex items-center gap-2 text-sm p-2 rounded-lg transition-all ${isItemMode
-                              ? isItemSelected
-                                ? 'bg-orange-50 border-2 border-orange-300'
-                                : 'bg-gray-50 border-2 border-transparent hover:border-gray-200'
-                              : 'bg-transparent'
+                            ? isItemSelected
+                              ? 'bg-orange-50 border-2 border-orange-300'
+                              : 'bg-gray-50 border-2 border-transparent hover:border-gray-200'
+                            : 'bg-transparent'
                             }`}
                           onClick={(e) => {
                             if (isItemMode) {
