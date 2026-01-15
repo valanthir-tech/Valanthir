@@ -6,28 +6,28 @@ export interface SubscriptionPlan {
   id: number
   name: string
   display_name: string
-  description: string
+  description: string | null
   price_monthly: number
-  price_bimonthly: number
+  price_bimonthly: number | null
   price_yearly: number
   currency: string
-  trial_days: number
+  trial_days: number | null
   max_staff_per_restaurant: number
   max_menu_items: number
   max_orders_per_month: number
   max_restaurants: number
-  max_categories: number
-  max_tables: number
-  insights_level: string
-  dine_link_access: boolean
-  domain_routing_available: boolean
-  domain_routing_fee: number
+  max_categories: number | null
+  max_tables: number | null
+  insights_level: string | null
+  dine_link_access: boolean | null
+  domain_routing_available: boolean | null
+  domain_routing_fee: number | null
   data_retention_days: number
-  data_access_grace_days: number
-  billing_period_days: number
-  monthly_report_email: boolean
-  is_unlimited: boolean
-  features: string[]
+  data_access_grace_days: number | null
+  billing_period_days: number | null
+  monthly_report_email: boolean | null
+  is_unlimited: boolean | null
+  features: unknown
 }
 
 export interface Subscription {
@@ -199,7 +199,8 @@ export function useSubscription() {
         const fullSubscription: Subscription = {
           ...subscriptionData,
           restaurant_id: subscriptionData.restaurant_id,
-          plan: planData || undefined
+          status: subscriptionData.status as Subscription['status'],
+          plan: planData as SubscriptionPlan | undefined
         }
 
         setCurrentSubscription(fullSubscription)

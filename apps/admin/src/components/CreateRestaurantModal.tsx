@@ -22,7 +22,7 @@ const CreateRestaurantModal = ({
   targetUserId 
 }: CreateRestaurantModalProps) => {
   const toast = useToast()
-  const { refreshOrganizations } = useSupabaseAuth()
+  const { refreshRestaurants } = useSupabaseAuth()
   const { createRestaurant, isLoading } = useCreateRestaurant()
 
   const [formData, setFormData] = useState<CreateRestaurantData>({
@@ -56,7 +56,7 @@ const CreateRestaurantModal = ({
 
       if (result) {
         toast.success('Success', `${formData.name} has been created successfully!`)
-        await refreshOrganizations()
+        await refreshRestaurants()
         onSuccess?.()
         onClose()
         

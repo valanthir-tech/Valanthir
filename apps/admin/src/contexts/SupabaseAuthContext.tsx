@@ -11,7 +11,6 @@ import {
 import type { Database } from '@/types/supabase.types'
 
 type UserProfile = Database['public']['Tables']['user_profiles']['Row']
-type Organization = Database['public']['Tables']['organizations']['Row']
 type Restaurant = Database['public']['Tables']['restaurants']['Row']
 type Staff = Database['public']['Tables']['staff']['Row']
 type Role = Database['public']['Tables']['roles']['Row']
@@ -38,13 +37,11 @@ interface AuthContextType {
   isLoading: boolean
   isAuthenticated: boolean
 
-  // Current context (selected org/restaurant)
-  currentOrganization: Organization | null
+  // Current context (selected restaurant)
   currentRestaurant: Restaurant | null
   currentStaff: (Staff & { role: Role }) | null
 
-  // Organizations and restaurants user has access to
-  organizations: Organization[]
+  // Restaurants user has access to
   restaurants: Restaurant[]
   restaurantsLoaded: boolean
 
@@ -54,12 +51,10 @@ interface AuthContextType {
   signOut: () => Promise<void>
 
   // Context switching
-  setCurrentOrganization: (org: Organization | null) => void
   setCurrentRestaurant: (restaurant: Restaurant | null) => void
 
   // Refresh
   refreshUser: () => Promise<void>
-  refreshOrganizations: () => Promise<void>
   refreshRestaurants: () => Promise<void>
 
   // Permission helpers
@@ -94,9 +89,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
   const [isLoading, setIsLoading] = useState(true)
 
   // Context state
-  const [organizations, setOrganizations] = useState<Organization[]>([])
   const [restaurants, setRestaurants] = useState<Restaurant[]>([])
-  const [currentOrganization, setCurrentOrganization] = useState<Organization | null>(null)
   const [currentRestaurant, setCurrentRestaurant] = useState<Restaurant | null>(null)
   const [currentStaff, setCurrentStaff] = useState<(Staff & { role: Role }) | null>(null)
   const [restaurantsLoaded, setRestaurantsLoaded] = useState(false)
@@ -115,85 +108,51 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
     return data
   }, [])
 
-  const fetchOrganizations = useCallback(async (userId: string) => {
+  const fetchRestaurants = useCallback(async (userId: string) => {
     try {
-      const { data, error } = await supabase
-        .from('organization_members')
-        .select(`
-          organization:organizations(*)
-        `)
-        .eq('user_id', userId)
-        .eq('is_active', true)
-
-      if (error) {
-        console.error('Error fetching organizations:', error)
-        setOrganizations([])
-        return
-      }
-
-      if (data) {
-        const orgs = data
-          .map((d: any) => d.organization)
-          .filter((org: any): org is Organization => org !== null)
-        setOrganizations(orgs)
-
-        // Auto-select first org if none selected
-        if (orgs.length > 0) {
-          setCurrentOrganization(orgs[0])
-        } else {
-          setCurrentOrganization(null)
-        }
-      } else {
-        setOrganizations([])
-        setCurrentOrganization(null)
-      }
-    } catch (err) {
-      console.error('Error in fetchOrganizations:', err)
-      setOrganizations([])
-      setCurrentOrganization(null)
-    }
-  }, [])
-
-  const fetchRestaurants = useCallback(async (organizationId: string) => {
-    try {
-      const { data, error } = await supabase
+      // Fetch restaurants owned by user
+      const { data: ownedRestaurants, error: ownedError } = await supabase
         .from('restaurants')
         .select('*')
-        .eq('organization_id', organizationId)
+        .eq('owner_id', userId)
         .eq('status', 'active')
-        .order('name')
 
-      if (error) {
-        console.error('Error fetching restaurants:', error)
-        setRestaurants([])
-        setCurrentRestaurant(null)
-        setRestaurantsLoaded(true) // CRITICAL: Always set loaded even on error
-        return
+      if (ownedError) throw ownedError
+
+      // Fetch restaurants where user is staff
+      const { data: staffRestaurants, error: staffError } = await supabase
+        .from('staff')
+        .select('restaurant:restaurants(*)')
+        .eq('user_id', userId)
+        .eq('status', 'active')
+
+      if (staffError) throw staffError
+
+      // Combine and deduplicate restaurants
+      const allRestaurants = [
+        ...(ownedRestaurants || []),
+        ...(staffRestaurants?.map((s: any) => s.restaurant).filter(Boolean) || [])
+      ]
+
+      // Remove duplicates
+      const uniqueRestaurants = Array.from(
+        new Map(allRestaurants.map(r => [r.id, r])).values()
+      )
+
+      setRestaurants(uniqueRestaurants)
+
+      // Auto-select first restaurant if none selected
+      if (uniqueRestaurants.length > 0 && !currentRestaurant) {
+        setCurrentRestaurant(uniqueRestaurants[0])
       }
 
-      if (data) {
-        setRestaurants(data)
-
-        // Auto-select first restaurant if data exists
-        if (data.length > 0) {
-          setCurrentRestaurant(data[0])
-        } else {
-          setCurrentRestaurant(null)
-        }
-      } else {
-        setRestaurants([])
-        setCurrentRestaurant(null)
-      }
-
-      // CRITICAL: Always mark as loaded, even if no data or error
       setRestaurantsLoaded(true)
     } catch (err) {
       console.error('Error in fetchRestaurants:', err)
       setRestaurants([])
-      setCurrentRestaurant(null)
-      setRestaurantsLoaded(true) // CRITICAL: Always set loaded even on error
+      setRestaurantsLoaded(true)
     }
-  }, [])
+  }, [currentRestaurant])
 
   const fetchStaff = useCallback(async (userId: string, restaurantId: string, userEmail?: string) => {
     // First try to find staff by user_id
@@ -293,10 +252,10 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
                 console.warn('Profile creation failed (non-blocking):', profileError)
               })
 
-            // Fetch organizations and wait for completion
-            await fetchOrganizations(initialSession.user.id)
+            // Fetch restaurants and wait for completion
+            await fetchRestaurants(initialSession.user.id)
           } catch (profileError) {
-            console.error('Error loading profile/organizations:', profileError)
+            console.error('Error loading profile/restaurants:', profileError)
             // Don't block - allow user to proceed even if profile/org fetch fails
             setIsLoading(false)
             setRestaurantsLoaded(true)
@@ -336,19 +295,17 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
               // Profile can be created later or retried
             })
 
-          await fetchOrganizations(newSession.user.id)
+          await fetchRestaurants(newSession.user.id)
         } catch (error) {
           console.error('Error during sign in flow:', error)
-          // Don't block sign in on profile/org fetch errors
+          // Don't block sign in on profile/restaurant fetch errors
           setIsLoading(false)
         }
       } else if (event === 'SIGNED_OUT') {
         setUser(null)
         setSession(null)
         setProfile(null)
-        setOrganizations([])
         setRestaurants([])
-        setCurrentOrganization(null)
         setCurrentRestaurant(null)
         setCurrentStaff(null)
         setRestaurantsLoaded(true) // Reset loaded state
@@ -361,32 +318,10 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
     return () => {
       subscription.unsubscribe()
     }
-  }, [fetchOrganizations])
+  }, [fetchRestaurants])
 
-  // Fetch restaurants when organization changes
-  useEffect(() => {
-    const loadRestaurants = async () => {
-      // Reset loaded state when organization changes
-      setRestaurantsLoaded(false)
-
-      if (currentOrganization) {
-        try {
-          await fetchRestaurants(currentOrganization.id)
-        } catch (error) {
-          console.error('Error loading restaurants:', error)
-          setRestaurants([])
-          setCurrentRestaurant(null)
-          setRestaurantsLoaded(true) // Always set loaded even on error
-        }
-      } else {
-        setRestaurants([])
-        setCurrentRestaurant(null)
-        setRestaurantsLoaded(true) // No org = no restaurants, but still loaded
-      }
-    }
-
-    loadRestaurants()
-  }, [currentOrganization, fetchRestaurants])
+  // Restaurants are loaded via fetchRestaurants in initialization
+  // No separate useEffect needed since we fetch them directly with user
 
   // Load staff data from localStorage if staff JWT token exists but currentStaff is not loaded
   // This allows staff to access portal with secure JWT-based authentication
@@ -618,17 +553,11 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
     }
   }, [user, fetchProfile])
 
-  const refreshOrganizations = useCallback(async () => {
-    if (user) {
-      await fetchOrganizations(user.id)
-    }
-  }, [user, fetchOrganizations])
-
   const refreshRestaurants = useCallback(async () => {
-    if (currentOrganization) {
-      await fetchRestaurants(currentOrganization.id)
+    if (user) {
+      await fetchRestaurants(user.id)
     }
-  }, [currentOrganization, fetchRestaurants])
+  }, [user, fetchRestaurants])
 
   // ============================================================================
   // CONTEXT VALUE
@@ -685,11 +614,9 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
     isLoading,
     isAuthenticated: !!user,
 
-    currentOrganization,
     currentRestaurant,
     currentStaff,
 
-    organizations,
     restaurants,
     restaurantsLoaded,
 
@@ -697,11 +624,9 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
     signUpWithEmail: handleSignUpWithEmail,
     signOut: handleSignOut,
 
-    setCurrentOrganization,
     setCurrentRestaurant,
 
     refreshUser,
-    refreshOrganizations,
     refreshRestaurants,
 
     hasPermission,

@@ -1,32 +1,5 @@
-import { Database } from '../types/supabase.types'
-
-export type Row<T extends keyof Database['public']['Tables']> = Database['public']['Tables'][T]['Row']
-export type Insert<T extends keyof Database['public']['Tables']> = Database['public']['Tables'][T]['Insert']
-export type Update<T extends keyof Database['public']['Tables']> = Database['public']['Tables'][T]['Update']
-
-// Common entities
-export type Department = Row<'departments'>
-export type Role = Row<'roles'>
-export type Staff = Row<'staff'>
-export type StaffInsert = Insert<'staff'>
-export type StaffUpdate = Update<'staff'>
-export type Order = Row<'orders'>
-export type OrderItem = Row<'order_items'>
-export type Table = Row<'tables'>
-export type Space = Row<'spaces'>
-export type Reservation = Row<'reservations'>
-export type Customer = Row<'customers'>
-export type MenuItem = Row<'menu_items'>
-export type MenuCategory = Row<'menu_categories'>
-export type MenuAddon = Row<'menu_addons'>
-export type InventoryItem = Row<'inventory_items'>
-export type Supplier = Row<'suppliers'>
-export type PurchaseOrder = Row<'purchase_orders'>
-export type Expense = Row<'expenses'>
-export type Payment = Row<'payments'>
-export type KOT = Row<'kot'>
-export type PrinterConfiguration = Row<'printer_configurations'>
-export type TaxRate = Row<'tax_rates'>
-export type InvoiceSetting = Row<'invoice_settings'>
-export type ActivityLog = Row<'activity_logs'>
-export type Notification = Row<'notifications'>
+/**
+ * Database types - Re-exported from @valanthir/utils
+ * All types are centrally managed in packages/utils/src/database.types.ts
+ */
+export * from '@valanthir/utils/database.types'

@@ -246,8 +246,7 @@ export function useSuperAdminStats() {
       setError(null)
 
       // Fetch counts in parallel
-      const [orgsResult, restaurantsResult, subsResult, staffResult] = await Promise.all([
-        supabase.from('organizations').select('id', { count: 'exact', head: true }),
+      const [restaurantsResult, subsResult, staffResult] = await Promise.all([
         supabase.from('restaurants').select('id', { count: 'exact', head: true }),
         supabase.from('subscriptions').select('id, status, plan_id'),
         supabase.from('staff').select('id', { count: 'exact', head: true }),
@@ -271,7 +270,7 @@ export function useSuperAdminStats() {
       }, 0)
 
       setData({
-        totalOrganizations: orgsResult.count || 0,
+        totalOrganizations: restaurantsResult.count || 0,
         totalRestaurants: restaurantsResult.count || 0,
         activeSubscriptions: activeCount,
         trialSubscriptions: trialCount,
@@ -313,7 +312,7 @@ export function useTenants(options: UseTenantOptions = {}) {
       setError(null)
 
       let query = supabase
-        .from('organizations')
+        .from('restaurants')
         .select(`
           *,
           subscriptions (
@@ -567,7 +566,7 @@ export function useCreateTenant() {
       setError(null)
 
       const { data: org, error: insertError } = await supabase
-        .from('organizations')
+        .from('restaurants')
         .insert({
           name: data.name,
           slug: data.name.toLowerCase().replace(/\s+/g, '-'),
@@ -609,7 +608,7 @@ export function useUpdateTenant() {
       setError(null)
 
       const { error: updateError } = await supabase
-        .from('organizations')
+        .from('restaurants')
         .update({
           name: params.data.name,
           settings: params.data.settings,
@@ -641,7 +640,7 @@ export function useSuspendTenant() {
       setError(null)
 
       const { error: updateError } = await supabase
-        .from('organizations')
+        .from('restaurants')
         .update({
           status: 'suspended',
           updated_at: new Date().toISOString(),
@@ -672,7 +671,7 @@ export function useDeleteTenant() {
       setError(null)
 
       const { error: deleteError } = await supabase
-        .from('organizations')
+        .from('restaurants')
         .delete()
         .eq('id', id)
 
