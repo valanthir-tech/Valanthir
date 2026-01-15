@@ -3,8 +3,8 @@
  * All route paths are defined here to avoid hardcoding throughout the app
  */
 
-// Base path configuration - can be changed via environment variable
-export const BASE_PATH = import.meta.env.VITE_APP_BASE_PATH || '/dinedex'
+// Base path configuration - Use root path when deployed on dinedex.valanthir.com subdomain
+export const BASE_PATH = import.meta.env.VITE_APP_BASE_PATH || ''
 
 // Helper function to create full paths
 const route = (path: string) => `${BASE_PATH}${path}`

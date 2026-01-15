@@ -247,8 +247,13 @@ const ProductsSection = () => {
                   <button
                     onClick={() => {
                       if (product.available) {
-                        window.scrollTo(0, 0);
-                        navigate(product.link);
+                        // Redirect to dinedex subdomain
+                        if (product.id === 'dinedex') {
+                          window.location.href = 'https://dinedex.valanthir.com';
+                        } else {
+                          window.scrollTo(0, 0);
+                          navigate(product.link);
+                        }
                       }
                     }}
                     disabled={!product.available}

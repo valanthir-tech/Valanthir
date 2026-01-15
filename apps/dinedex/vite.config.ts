@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react-swc'
 import path from 'path'
 
 export default defineConfig({
+  base: '/',  // Use root path when deployed on dinedex.valanthir.com
   plugins: [react()],
   envDir: '../../',  // Load .env from monorepo root
   resolve: {
