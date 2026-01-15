@@ -224,11 +224,6 @@ Deno.serve(async (req) => {
       response.email_error = emailError
     }
 
-    // In development, return OTP code for testing
-    if (ENVIRONMENT === 'development' || ENVIRONMENT === 'dev') {
-      response.otp_code = otpCode
-    }
-
     return new Response(
       JSON.stringify(response),
       { 
