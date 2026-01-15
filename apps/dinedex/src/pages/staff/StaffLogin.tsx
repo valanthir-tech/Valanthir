@@ -62,18 +62,18 @@ export default function StaffLogin() {
         }
         error?: string
       }
-      
+
       const data = rawData as unknown as StaffLoginResult
 
       if (data?.success && data.staff && data.token) {
         // Store JWT token instead of plain staff_id (more secure - cryptographically signed)
         localStorage.setItem('staff_token', data.token)
         localStorage.setItem('staff_restaurant_id', data.staff.restaurant_id || '')
-        
+
         // Token has built-in expiry, but keep client-side check for UX
         const expiresAt = Date.now() + (8 * 60 * 60 * 1000) // 8 hours
         localStorage.setItem('staff_session_expires', expiresAt.toString())
-        
+
         // Store staff data in session storage for the app to use
         sessionStorage.setItem('staff_data', JSON.stringify({
           staff_id: data.staff.id,
@@ -88,12 +88,12 @@ export default function StaffLogin() {
         // Show success message
         setSuccess(true)
         toast.success('Success', `Welcome back, ${data.staff.display_name || 'Staff'}!`)
-        
+
         // Redirect immediately - use window.location.href for full page reload
         // This ensures StaffProtectedRoute can read localStorage on page load
         // Small delay to ensure localStorage is persisted
         setTimeout(() => {
-          window.location.href = '/dinedex/staff-portal'
+          window.location.href = '/staff-portal'
         }, 500)
       } else {
         setError(data?.error || 'Invalid email or PIN')
@@ -119,7 +119,7 @@ export default function StaffLogin() {
       <div className="bg-white/80 backdrop-blur-sm rounded-3xl border border-gray-100 shadow-xl shadow-gray-200/50 w-full max-w-md p-8 sm:p-10 relative z-10">
         {/* Header */}
         <div className="mb-8">
-          <Link to="/dinedex" className="inline-flex items-center gap-2 mb-6">
+          <Link to="/" className="inline-flex items-center gap-2 mb-6">
             <img src="/DineDex.png" alt="DineDex" className="w-10 h-10 rounded-xl" />
             <span className="text-xl font-light text-gray-900">
               Dine<span className="text-orange-500 font-medium">Dex</span>
@@ -212,7 +212,7 @@ export default function StaffLogin() {
         <div className="mt-8 pt-6 border-t border-gray-100 text-center space-y-3">
           <p className="text-sm text-gray-600">
             Not a staff member?{' '}
-            <Link to="/dinedex/login" className="text-orange-500 hover:text-orange-600 font-medium transition-colors">
+            <Link to="/login" className="text-orange-500 hover:text-orange-600 font-medium transition-colors">
               Owner Login
             </Link>
           </p>

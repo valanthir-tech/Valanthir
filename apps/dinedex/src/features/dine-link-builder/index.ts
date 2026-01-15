@@ -6,8 +6,8 @@
 // single-page website with a Bento Grid layout.
 //
 // Usage:
-//   Admin Builder: /dinedex/services/website-builder?restaurant=<id>
-//   Public Website: /dinedex/r/<slug>
+//   Admin Builder: /services/website-builder?restaurant=<id>
+//   Public Website: /r/<slug>
 //
 // Features:
 //   - Drag-and-drop block placement (15 block types)
@@ -36,10 +36,10 @@ export {
   // Core Layout
   BentoGrid,
   BentoCell,
-  
+
   // Block Renderer
   BlockRenderer,
-  
+
   // Block Components
   LogoBlock,
   HeroBlock,
@@ -56,13 +56,13 @@ export {
   SpecialsBlock,
   VideoBlock,
   CustomBlock,
-  
+
   // Admin Components
   DineLinkBuilder,
   DineLinkPreview,
   BlockEditor,
   ThemeCustomizer,
-  
+
   // Public Components
   DineLinkPublicPage,
 } from './components'

@@ -18,12 +18,12 @@ const CustomerCheckout = () => {
   const navigate = useNavigate()
   const toast = useToast()
   const [searchParams] = useSearchParams()
-  
+
   const tableNumber = searchParams.get('tableNo') || 'N/A'
   const tableId = searchParams.get('table') || ''
-  
+
   const { cart = [], total = 0 } = location.state as { cart: CartItem[], total: number } || {}
-  
+
   const [customerName, setCustomerName] = useState('')
   const [customerPhone, setCustomerPhone] = useState('')
   const [specialRequests, setSpecialRequests] = useState('')
@@ -34,25 +34,25 @@ const CustomerCheckout = () => {
   const [isOccupiedTable, setIsOccupiedTable] = useState(false)
 
   // Use the public ordering hook - creates real orders in database
-  const { 
-    createQROrder, 
+  const {
+    createQROrder,
     getActiveSession,
     getTableInfo,
-    isLoading: orderLoading, 
-    error: orderError 
+    isLoading: orderLoading,
+    error: orderError
   } = usePublicOrdering({ tableId })
 
   // Check for active session on mount (to show message if table is occupied)
   useEffect(() => {
     const checkSession = async () => {
       if (!tableId) return
-      
+
       const tableInfo = await getTableInfo()
       if (tableInfo?.status === 'occupied') {
         setIsOccupiedTable(true)
       }
     }
-    
+
     checkSession()
   }, [tableId, getActiveSession, getTableInfo])
 
@@ -66,9 +66,9 @@ const CustomerCheckout = () => {
       toast.error('Error', 'Table information is missing')
       return
     }
-    
+
     setIsSubmitting(true)
-    
+
     try {
       // Create real order in database
       const result = await createQROrder(
@@ -79,7 +79,7 @@ const CustomerCheckout = () => {
         },
         specialRequests || undefined
       )
-      
+
       if (result.success) {
         setOrderId(result.orderId || '')
         setOrderNumber(result.orderNumber || '')
@@ -128,10 +128,10 @@ const CustomerCheckout = () => {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          
+
           <h1 className="text-2xl font-black text-gray-900 mb-2">Order Placed!</h1>
           <p className="text-gray-600 mb-6">Your order has been sent to the restaurant</p>
-          
+
           {/* Order Details Card */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 mb-6 text-left">
             <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-100">
@@ -144,7 +144,7 @@ const CustomerCheckout = () => {
                 <p className="font-bold text-orange-600 text-lg">{tableNumber}</p>
               </div>
             </div>
-            
+
             {/* Items */}
             <div className="space-y-2 mb-4">
               {cart.map(item => (
@@ -154,13 +154,13 @@ const CustomerCheckout = () => {
                 </div>
               ))}
             </div>
-            
+
             <div className="flex justify-between font-bold text-lg pt-4 border-t border-gray-100">
               <span>Total</span>
               <span className="text-orange-600">Rs. {total.toLocaleString()}</span>
             </div>
           </div>
-          
+
           {/* Status */}
           <div className="bg-orange-50 rounded-2xl p-4 mb-6">
             <div className="flex items-center gap-3">
@@ -195,15 +195,15 @@ const CustomerCheckout = () => {
               </div>
             </div>
           </div>
-          
+
           <button
-            onClick={() => navigate(`/dinedex/customer/menu?table=${tableId}&tableNo=${tableNumber}`)}
+            onClick={() => navigate(`/customer/menu?table=${tableId}&tableNo=${tableNumber}`)}
             className="w-full py-4 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-2xl font-bold shadow-xl shadow-orange-500/30 active:scale-[0.98] transition-transform touch-manipulation"
           >
             Order More Items
           </button>
         </div>
-        
+
         <style>{`
           @keyframes bounce-once {
             0%, 100% { transform: scale(1); }
@@ -252,7 +252,7 @@ const CustomerCheckout = () => {
               <div className="flex-1">
                 <p className="font-semibold text-red-800">Order Failed</p>
                 <p className="text-sm text-red-600 mt-0.5">{orderError}</p>
-                <button 
+                <button
                   onClick={() => window.location.reload()}
                   className="mt-2 text-sm text-red-700 underline"
                 >
@@ -275,7 +275,7 @@ const CustomerCheckout = () => {
               <div className="flex-1">
                 <p className="font-semibold text-green-800">Adding to Your Session</p>
                 <p className="text-sm text-green-600 mt-0.5">
-                  This order will be added to your current dining session at Table {tableNumber}. 
+                  This order will be added to your current dining session at Table {tableNumber}.
                   All items will be combined on your final bill.
                 </p>
               </div>
@@ -306,7 +306,7 @@ const CustomerCheckout = () => {
               </div>
             ))}
           </div>
-          
+
           {/* Totals */}
           <div className="p-4 bg-gray-50 border-t border-gray-100 space-y-2">
             <div className="flex justify-between text-sm">

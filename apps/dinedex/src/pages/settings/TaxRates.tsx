@@ -28,15 +28,15 @@ const TaxRates = () => {
   const toast = useToast()
   const { currentRestaurant, refreshRestaurant } = useSupabaseAuth()
   const { updateRestaurant, isLoading } = useRestaurant({ restaurantId: currentRestaurant?.id || '' })
-  
+
   const [searchQuery, setSearchQuery] = useState('')
   const [showAddTax, setShowAddTax] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
-  
+
   // Load settings from restaurant.settings JSON
   const settings = (currentRestaurant?.settings as Record<string, unknown>) || {}
   const taxSettings = settings.tax_settings as TaxSettings | undefined
-  
+
   const [priceRelation, setPriceRelation] = useState<'inclusive' | 'exclusive'>(taxSettings?.priceRelation || 'inclusive')
   const [restaurantDetails, setRestaurantDetails] = useState({
     legalName: taxSettings?.legalName || currentRestaurant?.name || '',
@@ -48,13 +48,13 @@ const TaxRates = () => {
 
   const [taxes, setTaxes] = useState<Tax[]>(taxSettings?.taxes || [])
   const [newTax, setNewTax] = useState({ name: '', rate: 0 })
-  
+
   // Update state when restaurant data loads
   useEffect(() => {
     if (currentRestaurant) {
       const settings = (currentRestaurant.settings as Record<string, unknown>) || {}
       const taxSettings = settings.tax_settings as TaxSettings | undefined
-      
+
       setPriceRelation(taxSettings?.priceRelation || 'inclusive')
       setRestaurantDetails({
         legalName: taxSettings?.legalName || currentRestaurant.name || '',
@@ -82,8 +82,8 @@ const TaxRates = () => {
   }
 
   const toggleTaxStatus = (id: string) => {
-    setTaxes(taxes.map(tax => 
-      tax.id === id 
+    setTaxes(taxes.map(tax =>
+      tax.id === id
         ? { ...tax, status: tax.status === 'active' ? 'inactive' : 'active' as 'active' | 'inactive' }
         : tax
     ))
@@ -108,7 +108,7 @@ const TaxRates = () => {
         address: restaurantDetails.address,
         invoiceType: restaurantDetails.invoiceType
       }
-      
+
       const existingSettings = (currentRestaurant?.settings as Record<string, unknown>) || {}
       const result = await updateRestaurant({
         settings: JSON.parse(JSON.stringify({
@@ -116,7 +116,7 @@ const TaxRates = () => {
           tax_settings: taxSettingsData
         }))
       })
-      
+
       if (result) {
         toast.success('Settings Saved', 'Tax settings have been updated successfully')
         await refreshRestaurant()
@@ -144,7 +144,7 @@ const TaxRates = () => {
         <PageHeader
           title="Tax & Rates"
           subtitle="Configure tax settings and rates for your restaurant"
-          backLink="/dinedex/settings"
+          backLink="/settings"
         >
           <ActionButton
             variant="primary"
@@ -197,7 +197,7 @@ const TaxRates = () => {
                 </div>
                 Restaurant Tax Details
               </h2>
-              
+
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Legal Name</label>
@@ -262,20 +262,18 @@ const TaxRates = () => {
                 </div>
                 Price and Tax Relation
               </h2>
-              
+
               <div className="grid md:grid-cols-2 gap-4">
                 <button
                   onClick={() => setPriceRelation('inclusive')}
-                  className={`p-5 rounded-xl border-2 text-left transition-all ${
-                    priceRelation === 'inclusive'
+                  className={`p-5 rounded-xl border-2 text-left transition-all ${priceRelation === 'inclusive'
                       ? 'border-orange-500 bg-orange-50'
                       : 'border-gray-200 bg-white hover:border-gray-300'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-start gap-3">
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 ${
-                      priceRelation === 'inclusive' ? 'border-orange-500' : 'border-gray-300'
-                    }`}>
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 ${priceRelation === 'inclusive' ? 'border-orange-500' : 'border-gray-300'
+                      }`}>
                       {priceRelation === 'inclusive' && <div className="w-2.5 h-2.5 rounded-full bg-orange-500"></div>}
                     </div>
                     <div>
@@ -287,16 +285,14 @@ const TaxRates = () => {
 
                 <button
                   onClick={() => setPriceRelation('exclusive')}
-                  className={`p-5 rounded-xl border-2 text-left transition-all ${
-                    priceRelation === 'exclusive'
+                  className={`p-5 rounded-xl border-2 text-left transition-all ${priceRelation === 'exclusive'
                       ? 'border-orange-500 bg-orange-50'
                       : 'border-gray-200 bg-white hover:border-gray-300'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-start gap-3">
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 ${
-                      priceRelation === 'exclusive' ? 'border-orange-500' : 'border-gray-300'
-                    }`}>
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center mt-0.5 ${priceRelation === 'exclusive' ? 'border-orange-500' : 'border-gray-300'
+                      }`}>
                       {priceRelation === 'exclusive' && <div className="w-2.5 h-2.5 rounded-full bg-orange-500"></div>}
                     </div>
                     <div>
@@ -336,11 +332,10 @@ const TaxRates = () => {
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
-                        <div className={`w-14 h-14 rounded-xl flex items-center justify-center ${
-                          tax.status === 'active' 
-                            ? 'bg-gradient-to-br from-orange-500 to-red-600' 
+                        <div className={`w-14 h-14 rounded-xl flex items-center justify-center ${tax.status === 'active'
+                            ? 'bg-gradient-to-br from-orange-500 to-red-600'
                             : 'bg-gray-200'
-                        }`}>
+                          }`}>
                           <span className={`text-xl font-bold ${tax.status === 'active' ? 'text-white' : 'text-gray-500'}`}>
                             {tax.rate}%
                           </span>
@@ -354,11 +349,10 @@ const TaxRates = () => {
                       <div className="flex items-center gap-3">
                         <button
                           onClick={() => toggleTaxStatus(tax.id)}
-                          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
-                            tax.status === 'active'
+                          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${tax.status === 'active'
                               ? 'bg-green-100 text-green-700 hover:bg-green-200'
                               : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                          }`}
+                            }`}
                         >
                           {tax.status === 'active' ? 'Active' : 'Inactive'}
                         </button>
@@ -421,10 +415,10 @@ const TaxRates = () => {
               </div>
             </div>
 
-            <ActionButton 
-              variant="primary" 
-              size="lg" 
-              fullWidth 
+            <ActionButton
+              variant="primary"
+              size="lg"
+              fullWidth
               onClick={handleSaveSettings}
               disabled={isSaving}
             >

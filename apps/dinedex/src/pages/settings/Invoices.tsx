@@ -41,7 +41,7 @@ const Invoices = () => {
   const filteredInvoices = useMemo(() => {
     if (!searchQuery) return invoices
     const query = searchQuery.toLowerCase()
-    return invoices.filter(inv => 
+    return invoices.filter(inv =>
       inv.invoice_number.toLowerCase().includes(query) ||
       inv.customer_name?.toLowerCase().includes(query) ||
       inv.order_id.toLowerCase().includes(query)
@@ -104,7 +104,7 @@ const Invoices = () => {
         <PageHeader
           title="Invoices"
           subtitle="View and download all generated invoices"
-          backLink="/dinedex/settings"
+          backLink="/settings"
         />
 
         {/* Filters */}
@@ -213,11 +213,10 @@ const Invoices = () => {
                           )}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`px-2 py-1 text-xs font-medium rounded-full ${
-                            invoice.payment_status === 'paid' 
-                              ? 'bg-green-100 text-green-800' 
+                          <span className={`px-2 py-1 text-xs font-medium rounded-full ${invoice.payment_status === 'paid'
+                              ? 'bg-green-100 text-green-800'
                               : 'bg-yellow-100 text-yellow-800'
-                          }`}>
+                            }`}>
                             {invoice.payment_status.toUpperCase()}
                           </span>
                         </td>

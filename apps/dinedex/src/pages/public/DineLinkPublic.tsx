@@ -293,28 +293,28 @@ export default function DineLinkPublic() {
   const buttonStyle = dineLinkSettings.appearance?.buttonStyle || 'rounded';
   const restaurantSettings = restaurant.settings || {};
   const enabledServices = dineLinkSettings.services || {};
-  
+
   const serviceButtons = [
     {
       id: 'reservation',
       label: 'Book a Table',
       icon: CalendarIcon,
       enabled: enabledServices.reservation || enabledServices.reservations || enabledServices.dineIn,
-      url: `/dinedex/customer/entry?restaurant=${restaurant.id}&type=reservation`,
+      url: `/customer/entry?restaurant=${restaurant.id}&type=reservation`,
     },
     {
       id: 'menu',
       label: 'View Menu',
       icon: MenuIcon,
       enabled: enabledServices.menu || enabledServices.shareMenu,
-      url: `/dinedex/customer/menu?restaurant=${restaurant.id}`,
+      url: `/customer/menu?restaurant=${restaurant.id}`,
     },
     {
       id: 'order',
       label: 'Order Online',
       icon: ShoppingBagIcon,
       enabled: enabledServices.orders || enabledServices.takeaway || enabledServices.delivery,
-      url: `/dinedex/customer/entry?restaurant=${restaurant.id}&type=order`,
+      url: `/customer/entry?restaurant=${restaurant.id}&type=order`,
     },
     {
       id: 'review',
@@ -329,8 +329,8 @@ export default function DineLinkPublic() {
   const usefulLinks = (dineLinkSettings.usefulLinks || []).filter(link => link.enabled && link.url);
 
   const socialLinks = {
-    facebook: isValidSocialUrl(restaurantSettings.facebook as string | undefined) 
-      ? formatUrl(restaurantSettings.facebook as string) 
+    facebook: isValidSocialUrl(restaurantSettings.facebook as string | undefined)
+      ? formatUrl(restaurantSettings.facebook as string)
       : null,
     instagram: isValidSocialUrl(restaurantSettings.instagram as string | undefined)
       ? formatUrl(restaurantSettings.instagram as string)
@@ -484,8 +484,8 @@ export default function DineLinkPublic() {
                   <div className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 flex-shrink-0">
                     <PhoneIcon />
                   </div>
-                  <a 
-                    href={`tel:${restaurant.phone.replace(/\s/g, '')}`} 
+                  <a
+                    href={`tel:${restaurant.phone.replace(/\s/g, '')}`}
                     className="hover:text-orange-600 transition-colors font-medium"
                   >
                     {restaurant.phone}
@@ -497,8 +497,8 @@ export default function DineLinkPublic() {
                   <div className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 flex-shrink-0">
                     <MailIcon />
                   </div>
-                  <a 
-                    href={`mailto:${restaurant.email}`} 
+                  <a
+                    href={`mailto:${restaurant.email}`}
                     className="hover:text-orange-600 transition-colors font-medium break-all"
                   >
                     {restaurant.email}
@@ -543,7 +543,7 @@ export default function DineLinkPublic() {
               const isExternal = 'external' in button && button.external;
               const commonClassName = `flex items-center justify-between w-full px-6 py-4 md:py-5 ${getButtonClasses()} text-white font-semibold transition-all hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] shadow-lg group`;
               const commonStyle = { backgroundColor: primaryColor };
-              
+
               const buttonContent = (
                 <>
                   <div className="flex items-center gap-3 md:gap-4">
@@ -553,7 +553,7 @@ export default function DineLinkPublic() {
                   <ChevronRightIcon className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </>
               );
-              
+
               return isExternal ? (
                 <a
                   key={button.id}

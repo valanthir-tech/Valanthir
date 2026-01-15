@@ -42,10 +42,10 @@ interface RecentOrdersTableProps {
   viewAllLink?: string
 }
 
-export const RecentOrdersTable = ({ 
-  orders, 
+export const RecentOrdersTable = ({
+  orders,
   title = 'Recent Orders',
-  viewAllLink = '/dinedex/orders'
+  viewAllLink = '/orders'
 }: RecentOrdersTableProps) => {
   const getOrderNumber = (order: Order) => {
     return order.orderNumber || order.order_number || order.id
@@ -70,7 +70,7 @@ export const RecentOrdersTable = ({
           <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
         </div>
         <div className="flex items-center gap-3">
-          <Link 
+          <Link
             to={viewAllLink}
             className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 hover:text-gray-800 transition-colors"
           >
@@ -96,8 +96,8 @@ export const RecentOrdersTable = ({
           </thead>
           <tbody>
             {orders.map((order) => (
-              <tr 
-                key={order.id} 
+              <tr
+                key={order.id}
                 className="border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors cursor-pointer"
               >
                 <td className="py-4">

@@ -99,7 +99,7 @@ const Notifications = () => {
         <PageHeader
           title="Notification Settings"
           subtitle="Configure how you receive alerts and notifications"
-          backLink="/dinedex/settings"
+          backLink="/settings"
         >
           <ActionButton variant="outline" size="md" onClick={handleDisableAll} disabled={isSaving}>
             Disable All

@@ -63,12 +63,12 @@ const TablesSpace = () => {
   // Transform spaces for display
   const spaces = rawSpaces.map(space => ({
     ...space,
-    floor: space.floor_number === 0 
-      ? 'Ground Floor' 
-      : space.floor_number === 1 
-        ? 'First Floor' 
-        : space.floor_number === -1 
-          ? 'Rooftop' 
+    floor: space.floor_number === 0
+      ? 'Ground Floor'
+      : space.floor_number === 1
+        ? 'First Floor'
+        : space.floor_number === -1
+          ? 'Rooftop'
           : `Floor ${space.floor_number}`,
     tables: space.tables_count
   }))
@@ -111,10 +111,10 @@ const TablesSpace = () => {
     .filter(space => {
       const matchStatus = activeTab === 'all' || space.status === activeTab
       const matchFloor = activeFloor === 'all' || space.floor === activeFloor
-      const matchSearch = !searchQuery || 
+      const matchSearch = !searchQuery ||
         space.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (space.description && space.description.toLowerCase().includes(searchQuery.toLowerCase()))
-      
+
       // Capacity filter
       let matchCapacity = true
       if (capacityFilter === 'small') {
@@ -124,7 +124,7 @@ const TablesSpace = () => {
       } else if (capacityFilter === 'large') {
         matchCapacity = (space.capacity || 0) > 50
       }
-      
+
       return matchStatus && matchFloor && matchSearch && matchCapacity
     })
     .sort((a, b) => {
@@ -283,7 +283,7 @@ const TablesSpace = () => {
             iconBg="bg-gradient-to-br from-blue-500 to-indigo-600"
           />
           <StatsCard
-            icon={<svg className="w-5 h-5 md:w-6 md:h-6" fill="currentColor" viewBox="0 0 297 297"><path d="M181.115,236.463h-22.731V125.768h87.963c5.458,0,9.884-4.425,9.884-9.883V66.961c0-5.458-4.426-9.884-9.884-9.884H50.653 c-5.458,0-9.884,4.426-9.884,9.884v48.924c0,5.458,4.426,9.883,9.884,9.883h87.963v110.695h-22.731 c-5.459,0-9.884,4.426-9.884,9.884c0,5.458,4.425,9.884,9.884,9.884h65.23c5.458,0,9.884-4.426,9.884-9.884 C190.999,240.889,186.573,236.463,181.115,236.463z M60.536,76.845h175.928v29.156H60.536V76.845z"/><path d="M0,246.347c0,5.458,4.426,9.884,9.884,9.884s9.883-4.426,9.883-9.884v-55.348h61.772v55.348 c0,5.458,4.426,9.884,9.884,9.884c5.458,0,9.883-4.426,9.883-9.884V148.5c0-5.458-4.425-9.884-9.883-9.884H19.767V50.653 c0-5.458-4.425-9.884-9.883-9.884S0,45.195,0,50.653V246.347z M19.767,158.384h61.772v12.849H19.767V158.384z"/><path d="M195.693,246.347c0,5.458,4.426,9.884,9.884,9.884c5.458,0,9.884-4.426,9.884-9.884v-55.348h61.772v55.348 c0,5.458,4.425,9.884,9.883,9.884c5.458,0,9.884-4.426,9.884-9.884V50.653c0-5.458-4.426-9.884-9.884-9.884 c-5.458,0-9.883,4.426-9.883,9.884v87.963h-71.656c-5.458,0-9.884,4.426-9.884,9.884V246.347z M215.461,171.232v-12.849h61.772 v12.849H215.461z"/></svg>}
+            icon={<svg className="w-5 h-5 md:w-6 md:h-6" fill="currentColor" viewBox="0 0 297 297"><path d="M181.115,236.463h-22.731V125.768h87.963c5.458,0,9.884-4.425,9.884-9.883V66.961c0-5.458-4.426-9.884-9.884-9.884H50.653 c-5.458,0-9.884,4.426-9.884,9.884v48.924c0,5.458,4.426,9.883,9.884,9.883h87.963v110.695h-22.731 c-5.459,0-9.884,4.426-9.884,9.884c0,5.458,4.425,9.884,9.884,9.884h65.23c5.458,0,9.884-4.426,9.884-9.884 C190.999,240.889,186.573,236.463,181.115,236.463z M60.536,76.845h175.928v29.156H60.536V76.845z" /><path d="M0,246.347c0,5.458,4.426,9.884,9.884,9.884s9.883-4.426,9.883-9.884v-55.348h61.772v55.348 c0,5.458,4.426,9.884,9.884,9.884c5.458,0,9.883-4.426,9.883-9.884V148.5c0-5.458-4.425-9.884-9.883-9.884H19.767V50.653 c0-5.458-4.425-9.884-9.883-9.884S0,45.195,0,50.653V246.347z M19.767,158.384h61.772v12.849H19.767V158.384z" /><path d="M195.693,246.347c0,5.458,4.426,9.884,9.884,9.884c5.458,0,9.884-4.426,9.884-9.884v-55.348h61.772v55.348 c0,5.458,4.425,9.884,9.883,9.884c5.458,0,9.884-4.426,9.884-9.884V50.653c0-5.458-4.426-9.884-9.884-9.884 c-5.458,0-9.883,4.426-9.883,9.884v87.963h-71.656c-5.458,0-9.884,4.426-9.884,9.884V246.347z M215.461,171.232v-12.849h61.772 v12.849H215.461z" /></svg>}
             label="Total Tables"
             value={isLoading ? '...' : stats.totalTables}
             iconBg="bg-gradient-to-br from-purple-500 to-pink-600"
@@ -337,11 +337,10 @@ const TablesSpace = () => {
                   <button
                     key={option.id}
                     onClick={() => setCapacityFilter(option.id as typeof capacityFilter)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                      capacityFilter === option.id
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${capacityFilter === option.id
                         ? 'bg-orange-500 text-white'
                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                    }`}
+                      }`}
                   >
                     {option.label}
                   </button>
@@ -364,9 +363,8 @@ const TablesSpace = () => {
               </select>
               <button
                 onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-                className={`p-2 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors ${
-                  sortOrder === 'desc' ? 'bg-orange-50 border-orange-200' : ''
-                }`}
+                className={`p-2 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors ${sortOrder === 'desc' ? 'bg-orange-50 border-orange-200' : ''
+                  }`}
                 title={sortOrder === 'asc' ? 'Ascending' : 'Descending'}
               >
                 <svg className={`w-4 h-4 text-gray-600 transition-transform ${sortOrder === 'desc' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -432,11 +430,10 @@ const TablesSpace = () => {
             <button
               key={floor.id}
               onClick={() => setActiveFloor(floor.id)}
-              className={`px-4 py-2 rounded-xl font-medium text-sm transition-all ${
-                activeFloor === floor.id
+              className={`px-4 py-2 rounded-xl font-medium text-sm transition-all ${activeFloor === floor.id
                   ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-md'
                   : 'bg-white text-gray-600 border border-gray-200 hover:border-orange-300 hover:text-orange-600'
-              }`}
+                }`}
             >
               {floor.label}
             </button>
@@ -491,7 +488,7 @@ const TablesSpace = () => {
                     </div>
                     <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 text-center">
                       <div className="flex items-center justify-center gap-2 mb-1">
-                        <svg className="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 297 297"><path d="M181.115,236.463h-22.731V125.768h87.963c5.458,0,9.884-4.425,9.884-9.883V66.961c0-5.458-4.426-9.884-9.884-9.884H50.653 c-5.458,0-9.884,4.426-9.884,9.884v48.924c0,5.458,4.426,9.883,9.884,9.883h87.963v110.695h-22.731 c-5.459,0-9.884,4.426-9.884,9.884c0,5.458,4.425,9.884,9.884,9.884h65.23c5.458,0,9.884-4.426,9.884-9.884 C190.999,240.889,186.573,236.463,181.115,236.463z M60.536,76.845h175.928v29.156H60.536V76.845z"/><path d="M0,246.347c0,5.458,4.426,9.884,9.884,9.884s9.883-4.426,9.883-9.884v-55.348h61.772v55.348 c0,5.458,4.426,9.884,9.884,9.884c5.458,0,9.883-4.426,9.883-9.884V148.5c0-5.458-4.425-9.884-9.883-9.884H19.767V50.653 c0-5.458-4.425-9.884-9.883-9.884S0,45.195,0,50.653V246.347z M19.767,158.384h61.772v12.849H19.767V158.384z"/><path d="M195.693,246.347c0,5.458,4.426,9.884,9.884,9.884c5.458,0,9.884-4.426,9.884-9.884v-55.348h61.772v55.348 c0,5.458,4.425,9.884,9.883,9.884c5.458,0,9.884-4.426,9.884-9.884V50.653c0-5.458-4.426-9.884-9.884-9.884 c-5.458,0-9.883,4.426-9.883,9.884v87.963h-71.656c-5.458,0-9.884,4.426-9.884,9.884V246.347z M215.461,171.232v-12.849h61.772 v12.849H215.461z"/></svg>
+                        <svg className="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 297 297"><path d="M181.115,236.463h-22.731V125.768h87.963c5.458,0,9.884-4.425,9.884-9.883V66.961c0-5.458-4.426-9.884-9.884-9.884H50.653 c-5.458,0-9.884,4.426-9.884,9.884v48.924c0,5.458,4.426,9.883,9.884,9.883h87.963v110.695h-22.731 c-5.459,0-9.884,4.426-9.884,9.884c0,5.458,4.425,9.884,9.884,9.884h65.23c5.458,0,9.884-4.426,9.884-9.884 C190.999,240.889,186.573,236.463,181.115,236.463z M60.536,76.845h175.928v29.156H60.536V76.845z" /><path d="M0,246.347c0,5.458,4.426,9.884,9.884,9.884s9.883-4.426,9.883-9.884v-55.348h61.772v55.348 c0,5.458,4.426,9.884,9.884,9.884c5.458,0,9.883-4.426,9.883-9.884V148.5c0-5.458-4.425-9.884-9.883-9.884H19.767V50.653 c0-5.458-4.425-9.884-9.883-9.884S0,45.195,0,50.653V246.347z M19.767,158.384h61.772v12.849H19.767V158.384z" /><path d="M195.693,246.347c0,5.458,4.426,9.884,9.884,9.884c5.458,0,9.884-4.426,9.884-9.884v-55.348h61.772v55.348 c0,5.458,4.425,9.884,9.883,9.884c5.458,0,9.884-4.426,9.884-9.884V50.653c0-5.458-4.426-9.884-9.884-9.884 c-5.458,0-9.883,4.426-9.883,9.884v87.963h-71.656c-5.458,0-9.884,4.426-9.884,9.884V246.347z M215.461,171.232v-12.849h61.772 v12.849H215.461z" /></svg>
                         <span className="text-xs font-medium text-gray-600">Tables</span>
                       </div>
                       <p className="text-2xl font-bold text-blue-600">{space.tables_count}</p>
@@ -513,18 +510,18 @@ const TablesSpace = () => {
                   {/* Actions */}
                   <div className="grid grid-cols-4 gap-2 pt-3 border-t border-gray-100">
                     <ActionButton variant="primary" size="sm" fullWidth onClick={() => openEditModal(space)}>Edit</ActionButton>
-                    <ActionButton 
-                      variant="outline" 
-                      size="sm" 
-                      fullWidth 
-                      onClick={() => navigate(`/dinedex/tables?space=${space.id}`)}
+                    <ActionButton
+                      variant="outline"
+                      size="sm"
+                      fullWidth
+                      onClick={() => navigate(`/tables?space=${space.id}`)}
                     >
                       Tables
                     </ActionButton>
-                    <ActionButton 
-                      variant="outline" 
-                      size="sm" 
-                      fullWidth 
+                    <ActionButton
+                      variant="outline"
+                      size="sm"
+                      fullWidth
                       onClick={() => {
                         setSelectedSpaceForQR(space)
                         setShowQRModal(true)
@@ -534,10 +531,10 @@ const TablesSpace = () => {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                       </svg>
                     </ActionButton>
-                    <ActionButton 
-                      variant="danger" 
-                      size="sm" 
-                      fullWidth 
+                    <ActionButton
+                      variant="danger"
+                      size="sm"
+                      fullWidth
                       onClick={() => handleDeleteSpace(space.id)}
                     >
                       Delete
@@ -570,9 +567,9 @@ const TablesSpace = () => {
               <div className="p-5 space-y-4">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Space Name *</label>
-                  <input 
-                    type="text" 
-                    placeholder="e.g., VIP Lounge" 
+                  <input
+                    type="text"
+                    placeholder="e.g., VIP Lounge"
                     className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                     value={formData.name}
                     onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
@@ -580,9 +577,9 @@ const TablesSpace = () => {
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Description</label>
-                  <textarea 
-                    placeholder="Brief description of the space..." 
-                    rows={2} 
+                  <textarea
+                    placeholder="Brief description of the space..."
+                    rows={2}
                     className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 resize-none"
                     value={formData.description}
                     onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
@@ -591,9 +588,9 @@ const TablesSpace = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Capacity</label>
-                    <input 
-                      type="number" 
-                      placeholder="0" 
+                    <input
+                      type="number"
+                      placeholder="0"
                       className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                       value={formData.capacity || ''}
                       onChange={(e) => setFormData(prev => ({ ...prev, capacity: parseInt(e.target.value) || 0 }))}
@@ -615,9 +612,9 @@ const TablesSpace = () => {
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Features</label>
-                  <input 
-                    type="text" 
-                    placeholder="AC, WiFi, TV (comma separated)" 
+                  <input
+                    type="text"
+                    placeholder="AC, WiFi, TV (comma separated)"
                     className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                     value={formData.features}
                     onChange={(e) => setFormData(prev => ({ ...prev, features: e.target.value }))}
@@ -626,10 +623,10 @@ const TablesSpace = () => {
               </div>
 
               <div className="p-5 border-t border-gray-100 flex gap-3">
-                <ActionButton 
-                  variant="primary" 
-                  size="lg" 
-                  fullWidth 
+                <ActionButton
+                  variant="primary"
+                  size="lg"
+                  fullWidth
                   onClick={handleCreateSpace}
                   disabled={isSubmitting || !formData.name}
                 >
@@ -655,9 +652,9 @@ const TablesSpace = () => {
               <div className="p-5 space-y-4">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Space Name *</label>
-                  <input 
-                    type="text" 
-                    placeholder="e.g., VIP Lounge" 
+                  <input
+                    type="text"
+                    placeholder="e.g., VIP Lounge"
                     className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                     value={formData.name}
                     onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
@@ -665,9 +662,9 @@ const TablesSpace = () => {
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Description</label>
-                  <textarea 
-                    placeholder="Brief description of the space..." 
-                    rows={2} 
+                  <textarea
+                    placeholder="Brief description of the space..."
+                    rows={2}
                     className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 resize-none"
                     value={formData.description}
                     onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
@@ -676,9 +673,9 @@ const TablesSpace = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Capacity</label>
-                    <input 
-                      type="number" 
-                      placeholder="0" 
+                    <input
+                      type="number"
+                      placeholder="0"
                       className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                       value={formData.capacity || ''}
                       onChange={(e) => setFormData(prev => ({ ...prev, capacity: parseInt(e.target.value) || 0 }))}
@@ -700,9 +697,9 @@ const TablesSpace = () => {
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Features</label>
-                  <input 
-                    type="text" 
-                    placeholder="AC, WiFi, TV (comma separated)" 
+                  <input
+                    type="text"
+                    placeholder="AC, WiFi, TV (comma separated)"
                     className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                     value={formData.features}
                     onChange={(e) => setFormData(prev => ({ ...prev, features: e.target.value }))}
@@ -711,10 +708,10 @@ const TablesSpace = () => {
               </div>
 
               <div className="p-5 border-t border-gray-100 flex gap-3">
-                <ActionButton 
-                  variant="primary" 
-                  size="lg" 
-                  fullWidth 
+                <ActionButton
+                  variant="primary"
+                  size="lg"
+                  fullWidth
                   onClick={handleUpdateSpace}
                   disabled={isSubmitting || !formData.name}
                 >
@@ -732,8 +729,8 @@ const TablesSpace = () => {
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md">
               <div className="p-5 border-b border-gray-100 flex items-center justify-between">
                 <h2 className="text-xl font-bold text-gray-900">QR Menu Access</h2>
-                <button 
-                  onClick={() => { setShowQRModal(false); setSelectedSpaceForQR(null); }} 
+                <button
+                  onClick={() => { setShowQRModal(false); setSelectedSpaceForQR(null); }}
                   className="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
                 >
                   <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -769,15 +766,15 @@ const TablesSpace = () => {
                 <div className="bg-gray-50 rounded-xl p-4">
                   <label className="block text-sm font-medium text-gray-600 mb-2">Customer Menu Link</label>
                   <div className="flex items-center gap-2">
-                    <input 
-                      type="text" 
-                      readOnly 
-                      value={`${window.location.origin}/dinedex/customer/entry?space=${selectedSpaceForQR.id}&spaceName=${encodeURIComponent(selectedSpaceForQR.name)}`}
+                    <input
+                      type="text"
+                      readOnly
+                      value={`${window.location.origin}/customer/entry?space=${selectedSpaceForQR.id}&spaceName=${encodeURIComponent(selectedSpaceForQR.name)}`}
                       className="flex-1 px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-700 truncate"
                     />
-                    <button 
+                    <button
                       onClick={() => {
-                        const link = `${window.location.origin}/dinedex/customer/entry?space=${selectedSpaceForQR.id}&spaceName=${encodeURIComponent(selectedSpaceForQR.name)}`
+                        const link = `${window.location.origin}/customer/entry?space=${selectedSpaceForQR.id}&spaceName=${encodeURIComponent(selectedSpaceForQR.name)}`
                         navigator.clipboard.writeText(link)
                         success('Link copied to clipboard!')
                       }}
@@ -797,10 +794,10 @@ const TablesSpace = () => {
               </div>
 
               <div className="p-5 border-t border-gray-100">
-                <ActionButton 
-                  variant="outline" 
-                  size="lg" 
-                  fullWidth 
+                <ActionButton
+                  variant="outline"
+                  size="lg"
+                  fullWidth
                   onClick={() => { setShowQRModal(false); setSelectedSpaceForQR(null); }}
                 >
                   Close

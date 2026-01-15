@@ -29,7 +29,7 @@ export default function StaffInviteModal({
   const toast = useToast()
   const { createInvitation } = useStaffInvitations(restaurantId)
   const { roles, fetchRoles } = useStaff({ restaurantId })
-  
+
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -39,7 +39,7 @@ export default function StaffInviteModal({
     employment_type: 'full_time' as 'full_time' | 'part_time' | 'contract',
     hourly_rate: ''
   })
-  
+
   // Fetch roles when modal opens
   useEffect(() => {
     if (isOpen) {
@@ -52,7 +52,7 @@ export default function StaffInviteModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     if (!formData.name.trim()) {
       toast.error('Please enter staff name')
       return
@@ -70,7 +70,7 @@ export default function StaffInviteModal({
     }
 
     setIsSubmitting(true)
-    
+
     try {
       if (useRealData) {
         const result = await createInvitation({
@@ -81,13 +81,13 @@ export default function StaffInviteModal({
           suggestedEmploymentType: formData.employment_type || undefined,
           suggestedHourlyRate: formData.hourly_rate ? parseFloat(formData.hourly_rate) : undefined
         })
-        
+
         if (result?.data?.token) {
           const origin = window.location.origin
           const selectedRole = roles.find(role => role.id === formData.role_id)
           const roleParam = selectedRole ? `&role=${encodeURIComponent(selectedRole.name)}` : ''
           const restaurantParam = `&r=${encodeURIComponent(restaurantName)}`
-          const inviteUrl = `${origin}/dinedex/join?token=${result.data.token}${restaurantParam}${roleParam}`
+          const inviteUrl = `${origin}/join?token=${result.data.token}${restaurantParam}${roleParam}`
           setGeneratedLink(inviteUrl)
           toast.success('Invitation created successfully!')
         }
@@ -95,7 +95,7 @@ export default function StaffInviteModal({
         // Demo mode
         const demoToken = Math.random().toString(36).substring(2, 15)
         const origin = window.location.origin
-        const demoUrl = `${origin}/dinedex/join?token=${demoToken}&r=${encodeURIComponent(restaurantName)}`
+        const demoUrl = `${origin}/join?token=${demoToken}&r=${encodeURIComponent(restaurantName)}`
         setGeneratedLink(demoUrl)
         toast.success('Demo invitation link generated!')
       }
@@ -117,10 +117,10 @@ export default function StaffInviteModal({
   }
 
   const handleClose = () => {
-    setFormData({ 
-      name: '', 
-      phone: '', 
-      email: '', 
+    setFormData({
+      name: '',
+      phone: '',
+      email: '',
       role_id: '',
       department: '',
       employment_type: 'full_time',
@@ -139,7 +139,7 @@ export default function StaffInviteModal({
         {/* Header */}
         <div className="p-3 sm:p-4 md:p-5 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
           <h2 className="text-lg sm:text-xl font-bold text-gray-900">Invite Staff</h2>
-          <button 
+          <button
             onClick={handleClose}
             disabled={isSubmitting}
             className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors disabled:opacity-50 flex-shrink-0"
@@ -163,7 +163,7 @@ export default function StaffInviteModal({
                   Share this link with {formData.name} to join your team.
                 </p>
               </div>
-              
+
               <div className="relative">
                 <input
                   type="text"
@@ -174,11 +174,10 @@ export default function StaffInviteModal({
                 <button
                   onClick={handleCopyLink}
                   disabled={isSubmitting}
-                  className={`absolute right-2 top-1/2 -translate-y-1/2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all disabled:opacity-50 ${
-                    copied 
-                      ? 'bg-green-100 text-green-700' 
+                  className={`absolute right-2 top-1/2 -translate-y-1/2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all disabled:opacity-50 ${copied
+                      ? 'bg-green-100 text-green-700'
                       : 'bg-orange-100 text-orange-700 hover:bg-orange-200'
-                  }`}
+                    }`}
                 >
                   {copied ? (
                     <span className="flex items-center gap-1">
@@ -271,7 +270,7 @@ export default function StaffInviteModal({
                       const value = e.target.value.replace(/[^0-9.]/g, '')
                       // Allow only one decimal point
                       const parts = value.split('.')
-                      const filteredValue = parts.length > 2 
+                      const filteredValue = parts.length > 2
                         ? parts[0] + '.' + parts.slice(1).join('')
                         : value
                       setFormData({ ...formData, hourly_rate: filteredValue })
@@ -295,16 +294,16 @@ export default function StaffInviteModal({
         {/* Footer */}
         {generatedLink ? (
           <div className="p-3 sm:p-4 md:p-5 border-t border-gray-100 flex flex-col sm:flex-row gap-2 sm:gap-3 flex-shrink-0">
-            <ActionButton 
-              variant="primary" 
-              size="md" 
+            <ActionButton
+              variant="primary"
+              size="md"
               fullWidth
               onClick={() => {
                 setGeneratedLink(null)
-                setFormData({ 
-                  name: '', 
-                  phone: '', 
-                  email: '', 
+                setFormData({
+                  name: '',
+                  phone: '',
+                  email: '',
                   role_id: '',
                   department: '',
                   employment_type: 'full_time',
@@ -314,9 +313,9 @@ export default function StaffInviteModal({
             >
               Create Another Invitation
             </ActionButton>
-            <ActionButton 
-              variant="outline" 
-              size="md" 
+            <ActionButton
+              variant="outline"
+              size="md"
               fullWidth
               className="sm:w-auto"
               onClick={handleClose}
@@ -326,18 +325,18 @@ export default function StaffInviteModal({
           </div>
         ) : (
           <div className="p-3 sm:p-4 md:p-5 border-t border-gray-100 flex flex-col sm:flex-row gap-2 sm:gap-3 flex-shrink-0">
-            <ActionButton 
-              variant="primary" 
-              size="md" 
+            <ActionButton
+              variant="primary"
+              size="md"
               fullWidth
               onClick={handleSubmit}
               disabled={isSubmitting || !formData.name.trim()}
             >
               {isSubmitting ? 'Creating...' : 'Create Invitation'}
             </ActionButton>
-            <ActionButton 
-              variant="outline" 
-              size="md" 
+            <ActionButton
+              variant="outline"
+              size="md"
               fullWidth
               className="sm:w-auto"
               onClick={handleClose}

@@ -14,34 +14,34 @@ interface MenuBlockProps {
   isEditing?: boolean
 }
 
-export default function MenuBlock({ 
-  content, 
-  theme, 
-  menuItems = [], 
+export default function MenuBlock({
+  content,
+  theme,
+  menuItems = [],
   menuCategories = [],
   restaurantSlug,
-  isEditing 
+  isEditing
 }: MenuBlockProps) {
   // Filter items by selected categories
-  const filteredItems = content.categories?.length 
+  const filteredItems = content.categories?.length
     ? menuItems.filter(item => content.categories.includes(item.category_id))
     : menuItems
 
   // Limit items shown
-  const displayItems = content.itemsToShow > 0 
+  const displayItems = content.itemsToShow > 0
     ? filteredItems.slice(0, content.itemsToShow)
     : filteredItems
 
   // Group items by category if showCategories is true
   const groupedItems = content.showCategories
     ? displayItems.reduce((acc, item) => {
-        const categoryId = item.category_id
-        if (!acc[categoryId]) {
-          acc[categoryId] = []
-        }
-        acc[categoryId].push(item)
-        return acc
-      }, {} as Record<string, MenuItem[]>)
+      const categoryId = item.category_id
+      if (!acc[categoryId]) {
+        acc[categoryId] = []
+      }
+      acc[categoryId].push(item)
+      return acc
+    }, {} as Record<string, MenuItem[]>)
     : { all: displayItems }
 
   const getCategoryName = (categoryId: string) => {
@@ -66,13 +66,13 @@ export default function MenuBlock({
   if (displayItems.length === 0) {
     return (
       <div className="flex flex-col h-full">
-        <h3 
+        <h3
           className="font-semibold text-lg mb-4"
           style={{ color: theme.textColor }}
         >
           {content.title || 'Our Menu'}
         </h3>
-        <div 
+        <div
           className="flex-1 flex items-center justify-center text-sm"
           style={{ color: theme.mutedTextColor }}
         >
@@ -85,7 +85,7 @@ export default function MenuBlock({
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <h3 
+      <h3
         className="font-semibold text-lg mb-4"
         style={{ color: theme.textColor }}
       >
@@ -98,9 +98,9 @@ export default function MenuBlock({
           <div key={categoryId}>
             {/* Category Name */}
             {content.showCategories && categoryId !== 'all' && (
-              <h4 
+              <h4
                 className="font-medium text-sm mb-2 pb-1 border-b"
-                style={{ 
+                style={{
                   color: theme.primaryColor,
                   borderColor: theme.primaryColor + '30'
                 }}
@@ -112,7 +112,7 @@ export default function MenuBlock({
             {/* Items */}
             <div className={itemLayout}>
               {items.map((item) => (
-                <MenuItemCard 
+                <MenuItemCard
                   key={item.id}
                   item={item}
                   theme={theme}
@@ -131,11 +131,11 @@ export default function MenuBlock({
       {content.linkToFullMenu && restaurantSlug && (
         <div className="mt-4 pt-3 border-t" style={{ borderColor: theme.primaryColor + '20' }}>
           <a
-            href={`/dinedex/customer/menu?restaurant=${restaurantSlug}`}
+            href={`/customer/menu?restaurant=${restaurantSlug}`}
             className="flex items-center justify-center gap-2 py-2 rounded-lg font-medium text-sm transition-colors hover:opacity-90"
-            style={{ 
+            style={{
               backgroundColor: theme.primaryColor + '10',
-              color: theme.primaryColor 
+              color: theme.primaryColor
             }}
           >
             View Full Menu
@@ -166,14 +166,14 @@ function MenuItemCard({ item, theme, showImage, showPrice, layout, formatPrice }
   if (layout === 'compact') {
     return (
       <div className="flex justify-between items-center py-1">
-        <span 
+        <span
           className="text-sm truncate flex-1"
           style={{ color: theme.textColor }}
         >
           {item.name}
         </span>
         {showPrice && (
-          <span 
+          <span
             className="text-sm font-medium ml-2"
             style={{ color: theme.primaryColor }}
           >
@@ -185,21 +185,21 @@ function MenuItemCard({ item, theme, showImage, showPrice, layout, formatPrice }
   }
 
   return (
-    <div 
+    <div
       className={`flex ${layout === 'grid' ? 'flex-col' : 'flex-row'} gap-3 p-2 rounded-lg`}
       style={{ backgroundColor: theme.cardColor }}
     >
       {/* Image Placeholder - menu_items don't have images */}
       {showImage && (
         <div className={`${layout === 'grid' ? 'w-full h-24' : 'w-16 h-16'} flex-shrink-0`}>
-          <div 
+          <div
             className="w-full h-full rounded-lg flex items-center justify-center"
             style={{ backgroundColor: theme.primaryColor + '10' }}
           >
-            <svg 
-              className="w-6 h-6 opacity-30" 
-              fill="none" 
-              stroke={theme.mutedTextColor} 
+            <svg
+              className="w-6 h-6 opacity-30"
+              fill="none"
+              stroke={theme.mutedTextColor}
               viewBox="0 0 24 24"
             >
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
@@ -211,14 +211,14 @@ function MenuItemCard({ item, theme, showImage, showPrice, layout, formatPrice }
       {/* Content */}
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
-          <h4 
+          <h4
             className="font-medium text-sm truncate"
             style={{ color: theme.textColor }}
           >
             {item.name}
           </h4>
           {showPrice && (
-            <span 
+            <span
               className="text-sm font-semibold whitespace-nowrap"
               style={{ color: theme.primaryColor }}
             >
@@ -227,7 +227,7 @@ function MenuItemCard({ item, theme, showImage, showPrice, layout, formatPrice }
           )}
         </div>
         {item.description && (
-          <p 
+          <p
             className="text-xs mt-1 line-clamp-2"
             style={{ color: theme.mutedTextColor }}
           >

@@ -8,11 +8,11 @@ import type { InventoryItem } from '@/lib/database.types'
 
 const Inventory = () => {
   const { currentRestaurant } = useSupabaseAuth()
-  const { 
-    items, 
+  const {
+    items,
     suppliers,
-    isLoading, 
-    fetchInventory, 
+    isLoading,
+    fetchInventory,
     fetchSuppliers,
     createItem,
     updateItem,
@@ -80,7 +80,7 @@ const Inventory = () => {
     const statusMatch = activeTab === 'all' || item.status === activeTab
     const categoryMatch = filterCategory === 'all' || item.category === filterCategory
     const searchMatch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                       (item.sku?.toLowerCase().includes(searchQuery.toLowerCase()))
+      (item.sku?.toLowerCase().includes(searchQuery.toLowerCase()))
     return statusMatch && categoryMatch && searchMatch
   })
 
@@ -177,9 +177,9 @@ const Inventory = () => {
         cost_per_unit: parseFloat(formData.cost_per_unit) || 0,
         supplier_id: formData.supplier_id || null,
         storage_location: formData.storage_location || null,
-        status: (parseFloat(formData.current_stock) || 0) <= 0 ? 'out_of_stock' 
-              : (parseFloat(formData.current_stock) || 0) <= (parseFloat(formData.min_stock_level) || 10) ? 'low_stock' 
-              : 'in_stock'
+        status: (parseFloat(formData.current_stock) || 0) <= 0 ? 'out_of_stock'
+          : (parseFloat(formData.current_stock) || 0) <= (parseFloat(formData.min_stock_level) || 10) ? 'low_stock'
+            : 'in_stock'
       }
 
       if (editingItem) {
@@ -232,12 +232,12 @@ const Inventory = () => {
       <div className="p-4 md:p-6 lg:p-8">
         {/* Header */}
         <PageHeader title="Inventory Management" subtitle="Track and manage your inventory items and stock levels">
-          <Link to="/dinedex/inventory/suppliers">
+          <Link to="/inventory/suppliers">
             <ActionButton variant="outline" size="md">
               Suppliers
             </ActionButton>
           </Link>
-          <Link to="/dinedex/inventory/orders">
+          <Link to="/inventory/orders">
             <ActionButton variant="outline" size="md">
               Purchase Orders
             </ActionButton>
@@ -387,28 +387,28 @@ const Inventory = () => {
                       </td>
                       <td className="px-5 py-4">
                         <div className="flex items-center justify-center gap-1">
-                          <button 
+                          <button
                             onClick={() => handleQuickAdd(item, 10)}
                             className="w-8 h-8 flex items-center justify-center text-green-600 hover:bg-green-50 rounded-lg transition-colors text-sm font-bold"
                             title="Quick Add +10"
                           >
                             +10
                           </button>
-                          <button 
+                          <button
                             onClick={() => handleOpenAdjustModal(item)}
                             className="w-8 h-8 flex items-center justify-center text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                             title="Adjust Stock"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
                           </button>
-                          <button 
+                          <button
                             onClick={() => handleOpenEditModal(item)}
                             className="w-8 h-8 flex items-center justify-center text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
                             title="Edit"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                           </button>
-                          <button 
+                          <button
                             onClick={() => handleOpenDeleteModal(item)}
                             className="w-8 h-8 flex items-center justify-center text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                             title="Delete"
@@ -430,19 +430,17 @@ const Inventory = () => {
               const stockPercent = getStockPercentage(item)
               const isLow = item.status === 'low_stock'
               const isOut = item.status === 'out_of_stock'
-              
+
               return (
-                <div 
-                  key={item.id} 
-                  className={`bg-white rounded-2xl border shadow-sm p-5 transition-all hover:shadow-md ${
-                    isOut ? 'border-red-200' : isLow ? 'border-yellow-200' : 'border-gray-100'
-                  }`}
+                <div
+                  key={item.id}
+                  className={`bg-white rounded-2xl border shadow-sm p-5 transition-all hover:shadow-md ${isOut ? 'border-red-200' : isLow ? 'border-yellow-200' : 'border-gray-100'
+                    }`}
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center gap-3">
-                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                        isOut ? 'bg-red-100 text-red-600' : isLow ? 'bg-yellow-100 text-yellow-600' : 'bg-green-100 text-green-600'
-                      }`}>
+                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${isOut ? 'bg-red-100 text-red-600' : isLow ? 'bg-yellow-100 text-yellow-600' : 'bg-green-100 text-green-600'
+                        }`}>
                         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
                       </div>
                       <div>
@@ -463,9 +461,8 @@ const Inventory = () => {
                     </div>
                     <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
                       <div
-                        className={`h-3 rounded-full transition-all duration-500 ${
-                          isOut ? 'bg-red-500' : isLow ? 'bg-yellow-500' : 'bg-green-500'
-                        }`}
+                        className={`h-3 rounded-full transition-all duration-500 ${isOut ? 'bg-red-500' : isLow ? 'bg-yellow-500' : 'bg-green-500'
+                          }`}
                         style={{ width: `${stockPercent}%` }}
                       ></div>
                     </div>
@@ -539,12 +536,12 @@ const Inventory = () => {
               <div className="p-5 space-y-4">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Item Name *</label>
-                  <input 
-                    type="text" 
-                    placeholder="Enter item name" 
+                  <input
+                    type="text"
+                    placeholder="Enter item name"
                     value={formData.name}
                     onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 placeholder:text-gray-400" 
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 placeholder:text-gray-400"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -570,33 +567,33 @@ const Inventory = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Current Stock</label>
-                    <input 
-                      type="number" 
-                      placeholder="0" 
+                    <input
+                      type="number"
+                      placeholder="0"
                       value={formData.current_stock}
                       onChange={(e) => setFormData(prev => ({ ...prev, current_stock: e.target.value }))}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 placeholder:text-gray-400" 
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 placeholder:text-gray-400"
                     />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Min Stock Level</label>
-                    <input 
-                      type="number" 
-                      placeholder="10" 
+                    <input
+                      type="number"
+                      placeholder="10"
                       value={formData.min_stock_level}
                       onChange={(e) => setFormData(prev => ({ ...prev, min_stock_level: e.target.value }))}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 placeholder:text-gray-400" 
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 placeholder:text-gray-400"
                     />
                   </div>
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Cost per Unit (Rs.)</label>
-                  <input 
-                    type="number" 
-                    placeholder="0" 
+                  <input
+                    type="number"
+                    placeholder="0"
                     value={formData.cost_per_unit}
                     onChange={(e) => setFormData(prev => ({ ...prev, cost_per_unit: e.target.value }))}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 placeholder:text-gray-400" 
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 placeholder:text-gray-400"
                   />
                 </div>
                 {suppliers.length > 0 && (
@@ -615,21 +612,21 @@ const Inventory = () => {
                 )}
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Storage Location (Optional)</label>
-                  <input 
-                    type="text" 
-                    placeholder="e.g., Cold Storage, Shelf A" 
+                  <input
+                    type="text"
+                    placeholder="e.g., Cold Storage, Shelf A"
                     value={formData.storage_location}
                     onChange={(e) => setFormData(prev => ({ ...prev, storage_location: e.target.value }))}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 placeholder:text-gray-400" 
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 placeholder:text-gray-400"
                   />
                 </div>
               </div>
 
               <div className="p-5 border-t border-gray-100 flex gap-3">
-                <ActionButton 
-                  variant="primary" 
-                  size="lg" 
-                  fullWidth 
+                <ActionButton
+                  variant="primary"
+                  size="lg"
+                  fullWidth
                   onClick={handleSubmit}
                   disabled={isSubmitting || !formData.name}
                 >
@@ -659,31 +656,31 @@ const Inventory = () => {
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Quantity (use negative for removal)</label>
-                  <input 
-                    type="number" 
-                    placeholder="e.g., 10 or -5" 
+                  <input
+                    type="number"
+                    placeholder="e.g., 10 or -5"
                     value={adjustData.quantity}
                     onChange={(e) => setAdjustData(prev => ({ ...prev, quantity: e.target.value }))}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 placeholder:text-gray-400" 
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 placeholder:text-gray-400"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Reason *</label>
-                  <input 
-                    type="text" 
-                    placeholder="e.g., New shipment, Damaged, Used in cooking" 
+                  <input
+                    type="text"
+                    placeholder="e.g., New shipment, Damaged, Used in cooking"
                     value={adjustData.reason}
                     onChange={(e) => setAdjustData(prev => ({ ...prev, reason: e.target.value }))}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 placeholder:text-gray-400" 
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-gray-900 placeholder:text-gray-400"
                   />
                 </div>
               </div>
 
               <div className="p-5 border-t border-gray-100 flex gap-3">
-                <ActionButton 
-                  variant="primary" 
-                  size="lg" 
-                  fullWidth 
+                <ActionButton
+                  variant="primary"
+                  size="lg"
+                  fullWidth
                   onClick={handleAdjustStock}
                   disabled={isSubmitting || !adjustData.quantity || !adjustData.reason}
                 >

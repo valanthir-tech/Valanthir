@@ -8,13 +8,13 @@ import type { Notification } from '@/lib/database.types'
 const NotificationFeed = () => {
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<string>('all')
-  
+
   // Get current user and restaurant
   const { user, currentRestaurant } = useSupabaseAuth()
-  
+
   // Use notifications hook with Supabase
-  const { 
-    notifications, 
+  const {
+    notifications,
     unreadCount,
     isLoading,
     error,
@@ -22,10 +22,10 @@ const NotificationFeed = () => {
     markAllAsRead,
     deleteNotification,
     fetchNotifications
-  } = useNotifications({ 
+  } = useNotifications({
     userId: user?.id,
     restaurantId: currentRestaurant?.id,
-    autoFetch: true 
+    autoFetch: true
   })
 
   const getTypeIcon = (type: string) => {
@@ -124,10 +124,10 @@ const NotificationFeed = () => {
           <ActionButton variant="outline" size="md" onClick={handleMarkAllAsRead} disabled={unreadCount === 0}>
             Mark All Read
           </ActionButton>
-          <ActionButton 
-            variant="primary" 
+          <ActionButton
+            variant="primary"
             size="md"
-            onClick={() => navigate('/dinedex/settings/notifications')}
+            onClick={() => navigate('/settings/notifications')}
             icon={
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -143,7 +143,7 @@ const NotificationFeed = () => {
         {error && (
           <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
             <p className="text-red-600">{error}</p>
-            <button 
+            <button
               onClick={() => fetchNotifications()}
               className="mt-2 text-sm text-red-700 underline"
             >
@@ -167,8 +167,8 @@ const NotificationFeed = () => {
             <EmptyState
               icon={<svg className="w-full h-full" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>}
               title="No Notifications"
-              description={notifications.length === 0 
-                ? "You don't have any notifications yet." 
+              description={notifications.length === 0
+                ? "You don't have any notifications yet."
                 : "No notifications match this filter."
               }
             />
@@ -176,13 +176,12 @@ const NotificationFeed = () => {
             <div className="space-y-3">
               {filteredNotifications.map((notification) => {
                 const actionData = getActionData(notification)
-                
+
                 return (
                   <div
                     key={notification.id}
-                    className={`bg-white rounded-2xl border shadow-sm overflow-hidden transition-all hover:shadow-lg ${
-                      notification.is_read ? 'border-gray-100' : 'border-orange-200 ring-1 ring-orange-100'
-                    }`}
+                    className={`bg-white rounded-2xl border shadow-sm overflow-hidden transition-all hover:shadow-lg ${notification.is_read ? 'border-gray-100' : 'border-orange-200 ring-1 ring-orange-100'
+                      }`}
                   >
                     <div className="p-4 md:p-5">
                       <div className="flex items-start gap-4">
@@ -211,7 +210,7 @@ const NotificationFeed = () => {
                               {formatTimeAgo(notification.created_at)}
                             </span>
                           </div>
-                          
+
                           <p className="text-sm text-gray-600 mb-3 line-clamp-2">
                             {notification.message}
                           </p>

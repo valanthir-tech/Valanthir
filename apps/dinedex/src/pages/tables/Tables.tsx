@@ -1,10 +1,10 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { 
-  PageHeader, 
-  StatsCard, 
-  TabGroup, 
-  ActionButton, 
+import {
+  PageHeader,
+  StatsCard,
+  TabGroup,
+  ActionButton,
   EmptyState,
   CustomSelect,
   Loader,
@@ -27,10 +27,10 @@ const Tables = () => {
   const currentUser = useCurrentUser()
   const restaurantId = currentRestaurant?.id || ''
 
-  const { 
-    tables: rawTables, 
+  const {
+    tables: rawTables,
     spaces,
-    isLoading, 
+    isLoading,
     error,
     fetchTables,
     fetchSpaces,
@@ -40,9 +40,9 @@ const Tables = () => {
     deleteTable,
     checkTableNumberExists,
     getTableStats
-  } = useTables({ 
+  } = useTables({
     restaurantId,
-    autoFetch: false 
+    autoFetch: false
   })
 
   const {
@@ -86,7 +86,7 @@ const Tables = () => {
     const fetchSessions = async () => {
       const sessions: Record<string, string | null> = {}
       const occupiedTables = rawTables.filter(t => t.status === 'occupied')
-      
+
       for (const table of occupiedTables) {
         try {
           const sessionId = await getActiveSession(table.id)
@@ -95,7 +95,7 @@ const Tables = () => {
           console.error(`Error fetching session for table ${table.id}:`, error)
         }
       }
-      
+
       setTableSessions(sessions)
     }
 
@@ -122,7 +122,7 @@ const Tables = () => {
     }
     return uniqueFloors.filter(Boolean)
   }, [spaces, tables])
-  
+
   const filteredTables = tables.filter((table) => {
     const tableFloor = table.floor || 'Unassigned'
     const floorMatch = selectedFloor === 'all' || tableFloor === selectedFloor
@@ -131,7 +131,7 @@ const Tables = () => {
   })
 
   const getStatusColor = (status: string) => {
-    switch(status) {
+    switch (status) {
       case 'available': return 'from-green-500 to-emerald-600'
       case 'occupied': return 'from-red-500 to-rose-600'
       case 'reserved': return 'from-blue-500 to-indigo-600'
@@ -141,7 +141,7 @@ const Tables = () => {
   }
 
   const getStatusBadge = (status: string) => {
-    switch(status) {
+    switch (status) {
       case 'available': return 'bg-green-100 text-green-700 border-green-200'
       case 'occupied': return 'bg-red-100 text-red-700 border-red-200'
       case 'reserved': return 'bg-blue-100 text-blue-700 border-blue-200'
@@ -355,9 +355,9 @@ const Tables = () => {
 
   const handleTabChange = (tabId: string) => {
     if (tabId === 'orders') {
-      navigate('/dinedex/orders')
+      navigate('/orders')
     } else if (tabId === 'kot') {
-      navigate('/dinedex/kot')
+      navigate('/kot')
     } else {
       setActiveTab(tabId)
     }
@@ -406,7 +406,7 @@ const Tables = () => {
     const fetchSessions = async () => {
       const sessions: Record<string, string | null> = {}
       const occupiedTables = rawTables.filter(t => t.status === 'occupied')
-      
+
       for (const table of occupiedTables) {
         try {
           const sessionId = await getActiveSession(table.id)
@@ -415,7 +415,7 @@ const Tables = () => {
           console.error(`Error fetching session for table ${table.id}:`, error)
         }
       }
-      
+
       setTableSessions(sessions)
     }
     fetchSessions()
@@ -468,7 +468,7 @@ const Tables = () => {
           <ActionButton
             variant="outline"
             size="md"
-            onClick={() => navigate('/dinedex/pos')}
+            onClick={() => navigate('/pos')}
             icon={
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -561,15 +561,15 @@ const Tables = () => {
           </div>
         ) : filteredTables.length === 0 ? (
           <EmptyState
-            icon={<svg className="w-full h-full" fill="currentColor" viewBox="0 0 297 297"><path d="M181.115,236.463h-22.731V125.768h87.963c5.458,0,9.884-4.425,9.884-9.883V66.961c0-5.458-4.426-9.884-9.884-9.884H50.653 c-5.458,0-9.884,4.426-9.884,9.884v48.924c0,5.458,4.426,9.883,9.884,9.883h87.963v110.695h-22.731 c-5.459,0-9.884,4.426-9.884,9.884c0,5.458,4.425,9.884,9.884,9.884h65.23c5.458,0,9.884-4.426,9.884-9.884 C190.999,240.889,186.573,236.463,181.115,236.463z M60.536,76.845h175.928v29.156H60.536V76.845z"/><path d="M0,246.347c0,5.458,4.426,9.884,9.884,9.884s9.883-4.426,9.883-9.884v-55.348h61.772v55.348 c0,5.458,4.426,9.884,9.884,9.884c5.458,0,9.883-4.426,9.883-9.884V148.5c0-5.458-4.425-9.884-9.883-9.884H19.767V50.653 c0-5.458-4.425-9.884-9.883-9.884S0,45.195,0,50.653V246.347z M19.767,158.384h61.772v12.849H19.767V158.384z"/><path d="M195.693,246.347c0,5.458,4.426,9.884,9.884,9.884c5.458,0,9.884-4.426,9.884-9.884v-55.348h61.772v55.348 c0,5.458,4.425,9.884,9.883,9.884c5.458,0,9.884-4.426,9.884-9.884V50.653c0-5.458-4.426-9.884-9.884-9.884 c-5.458,0-9.883,4.426-9.883,9.884v87.963h-71.656c-5.458,0-9.884,4.426-9.884,9.884V246.347z M215.461,171.232v-12.849h61.772 v12.849H215.461z"/></svg>}
+            icon={<svg className="w-full h-full" fill="currentColor" viewBox="0 0 297 297"><path d="M181.115,236.463h-22.731V125.768h87.963c5.458,0,9.884-4.425,9.884-9.883V66.961c0-5.458-4.426-9.884-9.884-9.884H50.653 c-5.458,0-9.884,4.426-9.884,9.884v48.924c0,5.458,4.426,9.883,9.884,9.883h87.963v110.695h-22.731 c-5.459,0-9.884,4.426-9.884,9.884c0,5.458,4.425,9.884,9.884,9.884h65.23c5.458,0,9.884-4.426,9.884-9.884 C190.999,240.889,186.573,236.463,181.115,236.463z M60.536,76.845h175.928v29.156H60.536V76.845z" /><path d="M0,246.347c0,5.458,4.426,9.884,9.884,9.884s9.883-4.426,9.883-9.884v-55.348h61.772v55.348 c0,5.458,4.426,9.884,9.884,9.884c5.458,0,9.883-4.426,9.883-9.884V148.5c0-5.458-4.425-9.884-9.883-9.884H19.767V50.653 c0-5.458-4.425-9.884-9.883-9.884S0,45.195,0,50.653V246.347z M19.767,158.384h61.772v12.849H19.767V158.384z" /><path d="M195.693,246.347c0,5.458,4.426,9.884,9.884,9.884c5.458,0,9.884-4.426,9.884-9.884v-55.348h61.772v55.348 c0,5.458,4.425,9.884,9.883,9.884c5.458,0,9.884-4.426,9.884-9.884V50.653c0-5.458-4.426-9.884-9.884-9.884 c-5.458,0-9.883,4.426-9.883,9.884v87.963h-71.656c-5.458,0-9.884,4.426-9.884,9.884V246.347z M215.461,171.232v-12.849h61.772 v12.849H215.461z" /></svg>}
             title="No Tables Found"
             description="No tables match your current filters. Try adjusting the filters above."
           />
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
             {filteredTables.map((table) => (
-              <div 
-                key={table.id} 
+              <div
+                key={table.id}
                 className="bg-white rounded-xl border-2 border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all duration-200 overflow-hidden group"
               >
                 {/* Table Info - Simple Design */}
@@ -587,7 +587,7 @@ const Tables = () => {
                         <span>{table.capacity} seats</span>
                       </div>
                     </div>
-                    
+
                     {/* Edit/Delete Buttons - visible on hover */}
                     <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                       <button
@@ -652,9 +652,9 @@ const Tables = () => {
 
                   {/* Action Button */}
                   {table.status === 'available' && (
-                    <ActionButton 
-                      variant="outline" 
-                      size="sm" 
+                    <ActionButton
+                      variant="outline"
+                      size="sm"
                       fullWidth
                       onClick={() => handleStatusChange(table.id, 'reserved')}
                     >
@@ -664,9 +664,9 @@ const Tables = () => {
                   {table.status === 'occupied' && (
                     <>
                       {tableSessions[table.id] && (
-                        <ActionButton 
-                          variant="outline" 
-                          size="sm" 
+                        <ActionButton
+                          variant="outline"
+                          size="sm"
                           fullWidth
                           className="!border-green-500 !text-green-700 hover:!bg-green-50 mb-2"
                           onClick={() => handleStatusChange(table.id, 'cleaning')}
@@ -675,9 +675,9 @@ const Tables = () => {
                         </ActionButton>
                       )}
                       {!tableSessions[table.id] && (
-                        <ActionButton 
-                          variant="outline" 
-                          size="sm" 
+                        <ActionButton
+                          variant="outline"
+                          size="sm"
                           fullWidth
                           className="!border-green-500 !text-green-700 hover:!bg-green-50"
                           onClick={() => handleStatusChange(table.id, 'cleaning')}
@@ -688,9 +688,9 @@ const Tables = () => {
                     </>
                   )}
                   {table.status === 'reserved' && (
-                    <ActionButton 
-                      variant="outline" 
-                      size="sm" 
+                    <ActionButton
+                      variant="outline"
+                      size="sm"
                       fullWidth
                       className="!border-blue-500 !text-blue-700 hover:!bg-blue-50"
                       onClick={() => handleStatusChange(table.id, 'occupied')}
@@ -699,9 +699,9 @@ const Tables = () => {
                     </ActionButton>
                   )}
                   {table.status === 'cleaning' && (
-                    <ActionButton 
-                      variant="primary" 
-                      size="sm" 
+                    <ActionButton
+                      variant="primary"
+                      size="sm"
                       fullWidth
                       className="!from-yellow-500 !to-amber-600"
                       onClick={() => handleStatusChange(table.id, 'available')}
@@ -722,19 +722,19 @@ const Tables = () => {
           <div className="bg-white rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-md mx-auto my-auto max-h-[calc(100vh-1rem)] sm:max-h-[90vh] flex flex-col">
             <div className="p-3 sm:p-4 md:p-5 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
               <h2 className="text-lg sm:text-xl font-bold text-gray-900">Add New Table</h2>
-                <button 
+              <button
                 onClick={() => {
                   setShowAddModal(false)
                   resetForm()
                 }}
                 disabled={isSubmitting}
                 className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors disabled:opacity-50 flex-shrink-0"
-                >
+              >
                 <svg className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
 
             <form onSubmit={(e) => { e.preventDefault(); handleCreateTable(); }} className="p-3 sm:p-4 md:p-5 space-y-3 sm:space-y-4 overflow-y-auto flex-1">
               <div>
@@ -799,19 +799,19 @@ const Tables = () => {
             </form>
 
             <div className="p-3 sm:p-4 md:p-5 border-t border-gray-100 flex flex-col sm:flex-row gap-2 sm:gap-3 flex-shrink-0">
-                <ActionButton 
-                  variant="primary" 
-                size="md" 
-                  fullWidth
+              <ActionButton
+                variant="primary"
+                size="md"
+                fullWidth
                 onClick={handleCreateTable}
-                  disabled={isSubmitting || !formData.table_number}
-                >
-                  {isSubmitting ? 'Creating...' : 'Create Table'}
-                </ActionButton>
-              <ActionButton 
-                variant="outline" 
-                size="md" 
-                fullWidth 
+                disabled={isSubmitting || !formData.table_number}
+              >
+                {isSubmitting ? 'Creating...' : 'Create Table'}
+              </ActionButton>
+              <ActionButton
+                variant="outline"
+                size="md"
+                fullWidth
                 className="sm:w-auto"
                 onClick={() => {
                   setShowAddModal(false)
@@ -820,7 +820,7 @@ const Tables = () => {
               >
                 Cancel
               </ActionButton>
-              </div>
+            </div>
           </div>
         </div>
       )}
@@ -831,7 +831,7 @@ const Tables = () => {
           <div className="bg-white rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-md mx-auto my-auto max-h-[calc(100vh-1rem)] sm:max-h-[90vh] flex flex-col">
             <div className="p-3 sm:p-4 md:p-5 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
               <h2 className="text-lg sm:text-xl font-bold text-gray-900">Edit Table</h2>
-                <button 
+              <button
                 onClick={() => {
                   setShowEditModal(false)
                   setEditingTable(null)
@@ -839,12 +839,12 @@ const Tables = () => {
                 }}
                 disabled={isSubmitting}
                 className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors disabled:opacity-50 flex-shrink-0"
-                >
+              >
                 <svg className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
 
             <form onSubmit={(e) => { e.preventDefault(); handleUpdateTable(); }} className="p-3 sm:p-4 md:p-5 space-y-3 sm:space-y-4 overflow-y-auto flex-1">
               <div>
@@ -909,19 +909,19 @@ const Tables = () => {
             </form>
 
             <div className="p-3 sm:p-4 md:p-5 border-t border-gray-100 flex flex-col sm:flex-row gap-2 sm:gap-3 flex-shrink-0">
-                <ActionButton 
-                  variant="primary" 
-                size="md" 
-                  fullWidth
+              <ActionButton
+                variant="primary"
+                size="md"
+                fullWidth
                 onClick={handleUpdateTable}
-                  disabled={isSubmitting || !formData.table_number}
-                >
-                  {isSubmitting ? 'Saving...' : 'Save Changes'}
-                </ActionButton>
-              <ActionButton 
-                variant="outline" 
-                size="md" 
-                fullWidth 
+                disabled={isSubmitting || !formData.table_number}
+              >
+                {isSubmitting ? 'Saving...' : 'Save Changes'}
+              </ActionButton>
+              <ActionButton
+                variant="outline"
+                size="md"
+                fullWidth
                 className="sm:w-auto"
                 onClick={() => {
                   setShowEditModal(false)
@@ -931,7 +931,7 @@ const Tables = () => {
               >
                 Cancel
               </ActionButton>
-              </div>
+            </div>
           </div>
         </div>
       )}

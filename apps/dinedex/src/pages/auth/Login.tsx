@@ -45,7 +45,7 @@ const Login = () => {
       <div className="absolute inset-0 pointer-events-none">
         {/* Grid Pattern */}
         <div className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.03)_1px,transparent_1px)] bg-[size:60px_60px]" />
-        
+
         {/* Gradient Blobs */}
         <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-gradient-to-br from-orange-200/50 to-red-200/40 rounded-full blur-3xl" />
         <div className="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-gradient-to-tr from-orange-100/50 to-red-100/40 rounded-full blur-3xl" />
@@ -54,7 +54,7 @@ const Login = () => {
 
       {/* Left Side - Branding (Hidden on mobile) */}
       <div className="hidden lg:flex lg:w-1/2 relative z-10 flex-col justify-center px-12 xl:px-20">
-        <Link to="/dinedex" className="inline-flex items-center mb-12">
+        <Link to="/" className="inline-flex items-center mb-12">
           <img src="/DineDex.png" alt="DineDex" className="h-12 w-auto" />
         </Link>
 
@@ -87,7 +87,7 @@ const Login = () => {
         <div className="w-full max-w-md">
           {/* Mobile Logo */}
           <div className="lg:hidden text-center mb-8">
-            <Link to="/dinedex" className="inline-flex items-center gap-3 justify-center">
+            <Link to="/" className="inline-flex items-center gap-3 justify-center">
               <img src="/DineDex.png" alt="DineDex" className="w-10 h-10 rounded-xl" />
               <span className="text-xl font-light text-gray-900">
                 Dine<span className="text-orange-500 font-medium">Dex</span>
@@ -173,7 +173,7 @@ const Login = () => {
                   />
                   <span className="text-sm text-gray-600 group-hover:text-gray-900 transition-colors">Remember me</span>
                 </label>
-                <Link to="/dinedex/forgot-password" className="text-sm text-orange-500 hover:text-orange-600 font-medium transition-colors">
+                <Link to="/forgot-password" className="text-sm text-orange-500 hover:text-orange-600 font-medium transition-colors">
                   Forgot password?
                 </Link>
               </div>
@@ -196,8 +196,8 @@ const Login = () => {
 
             {/* Staff Login Link */}
             <div className="mt-6 text-center">
-              <Link 
-                to="/dinedex/staff-login" 
+              <Link
+                to="/staff-login"
                 className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-orange-500 font-medium transition-colors"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -211,7 +211,7 @@ const Login = () => {
             <div className="mt-8 pt-6 border-t border-gray-100 text-center">
               <p className="text-gray-600">
                 Don't have an account?{' '}
-                <Link to="/dinedex/signup" className="text-orange-500 hover:text-orange-600 font-semibold transition-colors">
+                <Link to="/signup" className="text-orange-500 hover:text-orange-600 font-semibold transition-colors">
                   Start free trial
                 </Link>
               </p>
@@ -237,7 +237,7 @@ const Login = () => {
 
           {/* Back to Home */}
           <div className="mt-8 text-center">
-            <Link to="/dinedex" className="inline-flex items-center gap-2 text-gray-500 hover:text-gray-700 font-medium transition-colors">
+            <Link to="/" className="inline-flex items-center gap-2 text-gray-500 hover:text-gray-700 font-medium transition-colors">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>

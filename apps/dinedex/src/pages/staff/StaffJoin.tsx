@@ -15,9 +15,9 @@ const StaffJoin = () => {
   const [searchParams] = useSearchParams()
   const { user, isAuthenticated, currentRestaurant } = useSupabaseAuth()
   const { verifyInvitation } = useStaffInvitations()
-  
+
   const token = searchParams.get('token')
-  
+
   const [step, setStep] = useState<'verify' | 'auth' | 'details' | 'success' | 'error'>('verify')
   const [inviteData, setInviteData] = useState<{
     restaurantName: string
@@ -49,7 +49,7 @@ const StaffJoin = () => {
   useEffect(() => {
     const savedToken = localStorage.getItem('pending_invitation_token')
     if (savedToken && !token) {
-      window.location.href = `/dinedex/join?token=${savedToken}`
+      window.location.href = `/join?token=${savedToken}`
     }
   }, [token])
 
@@ -57,7 +57,7 @@ const StaffJoin = () => {
   useEffect(() => {
     const verifyToken = async () => {
       const tokenToUse = token || localStorage.getItem('pending_invitation_token')
-      
+
       if (!tokenToUse) {
         setStep('error')
         setError('Invalid invitation link. Please ask for a new invite.')
@@ -67,14 +67,14 @@ const StaffJoin = () => {
       setIsLoading(true)
       try {
         const invitation = await verifyInvitation(tokenToUse)
-        
+
         if (!invitation) {
           setStep('error')
           setError('Invalid or expired invitation. Please ask for a new invite.')
           localStorage.removeItem('pending_invitation_token')
           return
         }
-        
+
         // -------------------------------------------------------------------
         // ROOT DATA LOOKUP (no patchwork):
         // Resolve the real restaurant name and role name directly from tables
@@ -157,14 +157,14 @@ const StaffJoin = () => {
           expiresAt: invitation.expires_at,
           suggestedEmail: (invitation as any).suggested_email
         })
-        
+
         if (invitation.suggested_name) {
           setFormData(prev => ({
             ...prev,
             name: invitation.suggested_name || ''
           }))
         }
-        
+
         setStep('details') // Always show form - staff can join without authentication
       } catch (err) {
         setStep('error')
@@ -190,28 +190,28 @@ const StaffJoin = () => {
 
   // Handle sign in redirect
   const handleSignIn = () => {
-    navigate('/dinedex/login')
+    navigate('/login')
   }
 
   // Handle form submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     if (!formData.name.trim()) {
       setError('Please enter your name')
       return
     }
-    
+
     if (!formData.email.trim()) {
       setError('Please enter your email')
       return
     }
-    
+
     if (formData.pin && formData.pin !== formData.confirmPin) {
       setError('PINs do not match')
       return
     }
-    
+
     // PIN must be exactly 6 digits
     if (!formData.pin || formData.pin.length !== 6) {
       setError('PIN must be exactly 6 digits')
@@ -249,7 +249,7 @@ const StaffJoin = () => {
         success: boolean
         error?: string
       }
-      
+
       const data = rawData as unknown as SignupResult
 
       if (data?.success) {
@@ -258,7 +258,7 @@ const StaffJoin = () => {
         setStep('success')
         // Redirect to staff login page after 2 seconds
         setTimeout(() => {
-          navigate('/dinedex/staff-login')
+          navigate('/staff-login')
         }, 2000)
       } else {
         setError(data?.error || 'Failed to join. Please try again.')
@@ -288,7 +288,7 @@ const StaffJoin = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
             </div>
-            
+
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Join {inviteData?.restaurantName}</h2>
             <p className="text-gray-600 mb-8">Sign in to accept your invitation</p>
 
@@ -494,9 +494,9 @@ const StaffJoin = () => {
             </div>
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Invalid Invitation</h2>
             <p className="text-gray-600 mb-8">{error}</p>
-            
+
             <button
-              onClick={() => navigate('/dinedex')}
+              onClick={() => navigate('/')}
               className="w-full py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-all"
             >
               Go to Home

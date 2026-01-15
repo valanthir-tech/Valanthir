@@ -15,37 +15,37 @@ interface ProtectedRouteProps {
  * Maps route paths to permission modules for staff permission checking
  */
 const ROUTE_TO_MODULE_MAP: Record<string, string> = {
-  '/dinedex/menu': 'menu',
-  '/dinedex/menu/categories': 'menu',
-  '/dinedex/menu/addons': 'menu',
-  '/dinedex/orders': 'orders',
-  '/dinedex/pos': 'orders',
-  '/dinedex/kot': 'kot',
-  '/dinedex/tables': 'tables',
-  '/dinedex/tables/space': 'tables',
-  '/dinedex/tables/qr-codes': 'tables',
-  '/dinedex/inventory/overall': 'inventory',
-  '/dinedex/inventory/stock': 'inventory',
-  '/dinedex/inventory/suppliers': 'inventory',
-  '/dinedex/inventory/orders': 'inventory',
-  '/dinedex/customer': 'customers',
-  '/dinedex/finance/reports': 'reports',
-  '/dinedex/finance/expenses': 'reports',
-  '/dinedex/finance/daybook': 'reports',
-  '/dinedex/finance/transactions': 'reports',
-  '/dinedex/finance/sales-purchase': 'reports',
-  '/dinedex/finance/payments': 'payments',
-  '/dinedex/finance/journal-voucher': 'reports',
-  '/dinedex/analytics': 'reports',
-  '/dinedex/services/dine-in': 'orders',
-  '/dinedex/services/takeaway': 'orders',
-  '/dinedex/services/delivery': 'delivery',
-  '/dinedex/services/reservation': 'tables',
-  '/dinedex/services/restro-link': 'menu',
-  '/dinedex/services/tables-spaces': 'tables',
-  '/dinedex/staff': 'staff',
-  '/dinedex/dashboard': 'dashboard',
-  '/dinedex/ai-insights': 'dashboard',
+  '/menu': 'menu',
+  '/menu/categories': 'menu',
+  '/menu/addons': 'menu',
+  '/orders': 'orders',
+  '/pos': 'orders',
+  '/kot': 'kot',
+  '/tables': 'tables',
+  '/tables/space': 'tables',
+  '/tables/qr-codes': 'tables',
+  '/inventory/overall': 'inventory',
+  '/inventory/stock': 'inventory',
+  '/inventory/suppliers': 'inventory',
+  '/inventory/orders': 'inventory',
+  '/customer': 'customers',
+  '/finance/reports': 'reports',
+  '/finance/expenses': 'reports',
+  '/finance/daybook': 'reports',
+  '/finance/transactions': 'reports',
+  '/finance/sales-purchase': 'reports',
+  '/finance/payments': 'payments',
+  '/finance/journal-voucher': 'reports',
+  '/analytics': 'reports',
+  '/services/dine-in': 'orders',
+  '/services/takeaway': 'orders',
+  '/services/delivery': 'delivery',
+  '/services/reservation': 'tables',
+  '/services/restro-link': 'menu',
+  '/services/tables-spaces': 'tables',
+  '/staff': 'staff',
+  '/dashboard': 'dashboard',
+  '/ai-insights': 'dashboard',
 }
 
 /**
@@ -56,14 +56,14 @@ const getModuleFromPath = (pathname: string): string | null => {
   if (ROUTE_TO_MODULE_MAP[pathname]) {
     return ROUTE_TO_MODULE_MAP[pathname]
   }
-  
+
   // Check prefix matches (for nested routes)
   for (const [route, module] of Object.entries(ROUTE_TO_MODULE_MAP)) {
     if (pathname.startsWith(route)) {
       return module
     }
   }
-  
+
   return null
 }
 
@@ -73,21 +73,21 @@ const getModuleFromPath = (pathname: string): string | null => {
  * For staff members, checks permissions based on permission matrix
  * For owners/admins (with user session), allows full access
  */
-const ProtectedRoute = ({ 
-  children, 
-  redirectTo = '/dinedex/login',
+const ProtectedRoute = ({
+  children,
+  redirectTo = '/login',
   requireRestaurant = false,
   requiredModule,
   requiredAction = 'view',
 }: ProtectedRouteProps) => {
   const location = useLocation()
   const { isAuthenticated, isLoading, currentRestaurant, currentStaff, user, hasPermission } = useSupabaseAuth()
-  
+
   // Check if staff JWT token exists in localStorage (secure authentication)
   const staffToken = localStorage.getItem('staff_token')
   const staffRestaurantId = localStorage.getItem('staff_restaurant_id')
   const hasStaffCredentials = !!(staffToken && staffRestaurantId)
-  
+
   // If we have staff credentials but currentStaff is not loaded yet, keep loading
   // This prevents permission checks before staff data is available
   if (isLoading || (hasStaffCredentials && !currentStaff && !user)) {
@@ -102,15 +102,15 @@ const ProtectedRoute = ({
           </div>
           <div className="flex-1 px-3 py-4 space-y-1.5">
             {[...Array(8)].map((_, i) => (
-              <div 
-                key={i} 
-                className="h-11 bg-gray-100 rounded-xl animate-pulse" 
-                style={{ animationDelay: `${i * 75}ms` }} 
+              <div
+                key={i}
+                className="h-11 bg-gray-100 rounded-xl animate-pulse"
+                style={{ animationDelay: `${i * 75}ms` }}
               />
             ))}
           </div>
         </div>
-        
+
         {/* Main content skeleton */}
         <div className="flex-1 lg:pl-64 pb-20 lg:pb-0">
           {/* Header skeleton */}
@@ -121,14 +121,14 @@ const ProtectedRoute = ({
               <div className="h-10 w-10 bg-gray-200 rounded-full animate-pulse" />
             </div>
           </header>
-          
+
           {/* Content skeleton */}
           <main className="p-4 lg:p-6">
             {/* Stats cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
               {[...Array(4)].map((_, i) => (
-                <div 
-                  key={i} 
+                <div
+                  key={i}
                   className="h-28 bg-white rounded-2xl border border-gray-100 shadow-sm animate-pulse flex flex-col justify-between p-4"
                   style={{ animationDelay: `${i * 100}ms` }}
                 >
@@ -138,20 +138,20 @@ const ProtectedRoute = ({
               ))}
             </div>
             {/* Main content area */}
-            <div 
-              className="h-80 bg-white rounded-2xl border border-gray-100 shadow-sm animate-pulse" 
-              style={{ animationDelay: '400ms' }} 
+            <div
+              className="h-80 bg-white rounded-2xl border border-gray-100 shadow-sm animate-pulse"
+              style={{ animationDelay: '400ms' }}
             />
           </main>
         </div>
-        
+
         {/* Bottom nav skeleton - mobile only */}
         <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-white border-t border-gray-200 flex items-center justify-around px-2 safe-area-bottom">
           {[...Array(5)].map((_, i) => (
-            <div 
-              key={i} 
-              className="h-10 w-12 bg-gray-100 rounded-xl animate-pulse" 
-              style={{ animationDelay: `${i * 50}ms` }} 
+            <div
+              key={i}
+              className="h-10 w-12 bg-gray-100 rounded-xl animate-pulse"
+              style={{ animationDelay: `${i * 50}ms` }}
             />
           ))}
         </div>
@@ -166,7 +166,7 @@ const ProtectedRoute = ({
   if (user) {
     // Check restaurant requirement
     if (requireRestaurant && !currentRestaurant) {
-      return <Navigate to="/dinedex/select-restaurant" replace />
+      return <Navigate to="/select-restaurant" replace />
     }
     return <>{children}</>
   }
@@ -175,66 +175,66 @@ const ProtectedRoute = ({
   if (isStaffLoggedIn) {
     // Get module from route if not explicitly provided
     const module = requiredModule || getModuleFromPath(location.pathname)
-    
+
     // If this is NOT a staff portal route, redirect to staff portal equivalent
-    if (!location.pathname.startsWith('/dinedex/staff-portal')) {
+    if (!location.pathname.startsWith('/staff-portal')) {
       // Map admin routes to staff portal routes
       const routeMap: Record<string, string> = {
-        '/dinedex/menu': '/dinedex/staff-portal/menu',
-        '/dinedex/menu/categories': '/dinedex/staff-portal/menu/categories',
-        '/dinedex/menu/addons': '/dinedex/staff-portal/menu/addons',
-        '/dinedex/orders': '/dinedex/staff-portal/orders',
-        '/dinedex/pos': '/dinedex/staff-portal/orders',
-        '/dinedex/kot': '/dinedex/staff-portal/kitchen',
-        '/dinedex/tables': '/dinedex/staff-portal/tables',
-        '/dinedex/tables/space': '/dinedex/staff-portal/tables',
-        '/dinedex/tables/qr-codes': '/dinedex/staff-portal/tables',
-        '/dinedex/inventory/overall': '/dinedex/staff-portal/inventory',
-        '/dinedex/inventory/stock': '/dinedex/staff-portal/inventory',
-        '/dinedex/inventory/suppliers': '/dinedex/staff-portal/inventory',
-        '/dinedex/inventory/orders': '/dinedex/staff-portal/inventory',
-        '/dinedex/customer': '/dinedex/staff-portal/customers',
-        '/dinedex/finance/reports': '/dinedex/staff-portal/reports',
-        '/dinedex/finance/expenses': '/dinedex/staff-portal/reports',
-        '/dinedex/finance/daybook': '/dinedex/staff-portal/reports',
-        '/dinedex/finance/transactions': '/dinedex/staff-portal/reports',
-        '/dinedex/finance/sales-purchase': '/dinedex/staff-portal/reports',
-        '/dinedex/finance/payments': '/dinedex/staff-portal/billing',
-        '/dinedex/finance/journal-voucher': '/dinedex/staff-portal/reports',
-        '/dinedex/analytics': '/dinedex/staff-portal/reports',
-        '/dinedex/staff': '/dinedex/staff-portal',
-        '/dinedex/dashboard': '/dinedex/staff-portal',
+        '/menu': '/staff-portal/menu',
+        '/menu/categories': '/staff-portal/menu/categories',
+        '/menu/addons': '/staff-portal/menu/addons',
+        '/orders': '/staff-portal/orders',
+        '/pos': '/staff-portal/orders',
+        '/kot': '/staff-portal/kitchen',
+        '/tables': '/staff-portal/tables',
+        '/tables/space': '/staff-portal/tables',
+        '/tables/qr-codes': '/staff-portal/tables',
+        '/inventory/overall': '/staff-portal/inventory',
+        '/inventory/stock': '/staff-portal/inventory',
+        '/inventory/suppliers': '/staff-portal/inventory',
+        '/inventory/orders': '/staff-portal/inventory',
+        '/customer': '/staff-portal/customers',
+        '/finance/reports': '/staff-portal/reports',
+        '/finance/expenses': '/staff-portal/reports',
+        '/finance/daybook': '/staff-portal/reports',
+        '/finance/transactions': '/staff-portal/reports',
+        '/finance/sales-purchase': '/staff-portal/reports',
+        '/finance/payments': '/staff-portal/billing',
+        '/finance/journal-voucher': '/staff-portal/reports',
+        '/analytics': '/staff-portal/reports',
+        '/staff': '/staff-portal',
+        '/dashboard': '/staff-portal',
       }
-      
+
       // Check for exact match first
       if (routeMap[location.pathname]) {
         return <Navigate to={routeMap[location.pathname]} replace />
       }
-      
+
       // Check for prefix matches
       for (const [adminRoute, staffRoute] of Object.entries(routeMap)) {
         if (location.pathname.startsWith(adminRoute)) {
           return <Navigate to={staffRoute} replace />
         }
       }
-      
+
       // If no mapping found, redirect to staff portal dashboard
-      return <Navigate to="/dinedex/staff-portal" replace />
+      return <Navigate to="/staff-portal" replace />
     }
-    
+
     // This is a staff portal route, check permissions
     if (module) {
       const hasPerm = hasPermission(module, requiredAction)
       if (!hasPerm) {
         // Staff doesn't have permission - redirect to staff portal unauthorized
-        return <Navigate to="/dinedex/staff-portal/unauthorized" replace />
+        return <Navigate to="/staff-portal/unauthorized" replace />
       }
     }
-    
+
     // Staff has permission (or no module required) - allow access
     // Check restaurant requirement
     if (requireRestaurant && !currentRestaurant) {
-      return <Navigate to="/dinedex/select-restaurant" replace />
+      return <Navigate to="/select-restaurant" replace />
     }
     return <>{children}</>
   }

@@ -104,12 +104,12 @@ const FooterDineDex = () => {
         <div className="grid grid-cols-2 md:grid-cols-6 gap-8 lg:gap-12">
           {/* Brand Column */}
           <div className="col-span-2">
-            <Link to="/dinedex" className="flex items-center group mb-6 cursor-pointer">
-              <img 
-                src={DineDexLogo} 
-                alt="DineDex" 
+            <Link to="/" className="flex items-center group mb-6 cursor-pointer">
+              <img
+                src={DineDexLogo}
+                alt="DineDex"
                 className="h-8 sm:h-9 md:h-10 w-auto object-contain transition-all duration-300 group-hover:opacity-80 group-hover:scale-105"
-                style={{ 
+                style={{
                   imageRendering: 'crisp-edges',
                   maxWidth: 'none'
                 }}
@@ -118,11 +118,11 @@ const FooterDineDex = () => {
             <p className="text-gray-500 mb-6 leading-relaxed">
               Your Restaurant Command Center. Streamline operations, boost efficiency, and grow your business.
             </p>
-            
+
             {/* Contact Info */}
             <div className="space-y-3">
-              <a 
-                href="tel:+9779840000000" 
+              <a
+                href="tel:+9779840000000"
                 className="flex items-center gap-3 text-gray-600 hover:text-orange-600 transition-colors duration-200"
               >
                 <div className="w-9 h-9 rounded-lg bg-orange-100 flex items-center justify-center text-orange-600">
@@ -132,8 +132,8 @@ const FooterDineDex = () => {
                 </div>
                 <span>+977 984 000 0000</span>
               </a>
-              <a 
-                href="mailto:hello@DineDex.com" 
+              <a
+                href="mailto:hello@DineDex.com"
                 className="flex items-center gap-3 text-gray-600 hover:text-orange-600 transition-colors duration-200"
               >
                 <div className="w-9 h-9 rounded-lg bg-orange-100 flex items-center justify-center text-orange-600">

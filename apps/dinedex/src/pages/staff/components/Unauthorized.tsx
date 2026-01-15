@@ -27,15 +27,15 @@ export default function Unauthorized() {
         {/* Actions */}
         <div className="space-y-3">
           <Link
-            to={ROUTES.staffPortal || '/dinedex/staff-portal'}
+            to={ROUTES.staffPortal || '/staff-portal'}
             className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-xl hover:bg-orange-700 transition-colors font-medium"
           >
             <ArrowLeft className="w-5 h-5" />
             Back to Dashboard
           </Link>
-          
+
           <Link
-            to="/dinedex/staff-login"
+            to="/staff-login"
             className="block text-sm text-gray-600 hover:text-orange-600 transition-colors"
           >
             Switch Account

@@ -66,10 +66,10 @@ const ServiceDelivery = () => {
   const navigate = useNavigate()
   const { currentRestaurant } = useSupabaseAuth()
   const restaurantId = currentRestaurant?.id || ''
-  
-  const { orders: rawOrders, isLoading, error, fetchOrders, updateOrderStatus } = useOrders({ 
+
+  const { orders: rawOrders, isLoading, error, fetchOrders, updateOrderStatus } = useOrders({
     restaurantId,
-    autoFetch: false 
+    autoFetch: false
   })
 
   const [activeTab, setActiveTab] = useState<string>('all')
@@ -164,7 +164,7 @@ const ServiceDelivery = () => {
       <div className="p-4 md:p-6 lg:p-8">
         {/* Header */}
         <PageHeader title="Delivery Service" subtitle="Manage home delivery orders and riders">
-          <ActionButton variant="primary" size="md" onClick={() => navigate('/dinedex/pos?type=delivery')} icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>}>
+          <ActionButton variant="primary" size="md" onClick={() => navigate('/pos?type=delivery')} icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>}>
             New Delivery
           </ActionButton>
         </PageHeader>
@@ -211,12 +211,12 @@ const ServiceDelivery = () => {
 
         {/* Orders Grid */}
         {!isLoading && filteredOrders.length === 0 ? (
-          <EmptyState 
-            icon={<TruckIcon className="w-full h-full" />} 
-            title="No Delivery Orders" 
-            description="No orders match the selected filter." 
+          <EmptyState
+            icon={<TruckIcon className="w-full h-full" />}
+            title="No Delivery Orders"
+            description="No orders match the selected filter."
             actionLabel="New Delivery"
-            onAction={() => navigate('/dinedex/pos?type=delivery')}
+            onAction={() => navigate('/pos?type=delivery')}
           />
         ) : !isLoading && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -282,9 +282,9 @@ const ServiceDelivery = () => {
                   {/* Actions */}
                   <div className="grid grid-cols-2 gap-2 pt-2">
                     <ActionButton variant="primary" size="sm" fullWidth>Track Order</ActionButton>
-                    <ActionButton 
-                      variant="outline" 
-                      size="sm" 
+                    <ActionButton
+                      variant="outline"
+                      size="sm"
                       fullWidth
                       onClick={() => order.phone !== 'N/A' && window.open(`tel:${order.phone}`)}
                     >

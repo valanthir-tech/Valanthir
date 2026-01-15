@@ -79,13 +79,13 @@ const KOTSetting = () => {
     if (currentRestaurant) {
       const settings = (currentRestaurant.settings as Record<string, unknown>) || {}
       const kotSettings = settings.kot_settings as KOTSettings | undefined
-      
+
       setPrintCount(kotSettings?.printCount || 1)
       setFontSize(kotSettings?.fontSize || 12)
       setCompactView(kotSettings?.compactView || false)
       setFooterText(kotSettings?.footerText || 'Thank You!')
       setAutoResetDaybook(kotSettings?.autoResetDaybook ?? true)
-      
+
       if (kotSettings?.headingDetails) setHeadingDetails(kotSettings.headingDetails)
       if (kotSettings?.lineItemDetails) setLineItemDetails(kotSettings.lineItemDetails)
       if (kotSettings?.footerDetails) setFooterDetails(kotSettings.footerDetails)
@@ -105,7 +105,7 @@ const KOTSetting = () => {
         lineItemDetails,
         footerDetails
       }
-      
+
       const existingSettings = (currentRestaurant?.settings as Record<string, unknown>) || {}
       const result = await updateRestaurant({
         settings: JSON.parse(JSON.stringify({
@@ -113,7 +113,7 @@ const KOTSetting = () => {
           kot_settings: kotSettingsData
         }))
       })
-      
+
       if (result) {
         toast.success('Settings Saved', 'KOT settings saved successfully!')
         await refreshRestaurant()
@@ -136,7 +136,7 @@ const KOTSetting = () => {
     try {
       // Set last reset date to now - this will filter out old KOTs
       const resetDate = new Date().toISOString()
-      
+
       const kotSettingsData: KOTSettings = {
         printCount,
         fontSize,
@@ -148,7 +148,7 @@ const KOTSetting = () => {
         lineItemDetails,
         footerDetails
       }
-      
+
       const existingSettings = (currentRestaurant?.settings as Record<string, unknown>) || {}
       const result = await updateRestaurant({
         settings: JSON.parse(JSON.stringify({
@@ -156,7 +156,7 @@ const KOTSetting = () => {
           kot_settings: kotSettingsData
         }))
       })
-      
+
       if (result) {
         toast.success('KOT Reset', 'KOT display has been reset! All KOTs created before now are now hidden.')
         await refreshRestaurant()
@@ -192,7 +192,7 @@ const KOTSetting = () => {
         <PageHeader
           title="KOT Settings"
           subtitle="Configure Kitchen Order Ticket printing and display settings"
-          backLink="/dinedex/settings"
+          backLink="/settings"
         >
           <ActionButton
             variant="primary"
@@ -286,17 +286,16 @@ const KOTSetting = () => {
                 </div>
                 KOT Heading Details
               </h2>
-              
+
               <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
                 {Object.entries(headingDetails).map(([key, value]) => (
                   <button
                     key={key}
                     onClick={() => toggleHeading(key as keyof typeof headingDetails)}
-                    className={`flex items-center gap-2 p-3 rounded-xl border-2 transition-all ${
-                      value 
-                        ? 'border-blue-500 bg-blue-50 text-blue-700' 
+                    className={`flex items-center gap-2 p-3 rounded-xl border-2 transition-all ${value
+                        ? 'border-blue-500 bg-blue-50 text-blue-700'
                         : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
-                    }`}
+                      }`}
                   >
                     <div className={`w-5 h-5 rounded flex items-center justify-center ${value ? 'bg-blue-500' : 'bg-gray-200'}`}>
                       {value && <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>}
@@ -317,17 +316,16 @@ const KOTSetting = () => {
                 </div>
                 Line Item Details
               </h2>
-              
+
               <div className="grid grid-cols-3 gap-3">
                 {Object.entries(lineItemDetails).map(([key, value]) => (
                   <button
                     key={key}
                     onClick={() => toggleLineItem(key as keyof typeof lineItemDetails)}
-                    className={`flex items-center justify-center gap-2 p-4 rounded-xl border-2 transition-all ${
-                      value 
-                        ? 'border-green-500 bg-green-50 text-green-700' 
+                    className={`flex items-center justify-center gap-2 p-4 rounded-xl border-2 transition-all ${value
+                        ? 'border-green-500 bg-green-50 text-green-700'
                         : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
-                    }`}
+                      }`}
                   >
                     <div className={`w-5 h-5 rounded flex items-center justify-center ${value ? 'bg-green-500' : 'bg-gray-200'}`}>
                       {value && <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>}
@@ -348,17 +346,16 @@ const KOTSetting = () => {
                 </div>
                 KOT Footer Details
               </h2>
-              
+
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {Object.entries(footerDetails).map(([key, value]) => (
                   <button
                     key={key}
                     onClick={() => toggleFooter(key as keyof typeof footerDetails)}
-                    className={`flex items-center gap-2 p-3 rounded-xl border-2 transition-all ${
-                      value 
-                        ? 'border-purple-500 bg-purple-50 text-purple-700' 
+                    className={`flex items-center gap-2 p-3 rounded-xl border-2 transition-all ${value
+                        ? 'border-purple-500 bg-purple-50 text-purple-700'
                         : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
-                    }`}
+                      }`}
                   >
                     <div className={`w-5 h-5 rounded flex items-center justify-center ${value ? 'bg-purple-500' : 'bg-gray-200'}`}>
                       {value && <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>}
@@ -379,7 +376,7 @@ const KOTSetting = () => {
                 </div>
                 Footer Text
               </h2>
-              
+
               <input
                 type="text"
                 value={footerText}
@@ -399,7 +396,7 @@ const KOTSetting = () => {
                 </div>
                 Reset KOT Number
               </h2>
-              
+
               <div className="space-y-4">
                 <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                   <div className="flex items-center justify-between">
@@ -467,7 +464,7 @@ const KOTSetting = () => {
                 </div>
                 Print Preview
               </h2>
-              
+
               {/* KOT Preview */}
               <div className="border border-gray-200 rounded-xl p-4 bg-white shadow-inner" style={{ fontSize: `${fontSize}px`, fontFamily: 'monospace' }}>
                 <div className="text-center mb-3">

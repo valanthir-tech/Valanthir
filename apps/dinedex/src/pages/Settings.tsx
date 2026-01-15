@@ -12,7 +12,7 @@ const Settings = () => {
     {
       title: 'Restaurant Details',
       description: 'Manage your restaurant basic information and profile',
-      link: '/dinedex/settings/restaurant-details',
+      link: '/settings/restaurant-details',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
@@ -23,7 +23,7 @@ const Settings = () => {
     {
       title: 'Theme & Appearance',
       description: 'Switch between light, dark and system themes for the dashboard',
-      link: '/dinedex/settings/theme',
+      link: '/settings/theme',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M8.05 8.05L6.636 6.636m0 10.728l1.414-1.414M17.95 8.05l1.414-1.414M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -34,7 +34,7 @@ const Settings = () => {
     {
       title: 'Tax & Rates',
       description: 'Configure tax rates and service charges',
-      link: '/dinedex/settings/tax-rates',
+      link: '/settings/tax-rates',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
@@ -45,7 +45,7 @@ const Settings = () => {
     {
       title: 'Notifications',
       description: 'Manage notification preferences and alerts',
-      link: '/dinedex/settings/notifications',
+      link: '/settings/notifications',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -56,7 +56,7 @@ const Settings = () => {
     {
       title: 'Activity Log',
       description: 'View all activities and system logs',
-      link: '/dinedex/settings/activity-log',
+      link: '/settings/activity-log',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
@@ -67,7 +67,7 @@ const Settings = () => {
     {
       title: 'Department',
       description: 'Manage restaurant departments and teams',
-      link: '/dinedex/settings/department',
+      link: '/settings/department',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
@@ -78,7 +78,7 @@ const Settings = () => {
     {
       title: 'Billing & Subscription',
       description: 'Manage your subscription plans and billing',
-      link: '/dinedex/settings/billing-subscription',
+      link: '/settings/billing-subscription',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
@@ -89,7 +89,7 @@ const Settings = () => {
     {
       title: 'Users Role',
       description: 'Configure user roles and permissions',
-      link: '/dinedex/settings/users-role',
+      link: '/settings/users-role',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -100,7 +100,7 @@ const Settings = () => {
     {
       title: 'Trash',
       description: 'View and restore deleted items',
-      link: '/dinedex/settings/trash',
+      link: '/settings/trash',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -114,7 +114,7 @@ const Settings = () => {
     {
       title: 'Invoice Setting',
       description: 'Customize invoice templates and formats',
-      link: '/dinedex/settings/invoice-setting',
+      link: '/settings/invoice-setting',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -125,7 +125,7 @@ const Settings = () => {
     {
       title: 'Invoices',
       description: 'View and download all generated invoices',
-      link: '/dinedex/settings/invoices',
+      link: '/settings/invoices',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -136,7 +136,7 @@ const Settings = () => {
     {
       title: 'KOT Setting',
       description: 'Configure Kitchen Order Ticket preferences',
-      link: '/dinedex/settings/kot-setting',
+      link: '/settings/kot-setting',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -147,7 +147,7 @@ const Settings = () => {
     {
       title: 'Printer',
       description: 'Manage printer settings and configurations',
-      link: '/dinedex/settings/printer',
+      link: '/settings/printer',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -161,7 +161,7 @@ const Settings = () => {
     {
       title: 'Support & Feedback',
       description: 'Get help and share your feedback',
-      link: '/dinedex/settings/support-feedback',
+      link: '/settings/support-feedback',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -172,8 +172,8 @@ const Settings = () => {
   ]
 
   const tabs = [
-    { 
-      id: 'general', 
+    {
+      id: 'general',
       label: 'General',
       icon: (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -182,8 +182,8 @@ const Settings = () => {
         </svg>
       )
     },
-    { 
-      id: 'order', 
+    {
+      id: 'order',
       label: 'Order',
       icon: (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -191,8 +191,8 @@ const Settings = () => {
         </svg>
       )
     },
-    { 
-      id: 'support', 
+    {
+      id: 'support',
       label: 'Support',
       icon: (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -236,7 +236,7 @@ const Settings = () => {
           <ActionButton
             variant="outline"
             size="md"
-            href="/dinedex/dashboard"
+            href="/dashboard"
           >
             Back to Dashboard
           </ActionButton>
@@ -285,7 +285,7 @@ const Settings = () => {
             <div className="grid md:grid-cols-2 gap-4">
               {supportSettings.map((setting, index) => renderSettingCard(setting, index))}
             </div>
-            
+
             {/* App Info Card */}
             <div className="mt-6 bg-gradient-to-br from-orange-500 to-red-600 rounded-2xl p-6 text-white shadow-xl shadow-orange-500/20">
               <div className="flex items-center gap-4 mb-4">

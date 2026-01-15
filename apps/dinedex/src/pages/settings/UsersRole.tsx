@@ -53,16 +53,16 @@ const UsersRole = () => {
   const [activeTab, setActiveTab] = useState<'roles' | 'permissions'>('roles')
   const [selectedRoleForPermissions, setSelectedRoleForPermissions] = useState<Role | null>(null)
   const toast = useToast()
-  
+
   const { currentRestaurant, currentStaff, refreshStaffPermissions } = useSupabaseAuth()
-  const { 
-    staff, 
-    roles, 
-    isLoading, 
+  const {
+    staff,
+    roles,
+    isLoading,
     error,
-    fetchRoles, 
-    createRole, 
-    updateRole, 
+    fetchRoles,
+    createRole,
+    updateRole,
     deleteRole: deleteRoleApi,
     fetchStaff
   } = useStaff({ restaurantId: currentRestaurant?.id || '' })
@@ -352,7 +352,7 @@ const UsersRole = () => {
         create: moduleActions.includes('create'),
         edit: moduleActions.includes('edit'),
         delete: moduleActions.includes('delete'),
-        }
+      }
     }))
     toast.success('Preset Applied', `${preset.name} permissions have been applied`)
   }
@@ -384,7 +384,7 @@ const UsersRole = () => {
     // Convert permissions to the new database format: {modules: {module_name: [actions]}}
     // When creating a new role, default to empty permissions (user will configure later via Permission Matrix tab)
     const permissionsForDb: { modules: Record<string, string[]> } = { modules: {} }
-    
+
     // Note: Permissions are configured later via the "Permission Matrix" tab
     // This ensures the role is created with empty permissions initially
 
@@ -484,10 +484,10 @@ const UsersRole = () => {
             <div className="h-8 bg-gray-200 rounded w-64 mb-4"></div>
             <div className="h-4 bg-gray-200 rounded w-48 mb-8"></div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-              {[1,2,3,4].map(i => <div key={i} className="h-20 bg-gray-200 rounded-xl"></div>)}
+              {[1, 2, 3, 4].map(i => <div key={i} className="h-20 bg-gray-200 rounded-xl"></div>)}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[1,2,3,4,5,6].map(i => <div key={i} className="h-40 bg-gray-200 rounded-2xl"></div>)}
+              {[1, 2, 3, 4, 5, 6].map(i => <div key={i} className="h-40 bg-gray-200 rounded-2xl"></div>)}
             </div>
           </div>
         </div>
@@ -502,7 +502,7 @@ const UsersRole = () => {
         <PageHeader
           title="User Roles & Permissions"
           subtitle="Manage staff roles and access control"
-          backLink="/dinedex/settings"
+          backLink="/settings"
         >
           <ActionButton variant="primary" size="md" onClick={() => setShowCreateModal(true)} icon={
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -537,21 +537,19 @@ const UsersRole = () => {
         <div className="flex gap-2 mb-6">
           <button
             onClick={() => setActiveTab('roles')}
-            className={`px-4 py-2 rounded-xl font-semibold text-sm transition-all ${
-              activeTab === 'roles' 
-                ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg' 
+            className={`px-4 py-2 rounded-xl font-semibold text-sm transition-all ${activeTab === 'roles'
+                ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg'
                 : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
-            }`}
+              }`}
           >
             Roles ({roles.length})
           </button>
           <button
             onClick={() => setActiveTab('permissions')}
-            className={`px-4 py-2 rounded-xl font-semibold text-sm transition-all ${
-              activeTab === 'permissions' 
-                ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg' 
+            className={`px-4 py-2 rounded-xl font-semibold text-sm transition-all ${activeTab === 'permissions'
+                ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg'
                 : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
-            }`}
+              }`}
           >
             Permission Matrix
           </button>
@@ -568,10 +566,10 @@ const UsersRole = () => {
 
             {/* Roles Grid */}
             {filteredRoles.length === 0 ? (
-              <EmptyState 
-                icon={<svg className="w-full h-full" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>} 
-                title="No Roles Found" 
-                description="No roles match your search criteria." 
+              <EmptyState
+                icon={<svg className="w-full h-full" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>}
+                title="No Roles Found"
+                description="No roles match your search criteria."
               />
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -612,14 +610,14 @@ const UsersRole = () => {
                           <span>{getStaffCount(role.id)} users</span>
                         </div>
                         <div className="flex gap-2">
-                          <button 
+                          <button
                             onClick={() => handleEditRole(role)}
                             className="px-3 py-1.5 text-xs font-semibold text-orange-600 hover:bg-orange-50 rounded-lg transition-all"
                           >
                             Edit
                           </button>
                           {!role.is_system && (
-                            <button 
+                            <button
                               onClick={() => handleDeleteRole(role.id)}
                               className="px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-lg transition-all"
                             >
@@ -652,36 +650,36 @@ const UsersRole = () => {
                     setSelectedRoleForPermissions(role)
                     // Load role's permissions into state
                     const rolePerms = role.permissions as any
-                    
+
                     // Handle new database format: {modules: {module_name: [actions]}}
                     if (rolePerms?.modules && typeof rolePerms.modules === 'object') {
                       setModulePermissions(prev => prev.map(module => {
                         const moduleActions = rolePerms.modules[module.id]
-                          if (Array.isArray(moduleActions)) {
-                            return {
+                        if (Array.isArray(moduleActions)) {
+                          return {
                             ...module,
-                              view: moduleActions.includes('view'),
-                              create: moduleActions.includes('create'),
-                              edit: moduleActions.includes('edit'),
-                              delete: moduleActions.includes('delete'),
-                            }
+                            view: moduleActions.includes('view'),
+                            create: moduleActions.includes('create'),
+                            edit: moduleActions.includes('edit'),
+                            delete: moduleActions.includes('delete'),
                           }
+                        }
                         return { ...module, view: false, create: false, edit: false, delete: false }
                       }))
-                    } 
+                    }
                     // Fallback to old array format for backward compatibility
                     else if (Array.isArray(rolePerms)) {
                       setModulePermissions(prev => prev.map(module => {
                         const rolePerm = rolePerms.find((p: any) => p.module === module.id)
-                          if (rolePerm) {
-                            return {
+                        if (rolePerm) {
+                          return {
                             ...module,
                             view: rolePerm.actions?.view || false,
                             create: rolePerm.actions?.create || false,
                             edit: rolePerm.actions?.edit || false,
                             delete: rolePerm.actions?.delete || false,
-                            }
                           }
+                        }
                         return { ...module, view: false, create: false, edit: false, delete: false }
                       }))
                     } else {
@@ -729,7 +727,7 @@ const UsersRole = () => {
                     <div>
                       <h3 className="font-bold text-gray-900">Quick Templates</h3>
                       <p className="text-sm text-gray-500">Apply preset permissions for common roles</p>
-                  </div>
+                    </div>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                     {presetRoles.map((preset) => (
@@ -739,29 +737,29 @@ const UsersRole = () => {
                         className="p-4 border-2 border-gray-200 rounded-xl hover:border-orange-400 hover:bg-orange-50 transition-all text-left group"
                       >
                         <div className="flex items-center gap-3 mb-2">
-                          <div 
+                          <div
                             className="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-sm shadow-md"
                             style={{ background: preset.color }}
                           >
                             {preset.name.charAt(0)}
-                    </div>
-                    <div>
+                          </div>
+                          <div>
                             <h4 className="font-semibold text-gray-900 group-hover:text-orange-600">{preset.name}</h4>
                             <p className="text-xs text-gray-500">{preset.description}</p>
                           </div>
                         </div>
                       </button>
                     ))}
-                    </div>
                   </div>
-                  
+                </div>
+
                 {/* Module Permission Matrix */}
                 <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                   <div className="p-4 border-b border-gray-100 bg-gray-50">
                     <h2 className="font-bold text-gray-900">Module Permissions</h2>
                     <p className="text-sm text-gray-500">Configure module-level access for {selectedRoleForPermissions.name}</p>
                   </div>
-                  
+
                   {/* Table Header */}
                   <div className="hidden md:grid grid-cols-6 gap-4 p-4 border-b border-gray-100 bg-gray-50 text-xs font-semibold text-gray-600">
                     <div className="col-span-2">Module</div>
@@ -791,8 +789,8 @@ const UsersRole = () => {
                           {/* Permission Checkboxes */}
                           <div className="flex md:justify-center">
                             <label className="flex items-center gap-2 cursor-pointer">
-                              <Checkbox 
-                                checked={module.view} 
+                              <Checkbox
+                                checked={module.view}
                                 onChange={() => togglePermission(module.id, 'view')}
                               />
                               <span className="text-xs text-gray-600 md:hidden">View</span>
@@ -800,8 +798,8 @@ const UsersRole = () => {
                           </div>
                           <div className="flex md:justify-center">
                             <label className="flex items-center gap-2 cursor-pointer">
-                              <Checkbox 
-                                checked={module.create} 
+                              <Checkbox
+                                checked={module.create}
                                 onChange={() => togglePermission(module.id, 'create')}
                               />
                               <span className="text-xs text-gray-600 md:hidden">Create</span>
@@ -809,8 +807,8 @@ const UsersRole = () => {
                           </div>
                           <div className="flex md:justify-center">
                             <label className="flex items-center gap-2 cursor-pointer">
-                              <Checkbox 
-                                checked={module.edit} 
+                              <Checkbox
+                                checked={module.edit}
                                 onChange={() => togglePermission(module.id, 'edit')}
                               />
                               <span className="text-xs text-gray-600 md:hidden">Edit</span>
@@ -818,18 +816,18 @@ const UsersRole = () => {
                           </div>
                           <div className="flex md:justify-center">
                             <label className="flex items-center gap-2 cursor-pointer">
-                              <Checkbox 
-                                checked={module.delete} 
+                              <Checkbox
+                                checked={module.delete}
                                 onChange={() => togglePermission(module.id, 'delete')}
                               />
                               <span className="text-xs text-gray-600 md:hidden">Delete</span>
                             </label>
                           </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
 
                 {/* Save Button */}
                 <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
@@ -838,22 +836,22 @@ const UsersRole = () => {
                       <h3 className="font-semibold text-gray-900">Save Changes</h3>
                       <p className="text-sm text-gray-500">Update permissions for {selectedRoleForPermissions?.name || 'this role'}</p>
                     </div>
-                    <ActionButton 
-                      variant="primary" 
+                    <ActionButton
+                      variant="primary"
                       size="lg"
                       onClick={async () => {
                         if (!selectedRoleForPermissions) return
-                        
+
                         // Convert permissions to the new database format: {modules: {module_name: [actions]}}
                         const permissionsForDb: { modules: Record<string, string[]> } = { modules: {} }
-                        
+
                         modulePermissions.forEach(module => {
                           const allowedActions: string[] = []
                           if (module.view) allowedActions.push('view')
                           if (module.create) allowedActions.push('create')
                           if (module.edit) allowedActions.push('edit')
                           if (module.delete) allowedActions.push('delete')
-                          
+
                           // Only add module if it has at least one action
                           if (allowedActions.length > 0) {
                             permissionsForDb.modules[module.id] = allowedActions
@@ -921,23 +919,23 @@ const UsersRole = () => {
               <div className="p-5 space-y-5">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Role Name *</label>
-                  <input 
-                    type="text" 
-                    value={roleName} 
-                    onChange={(e) => setRoleName(e.target.value)} 
-                    placeholder="e.g., Supervisor" 
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all" 
+                  <input
+                    type="text"
+                    value={roleName}
+                    onChange={(e) => setRoleName(e.target.value)}
+                    placeholder="e.g., Supervisor"
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all"
                   />
                 </div>
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Description</label>
-                  <textarea 
-                    value={roleDescription} 
-                    onChange={(e) => setRoleDescription(e.target.value)} 
-                    placeholder="Brief description of this role's responsibilities..." 
-                    rows={3} 
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all resize-none" 
+                  <textarea
+                    value={roleDescription}
+                    onChange={(e) => setRoleDescription(e.target.value)}
+                    placeholder="Brief description of this role's responsibilities..."
+                    rows={3}
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all resize-none"
                   />
                 </div>
 
@@ -945,14 +943,13 @@ const UsersRole = () => {
                   <label className="block text-sm font-semibold text-gray-700 mb-3">Role Color *</label>
                   <div className="flex flex-wrap gap-3">
                     {colors.map((color) => (
-                      <button 
-                        key={color.value} 
-                        onClick={() => setSelectedColor(color.value)} 
-                        className={`w-12 h-12 rounded-xl bg-gradient-to-br ${color.gradient} transition-all ${
-                          selectedColor === color.value 
-                            ? 'ring-4 ring-offset-2 ring-orange-300 scale-110' 
+                      <button
+                        key={color.value}
+                        onClick={() => setSelectedColor(color.value)}
+                        className={`w-12 h-12 rounded-xl bg-gradient-to-br ${color.gradient} transition-all ${selectedColor === color.value
+                            ? 'ring-4 ring-offset-2 ring-orange-300 scale-110'
                             : 'hover:scale-105'
-                        }`} 
+                          }`}
                         title={color.name}
                       />
                     ))}
@@ -1014,24 +1011,24 @@ const UsersRole = () => {
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Role Name *</label>
-                  <input 
-                    type="text" 
-                    value={roleName} 
-                    onChange={(e) => setRoleName(e.target.value)} 
-                    placeholder="e.g., Supervisor" 
+                  <input
+                    type="text"
+                    value={roleName}
+                    onChange={(e) => setRoleName(e.target.value)}
+                    placeholder="e.g., Supervisor"
                     disabled={selectedRole.is_system}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all disabled:bg-gray-100 disabled:cursor-not-allowed" 
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all disabled:bg-gray-100 disabled:cursor-not-allowed"
                   />
                 </div>
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Description</label>
-                  <textarea 
-                    value={roleDescription} 
-                    onChange={(e) => setRoleDescription(e.target.value)} 
-                    placeholder="Brief description of this role's responsibilities..." 
-                    rows={3} 
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all resize-none" 
+                  <textarea
+                    value={roleDescription}
+                    onChange={(e) => setRoleDescription(e.target.value)}
+                    placeholder="Brief description of this role's responsibilities..."
+                    rows={3}
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 transition-all resize-none"
                   />
                 </div>
 
@@ -1039,14 +1036,13 @@ const UsersRole = () => {
                   <label className="block text-sm font-semibold text-gray-700 mb-3">Role Color</label>
                   <div className="flex flex-wrap gap-3">
                     {colors.map((color) => (
-                      <button 
-                        key={color.value} 
-                        onClick={() => setSelectedColor(color.value)} 
-                        className={`w-12 h-12 rounded-xl bg-gradient-to-br ${color.gradient} transition-all ${
-                          selectedColor === color.value 
-                            ? 'ring-4 ring-offset-2 ring-orange-300 scale-110' 
+                      <button
+                        key={color.value}
+                        onClick={() => setSelectedColor(color.value)}
+                        className={`w-12 h-12 rounded-xl bg-gradient-to-br ${color.gradient} transition-all ${selectedColor === color.value
+                            ? 'ring-4 ring-offset-2 ring-orange-300 scale-110'
                             : 'hover:scale-105'
-                        }`} 
+                          }`}
                         title={color.name}
                       />
                     ))}

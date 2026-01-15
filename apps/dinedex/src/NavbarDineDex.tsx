@@ -56,7 +56,7 @@ const NavbarDineDex = () => {
       >
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link to="/dinedex" className="flex items-center group cursor-pointer">
+          <Link to="/" className="flex items-center group cursor-pointer">
             <img 
               src={DineDexLogo} 
               alt="DineDex" 
@@ -85,13 +85,13 @@ const NavbarDineDex = () => {
           {/* CTA Button */}
           <div className="hidden md:flex items-center gap-3">
             <Link
-              to="/dinedex/login"
+              to="/login"
               className="text-gray-600 hover:text-orange-600 px-4 py-2 text-sm font-medium transition-colors duration-200"
             >
               Login
             </Link>
             <Link
-              to="/dinedex/signup"
+              to="/signup"
               className="bg-gradient-to-r from-orange-500 to-red-500 text-white px-5 py-2 rounded-full text-sm font-medium hover:shadow-lg hover:shadow-orange-500/25 transition-all duration-200"
             >
               Get Started
@@ -141,14 +141,14 @@ const NavbarDineDex = () => {
               ))}
               <div className="pt-2 space-y-2 border-t border-gray-100 mt-2">
                 <Link
-                  to="/dinedex/login"
+                  to="/login"
                   className="block text-gray-700 py-3 px-4 text-center text-base font-medium hover:bg-orange-50 hover:text-orange-600 rounded-xl transition-colors duration-200"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   Login
                 </Link>
                 <Link
-                  to="/dinedex/signup"
+                  to="/signup"
                   className="block bg-gradient-to-r from-orange-500 to-red-500 text-white py-3 rounded-xl text-center text-base font-medium hover:shadow-lg hover:shadow-orange-500/25 transition-all duration-200"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >

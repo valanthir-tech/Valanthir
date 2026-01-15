@@ -9,7 +9,7 @@ const Signup = () => {
   const [isEmailLoading, setIsEmailLoading] = useState(false)
   const [error, setError] = useState('')
   const [showEmailForm, setShowEmailForm] = useState(false)
-  
+
   const [formData, setFormData] = useState({
     restaurantName: '',
     ownerName: '',
@@ -56,7 +56,7 @@ const Signup = () => {
           address: formData.address,
         }
       )
-      
+
       if (signUpError) {
         setError(signUpError.message)
       } else {
@@ -87,14 +87,14 @@ const Signup = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            
+
             <span className="inline-flex items-center px-3 py-1 rounded-full bg-green-50 border border-green-100 text-green-600 text-xs font-medium mb-4">
               SUCCESS
             </span>
-            
+
             <h2 className="text-3xl font-light text-gray-900 mb-3">Check Your Email!</h2>
             <p className="text-gray-500 font-light mb-8">
-              We've sent a confirmation link to <strong className="text-gray-700">{formData.email}</strong>. 
+              We've sent a confirmation link to <strong className="text-gray-700">{formData.email}</strong>.
               Click the link to verify your account.
             </p>
 
@@ -106,7 +106,7 @@ const Signup = () => {
             </div>
 
             <Link
-              to="/dinedex/login"
+              to="/login"
               className="inline-flex items-center justify-center w-full py-4 px-6 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-medium hover:shadow-lg hover:shadow-orange-500/25 transition-all duration-300"
             >
               Go to Login
@@ -132,7 +132,7 @@ const Signup = () => {
 
       {/* Left Side - Branding (Hidden on mobile) */}
       <div className="hidden lg:flex lg:w-1/2 relative z-10 flex-col justify-center px-12 xl:px-20">
-        <Link to="/dinedex" className="inline-flex items-center gap-3 mb-12">
+        <Link to="/" className="inline-flex items-center gap-3 mb-12">
           <img src="/DineDex.png" alt="DineDex" className="w-12 h-12 rounded-xl" />
           <span className="text-2xl font-light text-gray-900">
             Dine<span className="text-orange-500 font-medium">Dex</span>
@@ -175,7 +175,7 @@ const Signup = () => {
         <div className={`w-full ${showEmailForm ? 'max-w-xl' : 'max-w-md'}`}>
           {/* Mobile Logo */}
           <div className="lg:hidden text-center mb-8">
-            <Link to="/dinedex" className="inline-flex items-center gap-3 justify-center">
+            <Link to="/" className="inline-flex items-center gap-3 justify-center">
               <img src="/DineDex.png" alt="DineDex" className="w-10 h-10 rounded-xl" />
               <span className="text-xl font-light text-gray-900">
                 Dine<span className="text-orange-500 font-medium">Dex</span>
@@ -421,7 +421,7 @@ const Signup = () => {
             <div className="mt-8 pt-6 border-t border-gray-100 text-center">
               <p className="text-gray-600">
                 Already have an account?{' '}
-                <Link to="/dinedex/login" className="text-orange-500 hover:text-orange-600 font-semibold transition-colors">
+                <Link to="/login" className="text-orange-500 hover:text-orange-600 font-semibold transition-colors">
                   Sign in
                 </Link>
               </p>
@@ -430,7 +430,7 @@ const Signup = () => {
 
           {/* Back to Home */}
           <div className="mt-8 text-center">
-            <Link to="/dinedex" className="inline-flex items-center gap-2 text-gray-500 hover:text-gray-700 font-medium transition-colors">
+            <Link to="/" className="inline-flex items-center gap-2 text-gray-500 hover:text-gray-700 font-medium transition-colors">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>

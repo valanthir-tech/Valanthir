@@ -25,11 +25,11 @@ const PhoneIcon = ({ className = "w-5 h-5", style }: { className?: string; style
   </svg>
 )
 
-export default function ReservationBlock({ 
-  content, 
-  theme, 
+export default function ReservationBlock({
+  content,
+  theme,
   restaurantSlug,
-  isEditing 
+  isEditing
 }: ReservationBlockProps) {
   // Button style classes
   const buttonStyleClasses = {
@@ -45,18 +45,18 @@ export default function ReservationBlock({
     if (content.linkType === 'phone' && content.phoneNumber) {
       return `tel:${content.phoneNumber}`
     }
-    
+
     if (content.linkType === 'external' && content.externalUrl) {
-      return content.externalUrl.startsWith('http') 
-        ? content.externalUrl 
+      return content.externalUrl.startsWith('http')
+        ? content.externalUrl
         : `https://${content.externalUrl}`
     }
-    
+
     // Internal link to reservation page
     if (restaurantSlug) {
-      return `/dinedex/customer/book?restaurant=${restaurantSlug}`
+      return `/customer/book?restaurant=${restaurantSlug}`
     }
-    
+
     return '#'
   }
 
@@ -65,25 +65,25 @@ export default function ReservationBlock({
   return (
     <div className="flex flex-col items-center justify-center h-full text-center p-4">
       {/* Icon */}
-      <div 
+      <div
         className="p-4 rounded-full mb-4"
         style={{ backgroundColor: theme.secondaryColor + '20' }}
       >
         {isPhone ? (
-          <PhoneIcon 
-            className="w-8 h-8" 
+          <PhoneIcon
+            className="w-8 h-8"
             style={{ color: theme.secondaryColor }}
           />
         ) : (
-          <CalendarIcon 
-            className="w-8 h-8" 
+          <CalendarIcon
+            className="w-8 h-8"
             style={{ color: theme.secondaryColor }}
           />
         )}
       </div>
 
       {/* Title */}
-      <h3 
+      <h3
         className="font-bold text-xl mb-2"
         style={{ color: theme.textColor }}
       >
@@ -92,7 +92,7 @@ export default function ReservationBlock({
 
       {/* Subtitle */}
       {content.subtitle && (
-        <p 
+        <p
           className="text-sm mb-4"
           style={{ color: theme.mutedTextColor }}
         >
@@ -102,7 +102,7 @@ export default function ReservationBlock({
 
       {/* Show phone number if phone type */}
       {isPhone && content.phoneNumber && (
-        <p 
+        <p
           className="text-lg font-medium mb-4"
           style={{ color: theme.primaryColor }}
         >

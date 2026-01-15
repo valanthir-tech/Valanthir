@@ -10,10 +10,10 @@ const ActivityLog = () => {
   const navigate = useNavigate()
   const toast = useToast()
   const { currentRestaurant } = useSupabaseAuth()
-  const { logs, isLoading, totalCount, fetchLogs, getEntityTypes } = useActivityLogs({ 
-    restaurantId: currentRestaurant?.id || '' 
+  const { logs, isLoading, totalCount, fetchLogs, getEntityTypes } = useActivityLogs({
+    restaurantId: currentRestaurant?.id || ''
   })
-  
+
   const [searchQuery, setSearchQuery] = useState('')
   const [filterType, setFilterType] = useState<string>('all')
   const [dateFilter, setDateFilter] = useState('')
@@ -31,7 +31,7 @@ const ActivityLog = () => {
       loadEntityTypes()
     }
   }, [currentRestaurant?.id, getEntityTypes])
-  
+
   // Fetch logs when filters change
   useEffect(() => {
     fetchLogs({
@@ -89,8 +89,8 @@ const ActivityLog = () => {
 
   const tabs = activityTypes.map(type => ({
     id: type,
-    label: type === 'all' 
-      ? `All (${totalCount})` 
+    label: type === 'all'
+      ? `All (${totalCount})`
       : type.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
   }))
 
@@ -107,7 +107,7 @@ const ActivityLog = () => {
         <PageHeader
           title="Activity Log"
           subtitle="Track all activities and changes in your restaurant"
-          backLink="/dinedex/settings"
+          backLink="/settings"
         >
           <ActionButton
             variant="primary"
@@ -253,7 +253,7 @@ const ActivityLog = () => {
                 <span className="font-semibold">{totalPages}</span> ({totalCount} total activities)
               </p>
               <div className="flex items-center gap-2">
-                <button 
+                <button
                   onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
                   className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
@@ -266,17 +266,16 @@ const ActivityLog = () => {
                     <button
                       key={pageNum}
                       onClick={() => setCurrentPage(pageNum)}
-                      className={`px-4 py-2 rounded-lg font-semibold transition-all ${
-                        currentPage === pageNum
+                      className={`px-4 py-2 rounded-lg font-semibold transition-all ${currentPage === pageNum
                           ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white'
                           : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                      }`}
+                        }`}
                     >
                       {pageNum}
                     </button>
                   )
                 })}
-                <button 
+                <button
                   onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                   disabled={currentPage === totalPages}
                   className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed"

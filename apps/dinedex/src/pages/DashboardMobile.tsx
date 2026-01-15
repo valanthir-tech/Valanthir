@@ -28,7 +28,7 @@ const Dashboard = () => {
   const [activeTab, setActiveTab] = useState<string>('overview')
   const [timeFilter, setTimeFilter] = useState<'today' | 'week' | 'month'>('today')
   const [showInviteModal, setShowInviteModal] = useState(false)
-  
+
   // Get data from context (real or sample)
   const { stats, orders, topStaff: staffData, isLoading, isUsingRealData } = useAppData()
 
@@ -50,11 +50,11 @@ const Dashboard = () => {
   const restaurantId = currentRestaurant?.id
 
   // Staff invitations hook for real data
-  const { 
-    pendingStaff: realPendingStaff, 
-    fetchPendingStaff, 
+  const {
+    pendingStaff: realPendingStaff,
+    fetchPendingStaff,
     removePendingStaff,
-    isLoading: staffLoading 
+    isLoading: staffLoading
   } = useStaffInvitations(restaurantId)
 
   // Use real data only - no demo fallback
@@ -80,7 +80,7 @@ const Dashboard = () => {
   }
 
   const recentOrders = [...orders]
-    .sort((a: any, b: any) => 
+    .sort((a: any, b: any) =>
       new Date(b.createdAt || b.created_at).getTime() - new Date(a.createdAt || a.created_at).getTime()
     )
     .slice(0, 5)
@@ -107,8 +107,8 @@ const Dashboard = () => {
   const topStaff = staffData.slice(0, 3)
 
   const tabs = [
-    { 
-      id: 'overview', 
+    {
+      id: 'overview',
       label: 'Overview',
       icon: (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -116,8 +116,8 @@ const Dashboard = () => {
         </svg>
       )
     },
-    { 
-      id: 'orders', 
+    {
+      id: 'orders',
       label: 'Orders',
       icon: (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -125,8 +125,8 @@ const Dashboard = () => {
         </svg>
       )
     },
-    { 
-      id: 'revenue', 
+    {
+      id: 'revenue',
       label: 'Revenue',
       icon: (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -151,7 +151,7 @@ const Dashboard = () => {
           <ActionButton
             variant="primary"
             size="md"
-            href="/dinedex/pos"
+            href="/pos"
             icon={
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -182,7 +182,7 @@ const Dashboard = () => {
                 </div>
               </div>
               <button
-                onClick={() => window.location.href = '/dinedex/staff?tab=pending'}
+                onClick={() => window.location.href = '/staff?tab=pending'}
                 className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-500 to-red-500 text-white font-semibold rounded-lg hover:shadow-lg transition-all"
               >
                 <span>Manage Staff</span>
@@ -314,20 +314,20 @@ const Dashboard = () => {
               <DonutChart
                 title="Order Types"
                 data={[
-                  { 
-                    label: 'Dine-In', 
-                    value: orders.filter((o: any) => (o.orderType || o.order_type) === 'dine-in' || (o.orderType || o.order_type) === 'dine_in').length, 
-                    color: '#3b82f6' 
+                  {
+                    label: 'Dine-In',
+                    value: orders.filter((o: any) => (o.orderType || o.order_type) === 'dine-in' || (o.orderType || o.order_type) === 'dine_in').length,
+                    color: '#3b82f6'
                   },
-                  { 
-                    label: 'Delivery', 
-                    value: orders.filter((o: any) => (o.orderType || o.order_type) === 'delivery').length, 
-                    color: '#10b981' 
+                  {
+                    label: 'Delivery',
+                    value: orders.filter((o: any) => (o.orderType || o.order_type) === 'delivery').length,
+                    color: '#10b981'
                   },
-                  { 
-                    label: 'Takeaway', 
-                    value: orders.filter((o: any) => (o.orderType || o.order_type) === 'takeaway').length, 
-                    color: '#8b5cf6' 
+                  {
+                    label: 'Takeaway',
+                    value: orders.filter((o: any) => (o.orderType || o.order_type) === 'takeaway').length,
+                    color: '#8b5cf6'
                   }
                 ]}
                 height={180}
@@ -365,7 +365,7 @@ const Dashboard = () => {
                 <QuickActionCard
                   title="Manage Orders"
                   description="View and manage all orders"
-                  href="/dinedex/orders"
+                  href="/orders"
                   gradient="from-orange-500 to-red-600"
                   icon={
                     <svg className="w-4 h-4 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -376,7 +376,7 @@ const Dashboard = () => {
                 <QuickActionCard
                   title="Kitchen Display"
                   description="Kitchen order tickets"
-                  href="/dinedex/kot"
+                  href="/kot"
                   gradient="from-blue-500 to-indigo-600"
                   icon={
                     <svg className="w-4 h-4 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -387,7 +387,7 @@ const Dashboard = () => {
                 <QuickActionCard
                   title="Analytics"
                   description="View detailed reports"
-                  href="/dinedex/analytics"
+                  href="/analytics"
                   gradient="from-purple-500 to-pink-600"
                   icon={
                     <svg className="w-4 h-4 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -417,14 +417,14 @@ const Dashboard = () => {
                     description: `${orderStats.pendingOrders} orders waiting`,
                     icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>,
                     color: 'yellow' as const,
-                    link: '/dinedex/orders'
+                    link: '/orders'
                   }] : []),
                   ...(orderStats.readyOrders > 0 ? [{
                     title: 'Ready to Serve',
                     description: `${orderStats.readyOrders} orders ready`,
                     icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>,
                     color: 'green' as const,
-                    link: '/dinedex/orders'
+                    link: '/orders'
                   }] : [])
                 ]}
               />
@@ -435,7 +435,7 @@ const Dashboard = () => {
               <RecentOrdersTable
                 orders={recentOrders}
                 title="Recent Orders"
-                viewAllLink="/dinedex/orders"
+                viewAllLink="/orders"
               />
               <TopPerformersCard
                 staff={topStaff}
@@ -525,22 +525,22 @@ const Dashboard = () => {
                   </div>
                   Orders by Type
                 </h3>
-                <HorizontalBarChart 
+                <HorizontalBarChart
                   data={[
-                    { 
-                      label: 'Dine-In', 
-                      value: orders.filter((o: any) => (o.orderType || o.order_type) === 'dine-in' || (o.orderType || o.order_type) === 'dine_in').length, 
-                      color: '#3b82f6' 
+                    {
+                      label: 'Dine-In',
+                      value: orders.filter((o: any) => (o.orderType || o.order_type) === 'dine-in' || (o.orderType || o.order_type) === 'dine_in').length,
+                      color: '#3b82f6'
                     },
-                    { 
-                      label: 'Delivery', 
-                      value: orders.filter((o: any) => (o.orderType || o.order_type) === 'delivery').length, 
-                      color: '#10b981' 
+                    {
+                      label: 'Delivery',
+                      value: orders.filter((o: any) => (o.orderType || o.order_type) === 'delivery').length,
+                      color: '#10b981'
                     },
-                    { 
-                      label: 'Takeaway', 
-                      value: orders.filter((o: any) => (o.orderType || o.order_type) === 'takeaway').length, 
-                      color: '#8b5cf6' 
+                    {
+                      label: 'Takeaway',
+                      value: orders.filter((o: any) => (o.orderType || o.order_type) === 'takeaway').length,
+                      color: '#8b5cf6'
                     }
                   ]}
                   height={180}
@@ -639,7 +639,7 @@ const Dashboard = () => {
                   </div>
                   All Orders
                 </h2>
-                <ActionButton variant="primary" size="sm" href="/dinedex/orders">
+                <ActionButton variant="primary" size="sm" href="/orders">
                   View All →
                 </ActionButton>
               </div>
@@ -647,7 +647,7 @@ const Dashboard = () => {
                 {recentOrders.map((order: any) => (
                   <Link
                     key={order.id}
-                    to="/dinedex/pos"
+                    to="/pos"
                     className="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-transparent rounded-xl hover:from-orange-50/50 hover:to-transparent transition-all duration-200 group"
                   >
                     <div className="flex items-center gap-3">
@@ -681,7 +681,7 @@ const Dashboard = () => {
               <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -translate-y-20 translate-x-20" />
               <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full translate-y-12 -translate-x-12" />
               <div className="absolute top-1/2 right-1/4 w-16 h-16 bg-white/5 rounded-full" />
-              
+
               <div className="relative z-10 flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-medium mb-2 text-white/80 uppercase tracking-wide">Total Revenue</h3>
@@ -720,18 +720,18 @@ const Dashboard = () => {
               {/* Payment Method Distribution */}
               <DonutChart
                 title="Payment Methods"
-                data={paymentMethodData.length > 0 
+                data={paymentMethodData.length > 0
                   ? paymentMethodData.map((pm, i) => ({
-                      label: pm.method,
-                      value: Math.round(pm.amount),
-                      color: ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b'][i % 4]
-                    }))
+                    label: pm.method,
+                    value: Math.round(pm.amount),
+                    color: ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b'][i % 4]
+                  }))
                   : [
-                      { label: 'Cash', value: Math.round(totalRevenue * 0.45), color: '#10b981' },
-                      { label: 'Card', value: Math.round(totalRevenue * 0.30), color: '#3b82f6' },
-                      { label: 'eSewa', value: Math.round(totalRevenue * 0.15), color: '#8b5cf6' },
-                      { label: 'Khalti', value: Math.round(totalRevenue * 0.10), color: '#f59e0b' }
-                    ]
+                    { label: 'Cash', value: Math.round(totalRevenue * 0.45), color: '#10b981' },
+                    { label: 'Card', value: Math.round(totalRevenue * 0.30), color: '#3b82f6' },
+                    { label: 'eSewa', value: Math.round(totalRevenue * 0.15), color: '#8b5cf6' },
+                    { label: 'Khalti', value: Math.round(totalRevenue * 0.10), color: '#f59e0b' }
+                  ]
                 }
                 height={220}
               />
@@ -887,7 +887,7 @@ const Dashboard = () => {
                 </div>
                 Monthly Revenue Comparison
               </h3>
-              <HorizontalBarChart 
+              <HorizontalBarChart
                 data={[
                   { label: 'This Month', value: Math.round(totalRevenue * 1.2), color: '#f97316' },
                   { label: 'Last Month', value: Math.round(totalRevenue * 0.95), color: '#94a3b8' },

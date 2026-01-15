@@ -9,10 +9,10 @@ import { formatCurrency } from '@/utils/currencyFormatter'
 
 const PurchaseOrders = () => {
   const { currentRestaurant } = useSupabaseAuth()
-  const { 
-    purchaseOrders, 
+  const {
+    purchaseOrders,
     suppliers,
-    isLoading, 
+    isLoading,
     fetchPurchaseOrders,
     fetchSuppliers,
     createPurchaseOrder,
@@ -30,7 +30,7 @@ const PurchaseOrders = () => {
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [selectedOrder, setSelectedOrder] = useState<PurchaseOrder | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  
+
   const [formData, setFormData] = useState({
     supplier_id: '',
     po_number: '',
@@ -81,10 +81,10 @@ const PurchaseOrders = () => {
     if (activeTab === 'draft') statusMatch = order.status === 'draft'
     if (activeTab === 'pending') statusMatch = ['pending', 'approved', 'ordered'].includes(order.status)
     if (activeTab === 'received') statusMatch = order.status === 'received'
-    
+
     const supplierMatch = filterSupplier === 'all' || order.supplier_id === filterSupplier
     const searchMatch = order.po_number.toLowerCase().includes(searchQuery.toLowerCase())
-    
+
     return statusMatch && supplierMatch && searchMatch
   })
 
@@ -190,7 +190,7 @@ const PurchaseOrders = () => {
         {/* Header */}
         <PageHeader title="Purchase Orders" subtitle="Manage purchase orders and track deliveries">
           <div className="flex gap-2">
-            <Link to="/dinedex/inventory/overall">
+            <Link to="/inventory/overall">
               <ActionButton variant="outline" size="md">
                 ← Back to Inventory
               </ActionButton>
@@ -626,10 +626,10 @@ const PurchaseOrders = () => {
                 <ActionButton variant="outline" size="lg" onClick={() => setShowCreateModal(false)}>
                   Cancel
                 </ActionButton>
-                <ActionButton 
-                  variant="primary" 
-                  size="lg" 
-                  fullWidth 
+                <ActionButton
+                  variant="primary"
+                  size="lg"
+                  fullWidth
                   onClick={handleCreate}
                   disabled={isSubmitting || !formData.supplier_id || !formData.expected_date}
                 >

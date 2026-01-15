@@ -16,12 +16,12 @@ const DepartmentPage = () => {
   const navigate = useNavigate()
   const toast = useToast()
   const { currentRestaurant } = useSupabaseAuth()
-  const { 
-    departments: rawDepartments, 
-    isLoading, 
-    createDepartment, 
-    updateDepartment, 
-    deleteDepartment 
+  const {
+    departments: rawDepartments,
+    isLoading,
+    createDepartment,
+    updateDepartment,
+    deleteDepartment
   } = useDepartments({ restaurantId: currentRestaurant?.id || '' })
   const [searchQuery, setSearchQuery] = useState('')
   const [showAddModal, setShowAddModal] = useState(false)
@@ -56,7 +56,7 @@ const DepartmentPage = () => {
         name: newDepartment.name,
         description: newDepartment.description || undefined
       })
-      
+
       if (result) {
         toast.success('Department Added', `${newDepartment.name} has been created successfully`)
         setNewDepartment({ name: '', description: '' })
@@ -73,7 +73,7 @@ const DepartmentPage = () => {
         name: editingDepartment.name,
         description: editingDepartment.description
       })
-      
+
       if (result) {
         toast.success('Department Updated', 'Department has been updated successfully')
         setShowEditModal(false)
@@ -88,7 +88,7 @@ const DepartmentPage = () => {
     setDeletingDepartment(department)
     setDeleteError(null)
     setDeleteWarnings(null)
-    
+
     // Pre-fetch warnings about dependencies
     try {
       // Check staff assignments
@@ -96,13 +96,13 @@ const DepartmentPage = () => {
         .from('staff')
         .select('id', { count: 'exact', head: true })
         .eq('department_id', department.id)
-      
+
       // Check printer configurations
       const { count: printerCount } = await supabase
         .from('printer_configurations')
         .select('id', { count: 'exact', head: true })
         .eq('department_id', department.id)
-      
+
       setDeleteWarnings({
         staffCount: staffCount || 0,
         printerCount: printerCount || 0
@@ -111,7 +111,7 @@ const DepartmentPage = () => {
       // If we can't fetch warnings, continue anyway
       console.warn('Failed to fetch deletion warnings:', err)
     }
-    
+
     setShowDeleteModal(true)
   }
 
@@ -123,7 +123,7 @@ const DepartmentPage = () => {
 
     try {
       const result = await deleteDepartment(deletingDepartment.id)
-      
+
       if (result && typeof result === 'object') {
         if (result.success) {
           // Show warnings if any
@@ -135,7 +135,7 @@ const DepartmentPage = () => {
             if (result.warnings.printerCount > 0) {
               warnings.push(`${result.warnings.printerCount} printer configuration(s) were unlinked`)
             }
-            
+
             if (warnings.length > 0) {
               toast.success('Department Deleted', `Department removed. ${warnings.join(', ')}.`)
             } else {
@@ -144,7 +144,7 @@ const DepartmentPage = () => {
           } else {
             toast.success('Department Deleted', 'Department has been removed')
           }
-          
+
           setShowDeleteModal(false)
           setDeletingDepartment(null)
           setDeleteWarnings(null)
@@ -197,7 +197,7 @@ const DepartmentPage = () => {
         <PageHeader
           title="Departments"
           subtitle="Manage restaurant departments and teams"
-          backLink="/dinedex/settings"
+          backLink="/settings"
         >
           <ActionButton
             variant="primary"
@@ -275,7 +275,7 @@ const DepartmentPage = () => {
                 {/* Content */}
                 <div className="p-4">
                   <p className="text-sm text-gray-600 mb-4">{department.description || 'No description'}</p>
-                  
+
                   <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
                     <span className="flex items-center gap-1">
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -357,10 +357,10 @@ const DepartmentPage = () => {
                 <ActionButton variant="outline" size="lg" fullWidth onClick={() => setShowAddModal(false)}>
                   Cancel
                 </ActionButton>
-                <ActionButton 
-                  variant="primary" 
-                  size="lg" 
-                  fullWidth 
+                <ActionButton
+                  variant="primary"
+                  size="lg"
+                  fullWidth
                   onClick={handleAddDepartment}
                 >
                   Add Department

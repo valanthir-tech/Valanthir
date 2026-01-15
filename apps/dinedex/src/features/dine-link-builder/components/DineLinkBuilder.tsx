@@ -90,11 +90,10 @@ const BlockTypeButton = ({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`flex items-center gap-3 w-full p-3 rounded-lg text-left transition-all ${
-        disabled
+      className={`flex items-center gap-3 w-full p-3 rounded-lg text-left transition-all ${disabled
           ? 'opacity-50 cursor-not-allowed bg-gray-50'
           : 'hover:bg-gray-100 active:bg-gray-200'
-      }`}
+        }`}
     >
       <span className="text-2xl">{meta.icon}</span>
       <div className="flex-1 min-w-0">
@@ -158,11 +157,10 @@ const PreviewModeSelector = ({
         <button
           key={m.id}
           onClick={() => onChange(m.id)}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm transition-colors ${
-            mode === m.id
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm transition-colors ${mode === m.id
               ? 'bg-white text-gray-900 shadow-sm'
               : 'text-gray-500 hover:text-gray-700'
-          }`}
+            }`}
           title={m.label}
         >
           {m.icon}
@@ -275,7 +273,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
 
   // Preview URL
   const previewUrl = website?.slug
-    ? `${window.location.origin}/dinedex/r/${website.slug}`
+    ? `${window.location.origin}/r/${website.slug}`
     : null
 
   // Check if block type can be added (some have max = 1)
@@ -364,21 +362,19 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
         <div className="flex border-b">
           <button
             onClick={() => setSidebarTab('blocks')}
-            className={`flex-1 px-4 py-2 text-sm font-medium transition-colors ${
-              sidebarTab === 'blocks'
+            className={`flex-1 px-4 py-2 text-sm font-medium transition-colors ${sidebarTab === 'blocks'
                 ? 'text-green-600 border-b-2 border-green-600'
                 : 'text-gray-500 hover:text-gray-700'
-            }`}
+              }`}
           >
             Blocks
           </button>
           <button
             onClick={() => setSidebarTab('settings')}
-            className={`flex-1 px-4 py-2 text-sm font-medium transition-colors ${
-              sidebarTab === 'settings'
+            className={`flex-1 px-4 py-2 text-sm font-medium transition-colors ${sidebarTab === 'settings'
                 ? 'text-green-600 border-b-2 border-green-600'
                 : 'text-gray-500 hover:text-gray-700'
-            }`}
+              }`}
           >
             Settings
           </button>
@@ -508,14 +504,12 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
                     role="switch"
                     aria-checked={website?.show_branding}
                     onClick={() => updateWebsite({ show_branding: !website?.show_branding })}
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                      website?.show_branding ? 'bg-green-600' : 'bg-gray-200'
-                    }`}
+                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${website?.show_branding ? 'bg-green-600' : 'bg-gray-200'
+                      }`}
                   >
                     <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                        website?.show_branding ? 'translate-x-6' : 'translate-x-1'
-                      }`}
+                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${website?.show_branding ? 'translate-x-6' : 'translate-x-1'
+                        }`}
                     />
                   </button>
                 </label>
@@ -590,11 +584,10 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
             <button
               onClick={handlePublishToggle}
               disabled={isPublishing || hasUnsavedChanges}
-              className={`px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 ${
-                website?.is_published
+              className={`px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 ${website?.is_published
                   ? 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                   : 'bg-green-600 text-white hover:bg-green-700'
-              } disabled:opacity-50`}
+                } disabled:opacity-50`}
             >
               {isPublishing ? (
                 <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
@@ -609,9 +602,8 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
         {/* Preview Area */}
         <div className="flex-1 overflow-auto p-4" style={{ backgroundColor: '#e5e7eb' }}>
           <div
-            className={`mx-auto transition-all duration-300 shadow-xl rounded-lg overflow-hidden ${
-              previewMode === 'tablet' ? 'max-w-[768px]' : previewMode === 'mobile' ? 'max-w-[375px]' : 'max-w-full'
-            }`}
+            className={`mx-auto transition-all duration-300 shadow-xl rounded-lg overflow-hidden ${previewMode === 'tablet' ? 'max-w-[768px]' : previewMode === 'mobile' ? 'max-w-[375px]' : 'max-w-full'
+              }`}
           >
             {website && (
               <DineLinkPreview

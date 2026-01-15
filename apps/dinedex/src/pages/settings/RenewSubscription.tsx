@@ -10,7 +10,7 @@ const RenewSubscription = () => {
   const toast = useToast()
   const { paymentQRCodes, isLoading, submitPayment, currentSubscription, availablePlans } = useSubscription()
   const fileInputRef = useRef<HTMLInputElement>(null)
-  
+
   const [paymentMethod, setPaymentMethod] = useState<'bank' | 'esewa'>('esewa')
   const [transactionId, setTransactionId] = useState('')
   const [paymentProof, setPaymentProof] = useState('')
@@ -69,7 +69,7 @@ const RenewSubscription = () => {
       // Upload to Supabase storage
       const fileExt = file.name.split('.').pop()
       const fileName = `payment_proof_${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`
-      
+
       const { data, error } = await supabase.storage
         .from('public-assets')
         .upload(`payment-proofs/${fileName}`, file, {
@@ -125,7 +125,7 @@ const RenewSubscription = () => {
     try {
       // Get the plan ID (use current plan or first available plan)
       const planId = currentSubscription?.plan_id || availablePlans[0]?.id || 1
-      
+
       const result = await submitPayment(
         planId,
         'monthly', // Default to monthly, could be dynamic
@@ -136,7 +136,7 @@ const RenewSubscription = () => {
 
       if (result.success) {
         toast.success('Payment Submitted!', 'Your payment has been submitted for verification. We will activate your subscription once verified.')
-        navigate('/dinedex/settings/billing-subscription')
+        navigate('/settings/billing-subscription')
       } else {
         toast.error('Submission Failed', 'Failed to submit payment. Please try again.')
       }
@@ -154,7 +154,7 @@ const RenewSubscription = () => {
         <PageHeader
           title="Renew Subscription"
           subtitle="Complete your payment to renew your subscription"
-          backLink="/dinedex/settings/billing-subscription"
+          backLink="/settings/billing-subscription"
         />
 
         <div className="grid lg:grid-cols-3 gap-6">
@@ -185,7 +185,7 @@ const RenewSubscription = () => {
                 </div>
                 Select Payment Method
               </h2>
-              
+
               <div className="grid grid-cols-2 gap-3 mb-6">
                 {[
                   { id: 'esewa', icon: <div className="w-6 h-6 bg-green-600 rounded flex items-center justify-center text-white font-bold text-xs">e</div>, name: 'eSewa', subtitle: 'Digital wallet' },
@@ -194,11 +194,10 @@ const RenewSubscription = () => {
                   <button
                     key={method.id}
                     onClick={() => setPaymentMethod(method.id as typeof paymentMethod)}
-                    className={`p-4 rounded-xl border-2 transition-all text-left ${
-                      paymentMethod === method.id
+                    className={`p-4 rounded-xl border-2 transition-all text-left ${paymentMethod === method.id
                         ? 'border-orange-500 bg-orange-50'
                         : 'border-gray-200 hover:border-gray-300'
-                    }`}
+                      }`}
                   >
                     <div className="flex items-center gap-3">
                       <div className="text-gray-700">{method.icon}</div>
@@ -219,9 +218,9 @@ const RenewSubscription = () => {
                     <div className="bg-gray-50 rounded-xl p-5 text-center">
                       <p className="text-sm font-bold text-gray-900 mb-3">Scan QR Code to Pay</p>
                       <div className="inline-block p-3 bg-white rounded-xl shadow-sm border border-gray-200">
-                        <img 
-                          src={paymentQRCodes?.bank_qr_url || ''} 
-                          alt="Bank QR Code" 
+                        <img
+                          src={paymentQRCodes?.bank_qr_url || ''}
+                          alt="Bank QR Code"
                           className="w-48 h-48 object-contain"
                           onError={(e) => {
                             (e.target as HTMLImageElement).src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect fill="%23f3f4f6" width="200" height="200"/><text fill="%239ca3af" font-size="14" x="50%" y="50%" text-anchor="middle">QR Not Available</text></svg>'
@@ -278,9 +277,9 @@ const RenewSubscription = () => {
                       />
                       {paymentProofPreview || paymentProof ? (
                         <div className="relative inline-block">
-                          <img 
-                            src={paymentProofPreview || paymentProof} 
-                            alt="Payment Proof" 
+                          <img
+                            src={paymentProofPreview || paymentProof}
+                            alt="Payment Proof"
                             className="w-full max-w-xs h-48 object-contain rounded-xl border border-gray-200 bg-gray-50"
                           />
                           <button
@@ -341,9 +340,9 @@ const RenewSubscription = () => {
                       </div>
                       <p className="text-sm font-bold text-gray-900 mb-3">Scan with eSewa App</p>
                       <div className="inline-block p-3 bg-white rounded-xl shadow-sm border border-green-200">
-                        <img 
-                          src={paymentQRCodes?.esewa_qr_url || ''} 
-                          alt="eSewa QR Code" 
+                        <img
+                          src={paymentQRCodes?.esewa_qr_url || ''}
+                          alt="eSewa QR Code"
                           className="w-48 h-48 object-contain"
                           onError={(e) => {
                             (e.target as HTMLImageElement).src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect fill="%23dcfce7" width="200" height="200"/><text fill="%2316a34a" font-size="14" x="50%" y="50%" text-anchor="middle">QR Not Available</text></svg>'
@@ -405,9 +404,9 @@ const RenewSubscription = () => {
                       />
                       {paymentProofPreview || paymentProof ? (
                         <div className="relative inline-block">
-                          <img 
-                            src={paymentProofPreview || paymentProof} 
-                            alt="Payment Proof" 
+                          <img
+                            src={paymentProofPreview || paymentProof}
+                            alt="Payment Proof"
                             className="w-full max-w-xs h-48 object-contain rounded-xl border border-green-200 bg-green-50"
                           />
                           <button

@@ -26,14 +26,14 @@ const ServiceDineIn = () => {
   const navigate = useNavigate()
   const { currentRestaurant } = useSupabaseAuth()
   const restaurantId = currentRestaurant?.id || ''
-  
-  const { orders: rawOrders, isLoading, error, fetchOrders, updateOrderStatus } = useOrders({ 
+
+  const { orders: rawOrders, isLoading, error, fetchOrders, updateOrderStatus } = useOrders({
     restaurantId,
-    autoFetch: false 
+    autoFetch: false
   })
 
   const [activeTab, setActiveTab] = useState<string>('all')
-  
+
   // Initialize print hook
   const { printKOT, isPrinting } = usePrint()
 
@@ -129,7 +129,7 @@ const ServiceDineIn = () => {
           <ActionButton
             variant="primary"
             size="md"
-            onClick={() => navigate('/dinedex/pos?type=dine_in')}
+            onClick={() => navigate('/pos?type=dine_in')}
             icon={
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -207,7 +207,7 @@ const ServiceDineIn = () => {
             title="No Dine-In Orders"
             description="No orders match the selected filter. Try another status or create a new order."
             actionLabel="New Dine-In"
-            onAction={() => navigate('/dinedex/pos?type=dine_in')}
+            onAction={() => navigate('/pos?type=dine_in')}
           />
         ) : !isLoading && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -260,9 +260,9 @@ const ServiceDineIn = () => {
                     <ActionButton variant="primary" size="sm" fullWidth>
                       View Order
                     </ActionButton>
-                    <ActionButton 
-                      variant="outline" 
-                      size="sm" 
+                    <ActionButton
+                      variant="outline"
+                      size="sm"
                       fullWidth
                       onClick={() => handlePrintKOT(order)}
                       disabled={isPrinting}

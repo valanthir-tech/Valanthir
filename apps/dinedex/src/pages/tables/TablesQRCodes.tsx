@@ -18,10 +18,10 @@ interface TableQR {
 const TablesQRCodes = () => {
   const { currentRestaurant } = useSupabaseAuth()
   const restaurantId = currentRestaurant?.id || ''
-  
-  const { tables, spaces, isLoading, error, fetchTables, fetchSpaces } = useTables({ 
+
+  const { tables, spaces, isLoading, error, fetchTables, fetchSpaces } = useTables({
     restaurantId,
-    autoFetch: false 
+    autoFetch: false
   })
 
   // Fetch data on mount
@@ -34,7 +34,7 @@ const TablesQRCodes = () => {
 
   // Map tables to QR code format
   const [qrCodeData, setQrCodeData] = useState<Record<string, { qrCode: string; lastGenerated: string }>>({})
-  
+
   const qrCodes = useMemo<TableQR[]>(() => {
     return tables.map(table => {
       const space = spaces.find(s => s.id === table.space_id)
@@ -44,7 +44,7 @@ const TablesQRCodes = () => {
         tableNo: table.table_number || `T-${table.id.slice(0, 4)}`,
         floor: space?.name || 'Main Floor',
         qrCode: qrData.qrCode,
-        menuUrl: `${window.location.origin}/dinedex/customer/entry?table=${table.id}&tableNo=${table.table_number}`,
+        menuUrl: `${window.location.origin}/customer/entry?table=${table.id}&tableNo=${table.table_number}`,
         lastGenerated: qrData.lastGenerated || table.updated_at?.split('T')[0] || new Date().toISOString().split('T')[0],
         scans: 0 // TODO: Track scans in database
       }

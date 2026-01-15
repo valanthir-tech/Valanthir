@@ -55,34 +55,34 @@ export default function OrderBlock({ content, theme, restaurantSlug, isEditing }
   // Generate order link
   const getOrderLink = () => {
     if (content.linkType === 'external' && content.externalUrl) {
-      return content.externalUrl.startsWith('http') 
-        ? content.externalUrl 
+      return content.externalUrl.startsWith('http')
+        ? content.externalUrl
         : `https://${content.externalUrl}`
     }
-    
+
     // Internal link to customer menu
     if (restaurantSlug) {
-      return `/dinedex/customer/menu?restaurant=${restaurantSlug}`
+      return `/customer/menu?restaurant=${restaurantSlug}`
     }
-    
+
     return '#'
   }
 
   return (
     <div className="flex flex-col items-center justify-center h-full text-center p-4">
       {/* Icon */}
-      <div 
+      <div
         className="p-4 rounded-full mb-4"
         style={{ backgroundColor: theme.primaryColor + '20' }}
       >
-        <ShoppingBagIcon 
-          className="w-8 h-8" 
+        <ShoppingBagIcon
+          className="w-8 h-8"
           style={{ color: theme.primaryColor }}
         />
       </div>
 
       {/* Title */}
-      <h3 
+      <h3
         className="font-bold text-xl mb-2"
         style={{ color: theme.textColor }}
       >
@@ -91,7 +91,7 @@ export default function OrderBlock({ content, theme, restaurantSlug, isEditing }
 
       {/* Subtitle */}
       {content.subtitle && (
-        <p 
+        <p
           className="text-sm mb-4"
           style={{ color: theme.mutedTextColor }}
         >
@@ -103,11 +103,11 @@ export default function OrderBlock({ content, theme, restaurantSlug, isEditing }
       {activeServices.length > 0 && (
         <div className="flex flex-wrap justify-center gap-2 mb-4">
           {content.services?.delivery && (
-            <span 
+            <span
               className="flex items-center gap-1 text-xs px-2 py-1 rounded-full"
-              style={{ 
+              style={{
                 backgroundColor: theme.primaryColor + '10',
-                color: theme.primaryColor 
+                color: theme.primaryColor
               }}
             >
               <TruckIcon className="w-3 h-3" />
@@ -115,11 +115,11 @@ export default function OrderBlock({ content, theme, restaurantSlug, isEditing }
             </span>
           )}
           {content.services?.takeaway && (
-            <span 
+            <span
               className="flex items-center gap-1 text-xs px-2 py-1 rounded-full"
-              style={{ 
+              style={{
                 backgroundColor: theme.primaryColor + '10',
-                color: theme.primaryColor 
+                color: theme.primaryColor
               }}
             >
               <PackageIcon className="w-3 h-3" />
@@ -127,11 +127,11 @@ export default function OrderBlock({ content, theme, restaurantSlug, isEditing }
             </span>
           )}
           {content.services?.dineIn && (
-            <span 
+            <span
               className="flex items-center gap-1 text-xs px-2 py-1 rounded-full"
-              style={{ 
+              style={{
                 backgroundColor: theme.primaryColor + '10',
-                color: theme.primaryColor 
+                color: theme.primaryColor
               }}
             >
               <DineInIcon className="w-3 h-3" />

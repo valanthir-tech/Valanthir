@@ -55,10 +55,10 @@ const ServiceTakeaway = () => {
   const navigate = useNavigate()
   const { currentRestaurant } = useSupabaseAuth()
   const restaurantId = currentRestaurant?.id || ''
-  
-  const { orders: rawOrders, isLoading, error, fetchOrders, updateOrderStatus } = useOrders({ 
+
+  const { orders: rawOrders, isLoading, error, fetchOrders, updateOrderStatus } = useOrders({
     restaurantId,
-    autoFetch: false 
+    autoFetch: false
   })
 
   const [activeTab, setActiveTab] = useState<string>('all')
@@ -131,7 +131,7 @@ const ServiceTakeaway = () => {
       <div className="p-4 md:p-6 lg:p-8">
         {/* Header */}
         <PageHeader title="Takeaway Service" subtitle="Manage takeaway orders and pickups">
-          <ActionButton variant="primary" size="md" onClick={() => navigate('/dinedex/pos?type=takeaway')} icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>}>
+          <ActionButton variant="primary" size="md" onClick={() => navigate('/pos?type=takeaway')} icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>}>
             New Takeaway
           </ActionButton>
         </PageHeader>
@@ -178,12 +178,12 @@ const ServiceTakeaway = () => {
 
         {/* Orders Grid */}
         {!isLoading && filteredOrders.length === 0 ? (
-          <EmptyState 
-            icon={<ShoppingBagIcon className="w-full h-full" />} 
-            title="No Takeaway Orders" 
-            description="No orders match the selected filter." 
+          <EmptyState
+            icon={<ShoppingBagIcon className="w-full h-full" />}
+            title="No Takeaway Orders"
+            description="No orders match the selected filter."
             actionLabel="New Takeaway"
-            onAction={() => navigate('/dinedex/pos?type=takeaway')}
+            onAction={() => navigate('/pos?type=takeaway')}
           />
         ) : !isLoading && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -237,10 +237,10 @@ const ServiceTakeaway = () => {
                   <div className="grid grid-cols-2 gap-2 pt-2">
                     <ActionButton variant="primary" size="sm" fullWidth>View Details</ActionButton>
                     {order.status === 'ready' ? (
-                      <ActionButton 
-                        variant="outline" 
-                        size="sm" 
-                        fullWidth 
+                      <ActionButton
+                        variant="outline"
+                        size="sm"
+                        fullWidth
                         className="!border-green-500 !text-green-600 hover:!bg-green-50"
                         onClick={() => handleMarkPicked(order.id)}
                       >

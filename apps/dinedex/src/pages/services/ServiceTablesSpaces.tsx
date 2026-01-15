@@ -224,7 +224,7 @@ const ServiceTablesSpaces = () => {
     return tables.map(table => {
       const space = tableSpaces.find(s => s.id === table.space_id)
       const qrData = qrCodeData[table.id] || { qrCode: '', lastGenerated: '' }
-      const menuUrl = `${window.location.origin}/dinedex/customer/entry?table=${table.id}&tableNo=${table.table_number}`
+      const menuUrl = `${window.location.origin}/customer/entry?table=${table.id}&tableNo=${table.table_number}`
       return {
         id: table.id,
         tableNo: table.table_number,
@@ -250,8 +250,8 @@ const ServiceTablesSpaces = () => {
         }
       }
 
-      const menuUrl = `${window.location.origin}/dinedex/customer/entry?table=${table.id}&tableNo=${table.table_number}`
-      
+      const menuUrl = `${window.location.origin}/customer/entry?table=${table.id}&tableNo=${table.table_number}`
+
       const tempCanvas = document.createElement('canvas')
       await QRCode.toCanvas(tempCanvas, menuUrl, {
         width: 320,
@@ -289,7 +289,7 @@ const ServiceTablesSpaces = () => {
       ctx.fillStyle = '#111827' // neutral dark
       ctx.font = 'bold 28px Arial, sans-serif'
       ctx.textAlign = 'center'
-      
+
       const qrDataUrl = canvas.toDataURL()
       setQrCodeData(prev => ({
         ...prev,
@@ -476,12 +476,11 @@ const ServiceTablesSpaces = () => {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
                 {filteredTables.map((table) => (
                   <div key={table.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl transition-all overflow-hidden group">
-                    <div className={`relative h-28 bg-gradient-to-br ${
-                      table.status === 'available' ? 'from-green-500 to-emerald-600' :
+                    <div className={`relative h-28 bg-gradient-to-br ${table.status === 'available' ? 'from-green-500 to-emerald-600' :
                       table.status === 'occupied' ? 'from-red-500 to-rose-600' :
-                      table.status === 'reserved' ? 'from-blue-500 to-indigo-600' :
-                      'from-yellow-500 to-amber-600'
-                    } p-4 flex items-center justify-center`}>
+                        table.status === 'reserved' ? 'from-blue-500 to-indigo-600' :
+                          'from-yellow-500 to-amber-600'
+                      } p-4 flex items-center justify-center`}>
                       <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
                         <span className="text-white text-2xl font-bold">{table.table_number}</span>
                       </div>
@@ -518,12 +517,11 @@ const ServiceTablesSpaces = () => {
                     <div className="p-3">
                       <div className="flex items-center justify-between mb-2">
                         <h3 className="font-bold text-gray-900 text-sm">Table {table.table_number}</h3>
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-bold border ${
-                          table.status === 'available' ? 'bg-green-100 text-green-700 border-green-200' :
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-bold border ${table.status === 'available' ? 'bg-green-100 text-green-700 border-green-200' :
                           table.status === 'occupied' ? 'bg-red-100 text-red-700 border-red-200' :
-                          table.status === 'reserved' ? 'bg-blue-100 text-blue-700 border-blue-200' :
-                          'bg-yellow-100 text-yellow-700 border-yellow-200'
-                        }`}>{table.status}</span>
+                            table.status === 'reserved' ? 'bg-blue-100 text-blue-700 border-blue-200' :
+                              'bg-yellow-100 text-yellow-700 border-yellow-200'
+                          }`}>{table.status}</span>
                       </div>
                       <p className="text-xs text-gray-500 mb-2">Capacity: {table.capacity}</p>
                       <p className="text-xs text-gray-500">{table.floor}</p>

@@ -10,16 +10,16 @@ const Trash = () => {
   const navigate = useNavigate()
   const toast = useToast()
   const { currentRestaurant } = useSupabaseAuth()
-  const { 
-    items, 
-    isLoading, 
-    restoreItem, 
-    permanentlyDelete, 
+  const {
+    items,
+    isLoading,
+    restoreItem,
+    permanentlyDelete,
     getCountByTable,
     getExpiringSoon,
-    calculateDaysRemaining 
+    calculateDaysRemaining
   } = useTrash({ restaurantId: currentRestaurant?.id || '' })
-  
+
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedFilter, setSelectedFilter] = useState('All')
   const [tableNames, setTableNames] = useState<string[]>([])
@@ -42,7 +42,7 @@ const Trash = () => {
   const filteredItems = items.filter(item => {
     const particular = item.record_ids?.join(', ') || item.table_name
     const matchesSearch = particular.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         item.table_name.toLowerCase().includes(searchTerm.toLowerCase())
+      item.table_name.toLowerCase().includes(searchTerm.toLowerCase())
     const matchesFilter = selectedFilter === 'All' || item.table_name === selectedFilter
     return matchesSearch && matchesFilter
   })
@@ -88,8 +88,8 @@ const Trash = () => {
 
   const tabs = filters.map(filter => ({
     id: filter,
-    label: filter === 'All' 
-      ? `All (${items.length})` 
+    label: filter === 'All'
+      ? `All (${items.length})`
       : `${formatTableName(filter)} (${getCountByTable(filter)})`
   }))
 
@@ -100,7 +100,7 @@ const Trash = () => {
         <PageHeader
           title="Trash"
           subtitle="View and restore deleted items before they are permanently removed"
-          backLink="/dinedex/settings"
+          backLink="/settings"
         />
 
         {/* Stats */}
@@ -251,7 +251,7 @@ const Trash = () => {
             <div>
               <h3 className="font-bold text-blue-900 mb-1">About Trash Retention</h3>
               <p className="text-sm text-blue-800">
-                Deleted items are kept in trash for 15 days before being permanently deleted. 
+                Deleted items are kept in trash for 15 days before being permanently deleted.
                 Items with 3 days or less are highlighted in red. You can restore any item before the countdown expires.
               </p>
             </div>

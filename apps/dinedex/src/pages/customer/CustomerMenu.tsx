@@ -16,9 +16,9 @@ const CustomerMenu = () => {
   const [searchParams] = useSearchParams()
   const tableId = searchParams.get('table') || ''
   const tableNumber = searchParams.get('tableNo') || 'N/A'
-  
+
   const { menuItems, menuCategories, isLoading } = useRestaurantData()
-  
+
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [cart, setCart] = useState<CartItem[]>([])
@@ -36,7 +36,7 @@ const CustomerMenu = () => {
     return availableItems.filter(item => {
       const matchesCategory = selectedCategory === 'all' || item.category_id === selectedCategory
       const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          (item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false)
+        (item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false)
       return matchesCategory && matchesSearch
     })
   }, [availableItems, selectedCategory, searchQuery])
@@ -168,16 +168,15 @@ const CustomerMenu = () => {
               className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
             />
           </div>
-          
+
           {/* Category Pills - POS style horizontal scroll */}
           <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
             <button
               onClick={() => setSelectedCategory('all')}
-              className={`px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
-                selectedCategory === 'all'
+              className={`px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${selectedCategory === 'all'
                   ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-sm'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
+                }`}
             >
               All Items
             </button>
@@ -185,15 +184,14 @@ const CustomerMenu = () => {
               <button
                 key={category.id}
                 onClick={() => setSelectedCategory(category.id)}
-                className={`px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
-                  selectedCategory === category.id
+                className={`px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${selectedCategory === category.id
                     ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-sm'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
+                  }`}
               >
                 {category.image_url && (
-                  <img 
-                    src={category.image_url} 
+                  <img
+                    src={category.image_url}
                     alt={category.name}
                     className="w-5 h-5 md:w-6 md:h-6 rounded-full object-cover"
                   />
@@ -211,7 +209,7 @@ const CustomerMenu = () => {
           {filteredItems.map(item => {
             const cartItem = getItemInCart(item.id)
             const spice = getSpiceBadge(item.spice_level)
-            
+
             return (
               <button
                 key={item.id}
@@ -232,16 +230,14 @@ const CustomerMenu = () => {
                       {item.name}
                     </h3>
                     {item.is_veg !== undefined && (
-                      <span className={`w-4 h-4 border-2 rounded flex-shrink-0 ml-2 flex items-center justify-center ${
-                        item.is_veg ? 'border-green-600' : 'border-red-600'
-                      }`}>
-                        <span className={`w-2 h-2 rounded-full ${
-                          item.is_veg ? 'bg-green-600' : 'bg-red-600'
-                        }`}></span>
+                      <span className={`w-4 h-4 border-2 rounded flex-shrink-0 ml-2 flex items-center justify-center ${item.is_veg ? 'border-green-600' : 'border-red-600'
+                        }`}>
+                        <span className={`w-2 h-2 rounded-full ${item.is_veg ? 'bg-green-600' : 'bg-red-600'
+                          }`}></span>
                       </span>
                     )}
                   </div>
-                  
+
                   {/* Badges Row */}
                   <div className="flex flex-wrap gap-1">
                     {spice && (
@@ -256,7 +252,7 @@ const CustomerMenu = () => {
                       <span className="px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded text-[9px] font-semibold">GF</span>
                     )}
                   </div>
-                  
+
                   <div className="flex items-center justify-between pt-1">
                     <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent font-bold text-sm md:text-base">
                       Rs. {item.price}
@@ -366,11 +362,11 @@ const CustomerMenu = () => {
       {showCart && (
         <div className="fixed inset-0 z-50">
           {/* Backdrop */}
-          <div 
+          <div
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => setShowCart(false)}
           />
-          
+
           {/* Cart Panel */}
           <div className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl max-h-[85vh] flex flex-col animate-slide-up">
             {/* Header */}
@@ -474,7 +470,7 @@ const CustomerMenu = () => {
 
                 {/* Place Order Button */}
                 <Link
-                  to={`/dinedex/customer/checkout?table=${tableId}&tableNo=${tableNumber}`}
+                  to={`/customer/checkout?table=${tableId}&tableNo=${tableNumber}`}
                   state={{ cart, total: Math.round(cartTotal * 1.23) }}
                   className="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-xl py-4 font-bold text-center block hover:shadow-lg hover:shadow-orange-500/30 transition-all active:scale-[0.98]"
                 >

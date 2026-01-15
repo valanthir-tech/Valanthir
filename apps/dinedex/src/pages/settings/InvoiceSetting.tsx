@@ -99,7 +99,7 @@ const InvoiceSetting = () => {
     if (currentRestaurant) {
       const settings = (currentRestaurant.settings as Record<string, unknown>) || {}
       const invoiceSettings = settings.invoice_settings as InvoiceSettings | undefined
-      
+
       setInvoiceType(invoiceSettings?.invoiceType || 'Estimate Invoice')
       setLegalName(invoiceSettings?.legalName || currentRestaurant.name || '')
       setAddress(invoiceSettings?.address || currentRestaurant.address || '')
@@ -109,7 +109,7 @@ const InvoiceSetting = () => {
       setQrFileName(invoiceSettings?.qrFileName || '')
       setFooterText(invoiceSettings?.footerText || 'Thank you for your visit! Visit again')
       setFooterHeader(invoiceSettings?.footerHeader || 'Thank You')
-      
+
       if (invoiceSettings?.headingDetails) setHeadingDetails(invoiceSettings.headingDetails)
       if (invoiceSettings?.lineItemDetails) setLineItemDetails(invoiceSettings.lineItemDetails)
       if (invoiceSettings?.footerDetails) setFooterDetails(invoiceSettings.footerDetails)
@@ -133,7 +133,7 @@ const InvoiceSetting = () => {
         lineItemDetails,
         footerDetails
       }
-      
+
       const existingSettings = (currentRestaurant?.settings as Record<string, unknown>) || {}
       const result = await updateRestaurant({
         settings: JSON.parse(JSON.stringify({
@@ -141,7 +141,7 @@ const InvoiceSetting = () => {
           invoice_settings: invoiceSettingsData
         }))
       })
-      
+
       if (result) {
         toast.success('Settings Saved', 'Invoice settings saved successfully!')
         await refreshRestaurant()
@@ -174,7 +174,7 @@ const InvoiceSetting = () => {
         <PageHeader
           title="Invoice Setting"
           subtitle="Customize invoice templates and formats"
-          backLink="/dinedex/settings"
+          backLink="/settings"
         >
           <ActionButton
             variant="primary"
@@ -208,7 +208,7 @@ const InvoiceSetting = () => {
                 </div>
                 Restaurant Information
               </h2>
-              
+
               <div className="space-y-4">
                 <div>
                   <CustomSelect
@@ -351,24 +351,22 @@ const InvoiceSetting = () => {
                 Invoice Heading Details
               </h2>
               <p className="text-sm text-gray-500 mb-4">Configure what appears in the invoice header</p>
-              
+
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {Object.entries(headingDetails).map(([key, value]) => (
                   <label
                     key={key}
-                    className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all cursor-pointer ${
-                      value 
-                        ? 'border-blue-500 bg-blue-50' 
+                    className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all cursor-pointer ${value
+                        ? 'border-blue-500 bg-blue-50'
                         : 'border-gray-200 bg-white hover:border-gray-300'
-                    }`}
+                      }`}
                   >
                     <Checkbox
                       checked={value}
                       onChange={() => toggleHeading(key as keyof typeof headingDetails)}
                     />
-                    <span className={`text-sm font-medium capitalize ${
-                      value ? 'text-blue-700' : 'text-gray-700'
-                    }`}>{key.replace(/([A-Z])/g, ' $1').trim()}</span>
+                    <span className={`text-sm font-medium capitalize ${value ? 'text-blue-700' : 'text-gray-700'
+                      }`}>{key.replace(/([A-Z])/g, ' $1').trim()}</span>
                   </label>
                 ))}
               </div>
@@ -384,24 +382,22 @@ const InvoiceSetting = () => {
                 </div>
                 Line Item Details
               </h2>
-              
+
               <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
                 {Object.entries(lineItemDetails).map(([key, value]) => (
                   <label
                     key={key}
-                    className={`flex items-center justify-center gap-2 p-3 rounded-xl border-2 transition-all cursor-pointer ${
-                      value 
-                        ? 'border-green-500 bg-green-50' 
+                    className={`flex items-center justify-center gap-2 p-3 rounded-xl border-2 transition-all cursor-pointer ${value
+                        ? 'border-green-500 bg-green-50'
                         : 'border-gray-200 bg-white hover:border-gray-300'
-                    }`}
+                      }`}
                   >
                     <Checkbox
                       checked={value}
                       onChange={() => toggleLineItem(key as keyof typeof lineItemDetails)}
                     />
-                    <span className={`text-sm font-medium uppercase ${
-                      value ? 'text-green-700' : 'text-gray-700'
-                    }`}>{key === 'hsCode' ? 'HS Code' : key}</span>
+                    <span className={`text-sm font-medium uppercase ${value ? 'text-green-700' : 'text-gray-700'
+                      }`}>{key === 'hsCode' ? 'HS Code' : key}</span>
                   </label>
                 ))}
               </div>
@@ -417,24 +413,22 @@ const InvoiceSetting = () => {
                 </div>
                 Invoice Footer Details
               </h2>
-              
+
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                 {Object.entries(footerDetails).map(([key, value]) => (
                   <label
                     key={key}
-                    className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all cursor-pointer ${
-                      value 
-                        ? 'border-amber-500 bg-amber-50' 
+                    className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all cursor-pointer ${value
+                        ? 'border-amber-500 bg-amber-50'
                         : 'border-gray-200 bg-white hover:border-gray-300'
-                    }`}
+                      }`}
                   >
                     <Checkbox
                       checked={value}
                       onChange={() => toggleFooter(key as keyof typeof footerDetails)}
                     />
-                    <span className={`text-sm font-medium capitalize ${
-                      value ? 'text-amber-700' : 'text-gray-700'
-                    }`}>{key.replace(/([A-Z])/g, ' $1').trim()}</span>
+                    <span className={`text-sm font-medium capitalize ${value ? 'text-amber-700' : 'text-gray-700'
+                      }`}>{key.replace(/([A-Z])/g, ' $1').trim()}</span>
                   </label>
                 ))}
               </div>
@@ -452,7 +446,7 @@ const InvoiceSetting = () => {
                   </div>
                   QR Attachments
                 </h2>
-                
+
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">File Name</label>
@@ -492,7 +486,7 @@ const InvoiceSetting = () => {
                   </div>
                   Footer Text
                 </h2>
-                
+
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Header</label>
@@ -530,7 +524,7 @@ const InvoiceSetting = () => {
                 </div>
                 Print Preview
               </h2>
-              
+
               {/* Invoice Preview */}
               <div className="border border-gray-200 rounded-xl p-4 bg-white shadow-inner text-gray-900" style={{ fontSize: `${fontSize}px`, fontFamily: 'monospace' }}>
                 <div className="text-center mb-3">

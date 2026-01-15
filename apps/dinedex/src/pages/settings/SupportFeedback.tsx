@@ -10,13 +10,13 @@ const SupportFeedback = () => {
   const navigate = useNavigate()
   const toast = useToast()
   const { currentRestaurant } = useSupabaseAuth()
-  const { tickets, isLoading, stats, createTicket, updateTicketStatus } = useSupport({ 
-    restaurantId: currentRestaurant?.id || '' 
+  const { tickets, isLoading, stats, createTicket, updateTicketStatus } = useSupport({
+    restaurantId: currentRestaurant?.id || ''
   })
-  
+
   const [showFeedbackModal, setShowFeedbackModal] = useState(false)
   const [filterStatus, setFilterStatus] = useState('all')
-  
+
   // Form States
   const [issueType, setIssueType] = useState('')
   const [subject, setSubject] = useState('')
@@ -58,9 +58,9 @@ const SupportFeedback = () => {
   // Format date for display
   const formatDate = (dateString: string) => {
     const date = new Date(dateString)
-    return date.toLocaleDateString('en-US', { 
-      day: '2-digit', 
-      month: 'short', 
+    return date.toLocaleDateString('en-US', {
+      day: '2-digit',
+      month: 'short',
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
@@ -87,7 +87,7 @@ const SupportFeedback = () => {
     }
   }
 
-  const filteredTickets = tickets.filter(ticket => 
+  const filteredTickets = tickets.filter(ticket =>
     filterStatus === 'all' || ticket.status === filterStatus
   )
 
@@ -106,7 +106,7 @@ const SupportFeedback = () => {
         <PageHeader
           title="Support & Feedback"
           subtitle="Get help and share your feedback with our team"
-          backLink="/dinedex/settings"
+          backLink="/settings"
         >
           <ActionButton
             variant="primary"
@@ -362,10 +362,10 @@ const SupportFeedback = () => {
                 <ActionButton variant="outline" size="lg" fullWidth onClick={() => setShowFeedbackModal(false)}>
                   Cancel
                 </ActionButton>
-                <ActionButton 
-                  variant="primary" 
-                  size="lg" 
-                  fullWidth 
+                <ActionButton
+                  variant="primary"
+                  size="lg"
+                  fullWidth
                   onClick={handleSubmitFeedback}
                   disabled={isSubmitting}
                 >

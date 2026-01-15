@@ -22,7 +22,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'dashboard',
     label: 'Dashboard',
-    path: '/dinedex/staff-portal',
+    path: '/staff-portal',
     module: 'dashboard',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -33,7 +33,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'tables',
     label: 'Tables',
-    path: '/dinedex/staff-portal/tables',
+    path: '/staff-portal/tables',
     module: 'tables',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -44,7 +44,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'orders',
     label: 'Orders',
-    path: '/dinedex/staff-portal/orders',
+    path: '/staff-portal/orders',
     module: 'orders',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -55,7 +55,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'kot',
     label: 'Kitchen',
-    path: '/dinedex/staff-portal/kitchen',
+    path: '/staff-portal/kitchen',
     module: 'kot',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -66,7 +66,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'billing',
     label: 'Billing',
-    path: '/dinedex/staff-portal/billing',
+    path: '/staff-portal/billing',
     module: 'billing',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -77,7 +77,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'payments',
     label: 'Payments',
-    path: '/dinedex/staff-portal/payments',
+    path: '/staff-portal/payments',
     module: 'payments',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -88,7 +88,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'delivery',
     label: 'Delivery',
-    path: '/dinedex/staff-portal/delivery',
+    path: '/staff-portal/delivery',
     module: 'delivery',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -99,7 +99,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'inventory',
     label: 'Inventory',
-    path: '/dinedex/staff-portal/inventory',
+    path: '/staff-portal/inventory',
     module: 'inventory',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -112,7 +112,7 @@ const allNavItems: NavItem[] = [
   // {
   //   id: 'staff',
   //   label: 'Staff',
-  //   path: '/dinedex/staff-portal/manage-staff',
+  //   path: '/staff-portal/manage-staff',
   //   module: 'staff',
   //   icon: (
   //     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -123,7 +123,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'customers',
     label: 'Customers',
-    path: '/dinedex/staff-portal/customers',
+    path: '/staff-portal/customers',
     module: 'customers',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -134,7 +134,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'reports',
     label: 'Reports',
-    path: '/dinedex/staff-portal/reports',
+    path: '/staff-portal/reports',
     module: 'reports',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -145,7 +145,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'menu',
     label: 'Menu',
-    path: '/dinedex/staff-portal/menu',
+    path: '/staff-portal/menu',
     module: 'menu_items', // Will check for menu_items, menu_categories, or menu_addons
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -156,7 +156,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'finance',
     label: 'Finance',
-    path: '/dinedex/staff-portal/finance',
+    path: '/staff-portal/finance',
     module: 'finance',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -182,18 +182,18 @@ export default function StaffSidebar({ isCollapsed = false, onToggleCollapse, is
   // Always show Dashboard, filter others by permissions
   const navItems = allNavItems.filter(item => {
     if (item.id === 'dashboard') return true
-    
+
     // Special handling for menu - check if user has any menu module permission
     if (item.id === 'menu') {
       return canView('menu_items') || canView('menu_categories') || canView('menu_addons')
     }
-    
+
     // For all other items, check the module permission
     return canView(item.module)
   })
 
   const roleName = currentStaff?.role?.name || 'Staff'
-  
+
   // Get role initials (first letter of each word, max 2 letters)
   const getRoleInitials = (role: string): string => {
     if (!role) return 'S'
@@ -203,7 +203,7 @@ export default function StaffSidebar({ isCollapsed = false, onToggleCollapse, is
     }
     return (words[0][0] + words[words.length - 1][0]).toUpperCase()
   }
-  
+
   const roleInitials = getRoleInitials(roleName)
 
   return (
@@ -256,11 +256,11 @@ export default function StaffSidebar({ isCollapsed = false, onToggleCollapse, is
       >
         {navItems.map(item => {
           // Special handling for dashboard - match exact path or staff-portal root
-          const isActive = item.id === 'dashboard' 
-            ? (location.pathname === item.path || location.pathname === '/dinedex/staff-portal/')
-            : (location.pathname === item.path || 
-               (item.path !== '/staff' && location.pathname.startsWith(item.path)))
-          
+          const isActive = item.id === 'dashboard'
+            ? (location.pathname === item.path || location.pathname === '/staff-portal/')
+            : (location.pathname === item.path ||
+              (item.path !== '/staff' && location.pathname.startsWith(item.path)))
+
           return (
             <Link
               key={item.id}
@@ -289,7 +289,7 @@ export default function StaffSidebar({ isCollapsed = false, onToggleCollapse, is
                   )}
                 </>
               )}
-              
+
               {/* Tooltip for collapsed state */}
               {collapsed && (
                 <div className="

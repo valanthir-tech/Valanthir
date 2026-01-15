@@ -26,10 +26,10 @@ const Printer = () => {
   const navigate = useNavigate()
   const toast = useToast()
   const { currentRestaurant } = useSupabaseAuth()
-  const { printers, isLoading, stats, createPrinter, updatePrinter, deletePrinter } = usePrinters({ 
-    restaurantId: currentRestaurant?.id || '' 
+  const { printers, isLoading, stats, createPrinter, updatePrinter, deletePrinter } = usePrinters({
+    restaurantId: currentRestaurant?.id || ''
   })
-  
+
   const [searchQuery, setSearchQuery] = useState('')
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [editingPrinter, setEditingPrinter] = useState<PrinterDevice | null>(null)
@@ -60,7 +60,7 @@ const Printer = () => {
       contactNumber?: string
       taxNumber?: string
     } | undefined
-    
+
     return {
       name: invoice?.legalName || currentRestaurant.name || 'Restaurant',
       address: invoice?.address || currentRestaurant.address || '',
@@ -212,7 +212,7 @@ const Printer = () => {
         <PageHeader
           title="Printers"
           subtitle="Manage printer settings and configurations"
-          backLink="/dinedex/settings"
+          backLink="/settings"
         >
           <ActionButton
             variant="primary"
@@ -295,11 +295,10 @@ const Printer = () => {
                       <p className="text-sm text-gray-500 font-mono">{printer.ip}</p>
                     </div>
                   </div>
-                  <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
-                    printer.status === 'online' 
-                      ? 'bg-green-100 text-green-700' 
+                  <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${printer.status === 'online'
+                      ? 'bg-green-100 text-green-700'
                       : 'bg-red-100 text-red-700'
-                  }`}>
+                    }`}>
                     {printer.status === 'online' ? 'Online' : 'Offline'}
                   </span>
                 </div>
@@ -330,7 +329,7 @@ const Printer = () => {
 
                 {/* Actions */}
                 <div className="flex gap-2">
-                  <button 
+                  <button
                     onClick={() => loadPrinterForEdit(printer)}
                     className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-xl text-sm font-semibold hover:bg-gray-200 transition-all flex items-center justify-center gap-2"
                   >
@@ -339,7 +338,7 @@ const Printer = () => {
                     </svg>
                     Edit
                   </button>
-                  <button 
+                  <button
                     onClick={() => handleTestPrint(printer)}
                     disabled={isPrinting || printer.status === 'offline'}
                     className="flex-1 px-4 py-2 bg-orange-100 text-orange-700 rounded-xl text-sm font-semibold hover:bg-orange-200 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -349,7 +348,7 @@ const Printer = () => {
                     </svg>
                     {isPrinting ? 'Printing...' : 'Test'}
                   </button>
-                  <button 
+                  <button
                     onClick={() => handleDeletePrinter(printer)}
                     className="px-3 py-2 bg-red-100 text-red-700 rounded-xl text-sm font-semibold hover:bg-red-200 transition-all flex items-center justify-center"
                   >
@@ -434,21 +433,19 @@ const Printer = () => {
                   <div className="flex gap-2">
                     <button
                       onClick={() => setActiveTab('KOT & BOT')}
-                      className={`flex-1 px-4 py-3 rounded-xl font-medium transition-all ${
-                        activeTab === 'KOT & BOT'
+                      className={`flex-1 px-4 py-3 rounded-xl font-medium transition-all ${activeTab === 'KOT & BOT'
                           ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg'
                           : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                      }`}
+                        }`}
                     >
                       KOT & BOT
                     </button>
                     <button
                       onClick={() => setActiveTab('Bills & Receipts')}
-                      className={`flex-1 px-4 py-3 rounded-xl font-medium transition-all ${
-                        activeTab === 'Bills & Receipts'
+                      className={`flex-1 px-4 py-3 rounded-xl font-medium transition-all ${activeTab === 'Bills & Receipts'
                           ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg'
                           : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                      }`}
+                        }`}
                     >
                       Bills & Receipts
                     </button>

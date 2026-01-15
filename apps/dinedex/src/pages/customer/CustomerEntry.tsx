@@ -40,7 +40,7 @@ const CustomerEntry = () => {
   const [searchParams] = useSearchParams()
   const tableId = searchParams.get('table') || ''
   const tableNo = searchParams.get('tableNo') || 'Table'
-  
+
   const [method, setMethod] = useState<EntryMethod>('select')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -58,7 +58,7 @@ const CustomerEntry = () => {
 
   const handleContinue = async () => {
     setError('')
-    
+
     if (method === 'email') {
       if (!email.trim()) {
         setError('Please enter your email')
@@ -69,7 +69,7 @@ const CustomerEntry = () => {
         return
       }
     }
-    
+
     if (method === 'phone') {
       if (!phone.trim()) {
         setError('Please enter your phone number')
@@ -82,7 +82,7 @@ const CustomerEntry = () => {
     }
 
     setIsLoading(true)
-    
+
     // Store customer info in sessionStorage for the ordering session
     const customerInfo = {
       type: method === 'select' ? 'guest' : method,
@@ -93,14 +93,14 @@ const CustomerEntry = () => {
       tableNo,
       timestamp: new Date().toISOString()
     }
-    
+
     sessionStorage.setItem('customerInfo', JSON.stringify(customerInfo))
-    
+
     // Small delay for UX
     await new Promise(resolve => setTimeout(resolve, 300))
-    
+
     // Navigate to menu with table params
-    navigate(`/dinedex/customer/menu?table=${tableId}&tableNo=${tableNo}`)
+    navigate(`/customer/menu?table=${tableId}&tableNo=${tableNo}`)
   }
 
   const handleGuestContinue = () => {
@@ -113,9 +113,9 @@ const CustomerEntry = () => {
       tableNo,
       timestamp: new Date().toISOString()
     }
-    
+
     sessionStorage.setItem('customerInfo', JSON.stringify(customerInfo))
-    navigate(`/dinedex/customer/menu?table=${tableId}&tableNo=${tableNo}`)
+    navigate(`/customer/menu?table=${tableId}&tableNo=${tableNo}`)
   }
 
   return (
@@ -215,9 +215,8 @@ const CustomerEntry = () => {
             </button>
 
             <div className="text-center mb-8">
-              <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 ${
-                method === 'email' ? 'bg-orange-100' : 'bg-green-100'
-              }`}>
+              <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 ${method === 'email' ? 'bg-orange-100' : 'bg-green-100'
+                }`}>
                 {method === 'email' ? (
                   <MailIcon className="w-8 h-8 text-orange-600" />
                 ) : (
@@ -228,8 +227,8 @@ const CustomerEntry = () => {
                 {method === 'email' ? 'Enter your email' : 'Enter your phone'}
               </h2>
               <p className="text-gray-500 text-sm">
-                {method === 'email' 
-                  ? "We'll send order updates to your inbox" 
+                {method === 'email'
+                  ? "We'll send order updates to your inbox"
                   : "We'll send SMS updates on your order"}
               </p>
             </div>
@@ -263,9 +262,8 @@ const CustomerEntry = () => {
                       setError('')
                     }}
                     placeholder="you@example.com"
-                    className={`w-full px-4 py-3 border-2 rounded-xl focus:ring-0 outline-none transition-colors text-gray-900 placeholder:text-gray-400 ${
-                      error ? 'border-red-300 focus:border-red-400' : 'border-gray-200 focus:border-orange-400'
-                    }`}
+                    className={`w-full px-4 py-3 border-2 rounded-xl focus:ring-0 outline-none transition-colors text-gray-900 placeholder:text-gray-400 ${error ? 'border-red-300 focus:border-red-400' : 'border-gray-200 focus:border-orange-400'
+                      }`}
                     autoFocus
                   />
                 ) : (
@@ -277,9 +275,8 @@ const CustomerEntry = () => {
                       setError('')
                     }}
                     placeholder="9876543210"
-                    className={`w-full px-4 py-3 border-2 rounded-xl focus:ring-0 outline-none transition-colors text-gray-900 placeholder:text-gray-400 ${
-                      error ? 'border-red-300 focus:border-red-400' : 'border-gray-200 focus:border-green-400'
-                    }`}
+                    className={`w-full px-4 py-3 border-2 rounded-xl focus:ring-0 outline-none transition-colors text-gray-900 placeholder:text-gray-400 ${error ? 'border-red-300 focus:border-red-400' : 'border-gray-200 focus:border-green-400'
+                      }`}
                     autoFocus
                   />
                 )}
@@ -292,11 +289,10 @@ const CustomerEntry = () => {
               <button
                 onClick={handleContinue}
                 disabled={isLoading}
-                className={`w-full py-3.5 rounded-xl font-semibold text-white transition-all flex items-center justify-center gap-2 ${
-                  method === 'email'
+                className={`w-full py-3.5 rounded-xl font-semibold text-white transition-all flex items-center justify-center gap-2 ${method === 'email'
                     ? 'bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600'
                     : 'bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600'
-                } ${isLoading ? 'opacity-70 cursor-not-allowed' : ''}`}
+                  } ${isLoading ? 'opacity-70 cursor-not-allowed' : ''}`}
               >
                 {isLoading ? (
                   <Loader size="sm" color="white" />

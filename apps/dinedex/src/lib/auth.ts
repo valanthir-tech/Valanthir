@@ -35,7 +35,7 @@ export const signInWithEmail = async (
     email,
     password,
   })
-  
+
   return {
     user: data?.user ?? null,
     session: data?.session ?? null,
@@ -49,7 +49,7 @@ export const signInWithEmail = async (
 export const signUpWithEmail = async (
   email: string,
   password: string,
-  metadata?: { 
+  metadata?: {
     full_name?: string
     phone?: string
     restaurant_name?: string
@@ -61,12 +61,12 @@ export const signUpWithEmail = async (
     password,
     options: {
       data: metadata,
-      emailRedirectTo: `${window.location.origin}/dinedex/verify-otp?verified=true`,
+      emailRedirectTo: `${window.location.origin}/verify-otp?verified=true`,
       // This will trigger the database trigger that creates OTP
       // The OTP will be included in Supabase's verification email
     },
   })
-  
+
   return {
     user: data?.user ?? null,
     session: data?.session ?? null,
@@ -81,7 +81,7 @@ export const resetPassword = async (email: string): Promise<{ error: AuthError |
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${window.location.origin}/auth/reset-password`,
   })
-  
+
   return { error }
 }
 
@@ -92,7 +92,7 @@ export const updatePassword = async (newPassword: string): Promise<{ error: Auth
   const { error } = await supabase.auth.updateUser({
     password: newPassword,
   })
-  
+
   return { error }
 }
 
@@ -146,11 +146,11 @@ export const ensureUserProfile = async (user: User): Promise<UserProfile | null>
     .select('*')
     .eq('id', user.id)
     .single()
-  
+
   if (existingProfile) {
     return existingProfile
   }
-  
+
   // Try to create profile using RPC function (bypasses RLS)
   try {
     // Use type assertion for RPC call since the function may not be in generated types
@@ -161,19 +161,19 @@ export const ensureUserProfile = async (user: User): Promise<UserProfile | null>
       p_avatar_url: user.user_metadata?.avatar_url || user.user_metadata?.picture || null,
       p_phone: user.user_metadata?.phone || null
     })
-    
+
     if (rpcError) {
       console.error('RPC profile creation failed:', rpcError)
       throw rpcError
     }
-    
+
     if (rpcResult && typeof rpcResult === 'object') {
       return rpcResult as UserProfile
     }
   } catch (rpcError) {
     console.warn('RPC profile creation failed, trying direct insert:', rpcError)
   }
-  
+
   // Fallback: Direct insert (if RLS allows)
   try {
     const { data, error } = await supabase
@@ -190,12 +190,12 @@ export const ensureUserProfile = async (user: User): Promise<UserProfile | null>
       })
       .select()
       .single()
-    
+
     if (error) {
       console.error('Profile creation error:', error)
       return null
     }
-    
+
     return data
   } catch (error) {
     console.error('Failed to create user profile:', error)
@@ -219,7 +219,7 @@ export const updateUserProfile = async (
     .eq('id', userId)
     .select()
     .single()
-  
+
   return { data, error: error as Error | null }
 }
 
@@ -278,17 +278,17 @@ export const sendOTP = async (
       console.log('⚠️  This OTP is only visible in development mode')
     }
 
-    return { 
-      success: true, 
+    return {
+      success: true,
       error: null,
       // In development, OTP might be returned for testing
-      otpCode: data.otp_code 
+      otpCode: data.otp_code
     }
   } catch (error) {
     console.error('Failed to send OTP:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to send OTP' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to send OTP'
     }
   }
 }
@@ -325,17 +325,17 @@ export const verifyOTP = async (
       return { success: false, userId: null, error: result?.message || 'Invalid OTP code' }
     }
 
-    return { 
-      success: true, 
-      userId: result.user_id, 
-      error: null 
+    return {
+      success: true,
+      userId: result.user_id,
+      error: null
     }
   } catch (error) {
     console.error('Failed to verify OTP:', error)
-    return { 
-      success: false, 
-      userId: null, 
-      error: error instanceof Error ? error.message : 'Failed to verify OTP' 
+    return {
+      success: false,
+      userId: null,
+      error: error instanceof Error ? error.message : 'Failed to verify OTP'
     }
   }
 }
@@ -354,11 +354,11 @@ export const verifyStaffPin = async (
     .eq('pin_code', pinCode)
     .eq('status', 'active')
     .single()
-  
+
   if (error || !data) {
     return { staffId: null, error: 'Invalid PIN code' }
   }
-  
+
   return { staffId: data.id, error: null }
 }
 

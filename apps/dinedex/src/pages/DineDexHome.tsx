@@ -83,11 +83,10 @@ const FAQSection = () => {
           {faqs.map((faq, index) => (
             <div
               key={index}
-              className={`rounded-2xl border transition-all duration-300 ${
-                openIndex === index
+              className={`rounded-2xl border transition-all duration-300 ${openIndex === index
                   ? 'border-orange-200 bg-orange-50/50'
                   : 'border-gray-200 bg-white hover:border-orange-200'
-              }`}
+                }`}
             >
               <button
                 onClick={() => setOpenIndex(openIndex === index ? null : index)}
@@ -97,11 +96,10 @@ const FAQSection = () => {
                   {faq.question}
                 </span>
                 <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 flex-shrink-0 ${
-                    openIndex === index
+                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 flex-shrink-0 ${openIndex === index
                       ? 'bg-orange-500 text-white rotate-180'
                       : 'bg-gray-100 text-gray-600'
-                  }`}
+                    }`}
                 >
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -109,9 +107,8 @@ const FAQSection = () => {
                 </div>
               </button>
               <div
-                className={`overflow-hidden transition-all duration-300 ${
-                  openIndex === index ? 'max-h-48 opacity-100' : 'max-h-0 opacity-0'
-                }`}
+                className={`overflow-hidden transition-all duration-300 ${openIndex === index ? 'max-h-48 opacity-100' : 'max-h-0 opacity-0'
+                  }`}
               >
                 <div className="px-6 pb-5">
                   <p className="text-gray-600 leading-relaxed">{faq.answer}</p>
@@ -135,23 +132,23 @@ const DineDexHome = () => {
       <div className="absolute inset-0 pointer-events-none">
         {/* Grid Pattern */}
         <div className="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.03)_1px,transparent_1px)] bg-[size:60px_60px]" />
-        
+
         {/* Top area blobs */}
         <div className="absolute top-[5%] right-[20%] w-[600px] h-[600px] bg-gradient-to-br from-orange-200/50 to-red-200/40 rounded-full blur-3xl" />
         <div className="absolute top-[15%] left-[-10%] w-[500px] h-[500px] bg-gradient-to-tr from-orange-100/50 to-red-100/40 rounded-full blur-3xl" />
-        
+
         {/* Middle-top area blobs */}
         <div className="absolute top-[25%] right-[5%] w-[400px] h-[400px] bg-gradient-to-bl from-red-100/40 to-orange-100/30 rounded-full blur-3xl" />
         <div className="absolute top-[35%] left-[30%] w-[450px] h-[450px] bg-gradient-to-r from-orange-200/40 to-red-100/30 rounded-full blur-3xl" />
-        
+
         {/* Middle area blobs */}
         <div className="absolute top-[45%] right-[25%] w-[500px] h-[500px] bg-gradient-to-tl from-orange-100/40 to-red-200/30 rounded-full blur-3xl" />
         <div className="absolute top-[55%] left-[5%] w-[400px] h-[400px] bg-gradient-to-br from-red-200/40 to-orange-100/30 rounded-full blur-3xl" />
-        
+
         {/* Middle-bottom area blobs */}
         <div className="absolute top-[65%] right-[10%] w-[450px] h-[450px] bg-gradient-to-l from-orange-200/40 to-red-100/30 rounded-full blur-3xl" />
         <div className="absolute top-[75%] left-[20%] w-[500px] h-[500px] bg-gradient-to-tr from-red-100/40 to-orange-200/30 rounded-full blur-3xl" />
-        
+
         {/* Bottom area blobs */}
         <div className="absolute top-[85%] right-[30%] w-[400px] h-[400px] bg-gradient-to-bl from-orange-100/40 to-red-100/30 rounded-full blur-3xl" />
         <div className="absolute top-[90%] left-[0%] w-[550px] h-[550px] bg-gradient-to-r from-red-200/40 to-orange-100/30 rounded-full blur-3xl" />
@@ -184,14 +181,14 @@ const DineDexHome = () => {
 
               {/* Description */}
               <p className="text-xl sm:text-2xl text-gray-500 font-light leading-relaxed mb-10 max-w-xl">
-                Complete POS, inventory, table management, and analytics. 
+                Complete POS, inventory, table management, and analytics.
                 Built specifically for Nepali restaurants.
               </p>
 
               {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row gap-4 mb-12">
                 <Link
-                  to="/dinedex/signup"
+                  to="/signup"
                   className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-full text-lg font-medium hover:shadow-lg hover:shadow-orange-500/25 transition-all duration-300 hover:-translate-y-0.5"
                 >
                   Start Free Trial
@@ -259,11 +256,10 @@ const DineDexHome = () => {
                     <div key={i} className="bg-gray-50 rounded-xl p-4">
                       <div className="text-sm text-gray-500 mb-1">{item.label}</div>
                       <div className="text-2xl font-semibold text-gray-900">{item.value}</div>
-                      <div className={`text-xs mt-1 ${
-                        item.color === 'green' ? 'text-green-600' :
-                        item.color === 'orange' ? 'text-orange-600' :
-                        'text-blue-600'
-                      }`}>
+                      <div className={`text-xs mt-1 ${item.color === 'green' ? 'text-green-600' :
+                          item.color === 'orange' ? 'text-orange-600' :
+                            'text-blue-600'
+                        }`}>
                         {item.change}
                       </div>
                     </div>
@@ -404,14 +400,13 @@ const DineDexHome = () => {
                 className="group p-8 rounded-3xl bg-white border border-gray-100 hover:border-orange-200 hover:shadow-xl hover:shadow-orange-100/50 transition-all duration-300 hover:-translate-y-1"
               >
                 <div
-                  className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-6 transition-all duration-300 group-hover:scale-110 ${
-                    feature.color === 'orange' ? 'bg-orange-100 text-orange-600' :
-                    feature.color === 'blue' ? 'bg-blue-100 text-blue-600' :
-                    feature.color === 'purple' ? 'bg-purple-100 text-purple-600' :
-                    feature.color === 'green' ? 'bg-green-100 text-green-600' :
-                    feature.color === 'cyan' ? 'bg-cyan-100 text-cyan-600' :
-                    'bg-red-100 text-red-600'
-                  }`}
+                  className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-6 transition-all duration-300 group-hover:scale-110 ${feature.color === 'orange' ? 'bg-orange-100 text-orange-600' :
+                      feature.color === 'blue' ? 'bg-blue-100 text-blue-600' :
+                        feature.color === 'purple' ? 'bg-purple-100 text-purple-600' :
+                          feature.color === 'green' ? 'bg-green-100 text-green-600' :
+                            feature.color === 'cyan' ? 'bg-cyan-100 text-cyan-600' :
+                              'bg-red-100 text-red-600'
+                    }`}
                 >
                   {feature.icon}
                 </div>
@@ -450,7 +445,7 @@ const DineDexHome = () => {
                 <h3 className="text-2xl font-semibold text-gray-900 mb-2">Soft Setup</h3>
                 <p className="text-gray-500">Software only solution</p>
               </div>
-              
+
               <div className="mb-8">
                 <div className="flex items-baseline gap-1">
                   <span className="text-5xl font-light text-gray-900">Rs. 15,000</span>
@@ -476,7 +471,7 @@ const DineDexHome = () => {
               </ul>
 
               <Link
-                to="/dinedex/signup"
+                to="/signup"
                 className="block w-full py-4 px-6 text-center rounded-full border-2 border-gray-200 text-gray-700 font-medium hover:border-orange-500 hover:text-orange-600 transition-all duration-300"
               >
                 Get Started
@@ -496,7 +491,7 @@ const DineDexHome = () => {
                 <h3 className="text-2xl font-semibold mb-2">Hard Setup</h3>
                 <p className="text-orange-100">Complete hardware + software</p>
               </div>
-              
+
               <div className="mb-8">
                 <div className="flex items-baseline gap-1">
                   <span className="text-5xl font-light">Rs. 30,000</span>
@@ -523,7 +518,7 @@ const DineDexHome = () => {
               </ul>
 
               <Link
-                to="/dinedex/signup"
+                to="/signup"
                 className="block w-full py-4 px-6 text-center rounded-full bg-white text-orange-600 font-semibold hover:bg-orange-50 transition-all duration-300"
               >
                 Get Started
@@ -536,7 +531,7 @@ const DineDexHome = () => {
                 <h3 className="text-2xl font-semibold text-gray-900 mb-2">Monthly Plan</h3>
                 <p className="text-gray-500">After setup fee</p>
               </div>
-              
+
               <div className="mb-8">
                 <div className="flex items-baseline gap-1">
                   <span className="text-5xl font-light text-gray-900">Rs. 7,500</span>
@@ -564,7 +559,7 @@ const DineDexHome = () => {
               </ul>
 
               <Link
-                to="/dinedex/signup"
+                to="/signup"
                 className="block w-full py-4 px-6 text-center rounded-full border-2 border-gray-200 text-gray-700 font-medium hover:border-orange-500 hover:text-orange-600 transition-all duration-300"
               >
                 Get Started
@@ -640,12 +635,12 @@ const DineDexHome = () => {
                 {i < 3 && (
                   <div className="hidden md:block absolute top-12 left-[60%] w-[80%] h-px bg-gradient-to-r from-orange-200 to-transparent" />
                 )}
-                
+
                 {/* Step Number */}
                 <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-br from-orange-100 to-red-50 flex items-center justify-center text-orange-500 group-hover:from-orange-500 group-hover:to-red-500 group-hover:text-white transition-all duration-300">
                   {item.icon}
                 </div>
-                
+
                 <div className="text-sm font-bold text-orange-500 mb-2">{item.step}</div>
                 <h3 className="text-xl font-semibold text-gray-900 mb-3">{item.title}</h3>
                 <p className="text-gray-500 leading-relaxed">{item.description}</p>
@@ -732,7 +727,7 @@ const DineDexHome = () => {
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
             <Link
-              to="/dinedex/signup"
+              to="/signup"
               className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-orange-600 rounded-full text-lg font-semibold hover:bg-orange-50 hover:shadow-xl transition-all duration-300"
             >
               Start Free Trial

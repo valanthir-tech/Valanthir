@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { 
-  Plus, 
-  Edit, 
-  Trash2, 
+import {
+  Plus,
+  Edit,
+  Trash2,
   Phone,
   Calendar,
   DollarSign,
@@ -77,17 +77,17 @@ export default function StaffPage() {
   const toast = useToast()
   const [searchParams, setSearchParams] = useSearchParams()
   const restaurantId = currentRestaurant?.id || ''
-  
-  const { 
-    staff, 
-    roles, 
-    isLoading, 
-    error, 
-    fetchStaff, 
-    updateStaff, 
-    deleteStaff, 
+
+  const {
+    staff,
+    roles,
+    isLoading,
+    error,
+    fetchStaff,
+    updateStaff,
+    deleteStaff,
     fetchRoles,
-    createRole 
+    createRole
   } = useStaff({ restaurantId })
 
   // Staff invitations hook
@@ -133,7 +133,7 @@ export default function StaffPage() {
     setActiveTab(tabId as typeof activeTab)
     setSearchParams({ tab: tabId })
   }, [setSearchParams])
-  
+
   // Existing state
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedDepartment, setSelectedDepartment] = useState<string>('all')
@@ -220,14 +220,14 @@ export default function StaffPage() {
 
   // Filter staff based on search and filters
   const filteredStaff = staff.filter(member => {
-    const matchesSearch = 
+    const matchesSearch =
       member.display_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       member.phone?.includes(searchQuery) ||
       member.department?.toLowerCase().includes(searchQuery.toLowerCase())
-    
+
     const matchesDepartment = selectedDepartment === 'all' || member.department === selectedDepartment
     const matchesStatus = selectedStatus === 'all' || member.status === selectedStatus
-    
+
     return matchesSearch && matchesDepartment && matchesStatus
   })
 
@@ -322,7 +322,7 @@ export default function StaffPage() {
         is_system: false,
         permissions: {}
       })
-      
+
       if (result) {
         toast.success('Role created successfully!')
         setShowRoleModal(false)
@@ -394,7 +394,7 @@ export default function StaffPage() {
     const diffMins = Math.floor(diffMs / 60000)
     const diffHours = Math.floor(diffMs / 3600000)
     const diffDays = Math.floor(diffMs / 86400000)
-    
+
     if (diffMins < 1) return 'Just now'
     if (diffMins < 60) return `${diffMins}m ago`
     if (diffHours < 24) return `${diffHours}h ago`
@@ -410,21 +410,21 @@ export default function StaffPage() {
     const diffMins = Math.floor(diffMs / 60000)
     const diffHours = Math.floor(diffMs / 3600000)
     const diffDays = Math.floor(diffMs / 86400000)
-    
+
     // If expired (past date)
     if (diffMs < 0) {
       const pastDiffMs = now.getTime() - expiryDate.getTime()
       const pastDiffMins = Math.floor(pastDiffMs / 60000)
       const pastDiffHours = Math.floor(pastDiffMs / 3600000)
       const pastDiffDays = Math.floor(pastDiffMs / 86400000)
-      
+
       if (pastDiffMins < 1) return 'Expired just now'
       if (pastDiffMins < 60) return `Expired ${pastDiffMins}m ago`
       if (pastDiffHours < 24) return `Expired ${pastDiffHours}h ago`
       if (pastDiffDays < 7) return `Expired ${pastDiffDays}d ago`
       return `Expired ${formatDate(expiresAt)}`
     }
-    
+
     // If not expired (future date)
     if (diffMins < 60) return `in ${diffMins}m`
     if (diffHours < 24) return `in ${diffHours}h`
@@ -721,9 +721,9 @@ export default function StaffPage() {
               }
             })
           ).then(() => {
-              // Refresh activity logs if insert succeeded
-              fetchActivityLogs()
-            })
+            // Refresh activity logs if insert succeeded
+            fetchActivityLogs()
+          })
             .catch(() => {
               // Silently fail - activity logging is optional
             })
@@ -794,7 +794,7 @@ export default function StaffPage() {
   // Copy invitation link
   const copyInvitationLink = useCallback(async (token: string) => {
     const baseUrl = window.location.origin
-    const link = `${baseUrl}/dinedex/join?token=${token}`
+    const link = `${baseUrl}/join?token=${token}`
     try {
       await navigator.clipboard.writeText(link)
       toast.success('Invitation link copied to clipboard!')
@@ -862,7 +862,7 @@ export default function StaffPage() {
     <div className="min-h-screen bg-gray-50">
       <div className="p-4 md:p-6 lg:p-8 space-y-6">
         {/* Header */}
-        <PageHeader 
+        <PageHeader
           title="Staff Management"
           subtitle="Manage your restaurant staff, roles, and permissions"
         >
@@ -876,460 +876,313 @@ export default function StaffPage() {
           </ActionButton>
         </PageHeader>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <StatsCard
-          icon={<Users className="w-5 h-5" />}
-          label="Total Staff"
-          value={totalStaff}
-          iconBg="bg-gradient-to-br from-orange-500 to-red-600"
-        />
-        <StatsCard
-          icon={<UserCheck className="w-5 h-5" />}
-          label="Active"
-          value={activeStaff}
-          iconBg="bg-gradient-to-br from-green-500 to-emerald-600"
-        />
-        <StatsCard
-          icon={<Clock className="w-5 h-5" />}
-          label="Pending"
-          value={pendingStaff.length}
-          iconBg="bg-gradient-to-br from-amber-500 to-orange-600"
-        />
-        <StatsCard
-          icon={<Mail className="w-5 h-5" />}
-          label="Invitations"
-          value={invitations.filter(i => i.status === 'pending').length}
-          iconBg="bg-gradient-to-br from-blue-500 to-indigo-600"
-        />
-      </div>
-
-      {/* Tabs */}
-      <TabGroup
-        tabs={[
-          {
-            id: 'staff',
-            label: 'Staff',
-            icon: <Users className="w-4 h-4" />,
-            badge: totalStaff
-          },
-          {
-            id: 'pending',
-            label: 'Pending',
-            icon: <Clock className="w-4 h-4" />,
-            badge: pendingStaff.length
-          },
-          {
-            id: 'invitations',
-            label: 'Invitations',
-            icon: <Mail className="w-4 h-4" />,
-            badge: invitations.filter(i => i.status === 'pending').length
-          },
-          {
-            id: 'activity',
-            label: 'Activity Logs',
-            icon: <FileText className="w-4 h-4" />
-          }
-        ]}
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
-        theme="orange"
-        className="mb-6"
-      />
-
-      {/* Error State */}
-      {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-center gap-3">
-          <AlertCircle className="h-5 w-5 text-red-500" />
-          <p className="text-red-700">{error}</p>
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <StatsCard
+            icon={<Users className="w-5 h-5" />}
+            label="Total Staff"
+            value={totalStaff}
+            iconBg="bg-gradient-to-br from-orange-500 to-red-600"
+          />
+          <StatsCard
+            icon={<UserCheck className="w-5 h-5" />}
+            label="Active"
+            value={activeStaff}
+            iconBg="bg-gradient-to-br from-green-500 to-emerald-600"
+          />
+          <StatsCard
+            icon={<Clock className="w-5 h-5" />}
+            label="Pending"
+            value={pendingStaff.length}
+            iconBg="bg-gradient-to-br from-amber-500 to-orange-600"
+          />
+          <StatsCard
+            icon={<Mail className="w-5 h-5" />}
+            label="Invitations"
+            value={invitations.filter(i => i.status === 'pending').length}
+            iconBg="bg-gradient-to-br from-blue-500 to-indigo-600"
+          />
         </div>
-      )}
 
-      {/* Tab Content */}
-      {activeTab === 'staff' && (
-        <>
-          {/* Filters */}
-          <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="flex-1">
-                <FilterSearch
-                  value={searchQuery}
-                  onChange={setSearchQuery}
-                  placeholder="Search staff by name, phone, or department..."
-                />
-              </div>
-              <div className="flex gap-2">
-                <CustomSelect
-                  value={selectedDepartment}
-                  onChange={(val) => setSelectedDepartment(val)}
-                  options={[
-                    { value: 'all', label: 'All Departments' },
-                    ...departments.map(dept => ({ value: dept, label: dept }))
-                  ]}
-                  placeholder="All Departments"
-                />
-                <CustomSelect
-                  value={selectedStatus}
-                  onChange={(val) => setSelectedStatus(val)}
-                  options={[
-                    { value: 'all', label: 'All Status' },
-                    { value: 'active', label: 'Active' },
-                    { value: 'inactive', label: 'Inactive' }
-                  ]}
-                  placeholder="All Status"
-                />
-              </div>
-            </div>
+        {/* Tabs */}
+        <TabGroup
+          tabs={[
+            {
+              id: 'staff',
+              label: 'Staff',
+              icon: <Users className="w-4 h-4" />,
+              badge: totalStaff
+            },
+            {
+              id: 'pending',
+              label: 'Pending',
+              icon: <Clock className="w-4 h-4" />,
+              badge: pendingStaff.length
+            },
+            {
+              id: 'invitations',
+              label: 'Invitations',
+              icon: <Mail className="w-4 h-4" />,
+              badge: invitations.filter(i => i.status === 'pending').length
+            },
+            {
+              id: 'activity',
+              label: 'Activity Logs',
+              icon: <FileText className="w-4 h-4" />
+            }
+          ]}
+          activeTab={activeTab}
+          onTabChange={handleTabChange}
+          theme="orange"
+          className="mb-6"
+        />
+
+        {/* Error State */}
+        {error && (
+          <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-center gap-3">
+            <AlertCircle className="h-5 w-5 text-red-500" />
+            <p className="text-red-700">{error}</p>
           </div>
+        )}
 
-          {/* Loading State */}
-          {isLoading && (
-            <div className="flex items-center justify-center py-12">
-              <Loader text="Loading staff..." />
+        {/* Tab Content */}
+        {activeTab === 'staff' && (
+          <>
+            {/* Filters */}
+            <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+              <div className="flex flex-col sm:flex-row gap-4">
+                <div className="flex-1">
+                  <FilterSearch
+                    value={searchQuery}
+                    onChange={setSearchQuery}
+                    placeholder="Search staff by name, phone, or department..."
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <CustomSelect
+                    value={selectedDepartment}
+                    onChange={(val) => setSelectedDepartment(val)}
+                    options={[
+                      { value: 'all', label: 'All Departments' },
+                      ...departments.map(dept => ({ value: dept, label: dept }))
+                    ]}
+                    placeholder="All Departments"
+                  />
+                  <CustomSelect
+                    value={selectedStatus}
+                    onChange={(val) => setSelectedStatus(val)}
+                    options={[
+                      { value: 'all', label: 'All Status' },
+                      { value: 'active', label: 'Active' },
+                      { value: 'inactive', label: 'Inactive' }
+                    ]}
+                    placeholder="All Status"
+                  />
+                </div>
+              </div>
             </div>
-          )}
 
-          {/* Staff Table - Desktop */}
-          {!isLoading && filteredStaff.length > 0 && (
-            <>
-              {/* Desktop Table View */}
-              <div className="hidden md:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead className="bg-gray-50 border-b border-gray-200">
-                      <tr>
-                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">SN</th>
-                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">User</th>
-                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Role</th>
-                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Position</th>
-                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Phone Number</th>
-                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Email</th>
-                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Status</th>
-                        <th className="px-6 py-4 text-right text-xs font-bold text-gray-700 uppercase tracking-wider">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                      {filteredStaff.map((member, index) => {
-                        const isCurrentUser = member.user_id === user?.id
-                        return (
-                          <tr key={member.id} className="hover:bg-gray-50 transition-colors">
-                            <td className="px-6 py-4">
-                              <span className="font-semibold text-gray-900">{index + 1}</span>
-                            </td>
-                            <td className="px-6 py-4">
-                              <div className="flex items-center gap-3">
-                                <div 
-                                  className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-sm"
+            {/* Loading State */}
+            {isLoading && (
+              <div className="flex items-center justify-center py-12">
+                <Loader text="Loading staff..." />
+              </div>
+            )}
+
+            {/* Staff Table - Desktop */}
+            {!isLoading && filteredStaff.length > 0 && (
+              <>
+                {/* Desktop Table View */}
+                <div className="hidden md:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead className="bg-gray-50 border-b border-gray-200">
+                        <tr>
+                          <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">SN</th>
+                          <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">User</th>
+                          <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Role</th>
+                          <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Position</th>
+                          <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Phone Number</th>
+                          <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Email</th>
+                          <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Status</th>
+                          <th className="px-6 py-4 text-right text-xs font-bold text-gray-700 uppercase tracking-wider">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {filteredStaff.map((member, index) => {
+                          const isCurrentUser = member.user_id === user?.id
+                          return (
+                            <tr key={member.id} className="hover:bg-gray-50 transition-colors">
+                              <td className="px-6 py-4">
+                                <span className="font-semibold text-gray-900">{index + 1}</span>
+                              </td>
+                              <td className="px-6 py-4">
+                                <div className="flex items-center gap-3">
+                                  <div
+                                    className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-sm"
+                                    style={{ backgroundColor: getRoleColor(member.role_id) }}
+                                  >
+                                    {getInitials(member.display_name)}
+                                  </div>
+                                  <div>
+                                    <span className="font-bold text-gray-900">{member.display_name}</span>
+                                    {isCurrentUser && <span className="text-xs text-gray-500 ml-1">(You)</span>}
+                                    <p className="text-xs text-gray-500 mt-0.5">@{member.display_name?.toLowerCase().replace(/\s+/g, '') || 'user'}</p>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="px-6 py-4">
+                                <span
+                                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-white"
                                   style={{ backgroundColor: getRoleColor(member.role_id) }}
                                 >
-                                  {getInitials(member.display_name)}
+                                  <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                  </svg>
+                                  {getRoleName(member.role_id)}
+                                </span>
+                              </td>
+                              <td className="px-6 py-4">
+                                <span className="font-semibold text-gray-900">{member.department || 'N/A'}</span>
+                              </td>
+                              <td className="px-6 py-4 text-sm text-gray-600">{member.phone || '-'}</td>
+                              <td className="px-6 py-4 text-sm text-gray-600">{member.email || '-'}</td>
+                              <td className="px-6 py-4">
+                                <span className={`px-3 py-1 rounded-full text-xs font-semibold ${member.status === 'active'
+                                    ? 'bg-green-100 text-green-700'
+                                    : 'bg-red-100 text-red-700'
+                                  }`}>
+                                  {member.status === 'active' ? 'Active' : 'Inactive'}
+                                </span>
+                              </td>
+                              <td className="px-6 py-4">
+                                <div className="flex items-center justify-end gap-2">
+                                  <button
+                                    onClick={() => openEditModal(member)}
+                                    className="px-3 py-1.5 bg-orange-100 text-orange-700 rounded-lg text-sm font-semibold hover:bg-orange-200 transition-all flex items-center gap-1"
+                                  >
+                                    <Edit className="w-4 h-4" />
+                                    Edit
+                                  </button>
+                                  <button
+                                    onClick={() => handleToggleStatus(member)}
+                                    className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-1 ${member.status === 'active'
+                                        ? 'bg-red-100 text-red-700 hover:bg-red-200'
+                                        : 'bg-green-100 text-green-700 hover:bg-green-200'
+                                      }`}
+                                  >
+                                    {member.status === 'active' ? <UserX className="w-4 h-4" /> : <UserCheck className="w-4 h-4" />}
+                                    {member.status === 'active' ? 'Deactivate' : 'Activate'}
+                                  </button>
+                                  <button
+                                    onClick={() => openDeleteModal(member)}
+                                    className="px-3 py-1.5 bg-red-100 text-red-700 rounded-lg text-sm font-semibold hover:bg-red-200 transition-all flex items-center gap-1"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                    Delete
+                                  </button>
                                 </div>
-                                <div>
-                                  <span className="font-bold text-gray-900">{member.display_name}</span>
-                                  {isCurrentUser && <span className="text-xs text-gray-500 ml-1">(You)</span>}
-                                  <p className="text-xs text-gray-500 mt-0.5">@{member.display_name?.toLowerCase().replace(/\s+/g, '') || 'user'}</p>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="px-6 py-4">
-                              <span 
-                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-white"
-                                style={{ backgroundColor: getRoleColor(member.role_id) }}
-                              >
-                                <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                </svg>
-                                {getRoleName(member.role_id)}
-                              </span>
-                            </td>
-                            <td className="px-6 py-4">
-                              <span className="font-semibold text-gray-900">{member.department || 'N/A'}</span>
-                            </td>
-                            <td className="px-6 py-4 text-sm text-gray-600">{member.phone || '-'}</td>
-                            <td className="px-6 py-4 text-sm text-gray-600">{member.email || '-'}</td>
-                            <td className="px-6 py-4">
-                              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                                member.status === 'active' 
-                                  ? 'bg-green-100 text-green-700' 
-                                  : 'bg-red-100 text-red-700'
-                              }`}>
-                                {member.status === 'active' ? 'Active' : 'Inactive'}
-                              </span>
-                            </td>
-                            <td className="px-6 py-4">
-                              <div className="flex items-center justify-end gap-2">
-                                <button
-                                  onClick={() => openEditModal(member)}
-                                  className="px-3 py-1.5 bg-orange-100 text-orange-700 rounded-lg text-sm font-semibold hover:bg-orange-200 transition-all flex items-center gap-1"
-                                >
-                                  <Edit className="w-4 h-4" />
-                                  Edit
-                                </button>
-                                <button
-                                  onClick={() => handleToggleStatus(member)}
-                                  className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-1 ${
-                                    member.status === 'active' 
-                                      ? 'bg-red-100 text-red-700 hover:bg-red-200' 
-                                      : 'bg-green-100 text-green-700 hover:bg-green-200'
-                                  }`}
-                                >
-                                  {member.status === 'active' ? <UserX className="w-4 h-4" /> : <UserCheck className="w-4 h-4" />}
-                                  {member.status === 'active' ? 'Deactivate' : 'Activate'}
-                                </button>
-                                <button
-                                  onClick={() => openDeleteModal(member)}
-                                  className="px-3 py-1.5 bg-red-100 text-red-700 rounded-lg text-sm font-semibold hover:bg-red-200 transition-all flex items-center gap-1"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                  Delete
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* Mobile Card View */}
-              <div className="md:hidden space-y-4">
-                {filteredStaff.map((member, index) => {
-                  const isCurrentUser = member.user_id === user?.id
-                  return (
-                    <div key={member.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                      {/* Card Header */}
-                      <div className="p-4 border-b border-gray-100 flex items-center gap-3">
-                        <div 
-                          className="w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold"
-                          style={{ backgroundColor: getRoleColor(member.role_id) }}
-                        >
-                          {getInitials(member.display_name)}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <h3 className="font-bold text-gray-900 truncate">{member.display_name}</h3>
-                            {isCurrentUser && <span className="text-xs text-gray-500">(You)</span>}
-                          </div>
-                          <span 
-                            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold text-white mt-1"
-                            style={{ backgroundColor: getRoleColor(member.role_id) }}
-                          >
-                            {getRoleName(member.role_id)}
-                          </span>
-                        </div>
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          member.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
-                        }`}>
-                          {member.status === 'active' ? 'Active' : 'Inactive'}
-                        </span>
-                      </div>
-
-                      {/* Card Body */}
-                      <div className="px-4 py-3 space-y-3 text-sm">
-                        <div className="flex items-center gap-3">
-                          <Phone className="w-4 h-4 text-gray-400 flex-shrink-0" />
-                          <span className="text-gray-700 font-medium">{member.phone || 'N/A'}</span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <Mail className="w-4 h-4 text-gray-400 flex-shrink-0" />
-                          <span className="text-gray-700 font-medium truncate">{member.email || 'N/A'}</span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <Building2 className="w-4 h-4 text-gray-400 flex-shrink-0" />
-                          <span className="text-gray-700 font-medium">{member.department || 'N/A'}</span>
-                        </div>
-                      </div>
-
-                      {/* Card Actions */}
-                      <div className="px-4 py-3 bg-gray-50/50 border-t border-gray-100 flex gap-2">
-                        <button
-                          onClick={() => openEditModal(member)}
-                          className="flex-1 flex items-center justify-center gap-2 px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors text-sm font-semibold"
-                        >
-                          <Edit className="w-4 h-4" />
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => handleToggleStatus(member)}
-                          className={`flex-1 flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg transition-colors text-sm font-semibold ${
-                            member.status === 'active' 
-                              ? 'bg-amber-100 text-amber-700 hover:bg-amber-200' 
-                              : 'bg-green-100 text-green-700 hover:bg-green-200'
-                          }`}
-                        >
-                          {member.status === 'active' ? <UserX className="w-4 h-4" /> : <UserCheck className="w-4 h-4" />}
-                          {member.status === 'active' ? 'Deactivate' : 'Activate'}
-                        </button>
-                        <button
-                          onClick={() => openDeleteModal(member)}
-                          className="flex items-center justify-center gap-2 px-3 py-1.5 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors text-sm font-semibold"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </>
-          )}
-
-          {/* Empty State */}
-          {!isLoading && filteredStaff.length === 0 && (
-            <div className="text-center py-12 bg-white rounded-2xl shadow-sm border border-gray-100">
-              <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-bold text-gray-900 mb-2">No staff members found</h3>
-              <p className="text-gray-600 mb-4">
-                {searchQuery || selectedDepartment !== 'all' || selectedStatus !== 'all'
-                  ? 'Try adjusting your search or filters'
-                  : 'Get started by adding your first staff member'}
-              </p>
-              {!searchQuery && selectedDepartment === 'all' && selectedStatus === 'all' && (
-                <ActionButton
-                  variant="primary"
-                  size="md"
-                  onClick={() => setShowInviteModal(true)}
-                  icon={<UserPlus className="h-5 w-5" />}
-                >
-                  Invite Staff
-                </ActionButton>
-              )}
-            </div>
-          )}
-        </>
-      )}
-
-      {/* Pending Staff Tab */}
-      {activeTab === 'pending' && (
-        <div className="space-y-4">
-          {invitationsLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader text="Loading invitations..." />
-            </div>
-          ) : pendingStaff.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-xl border border-gray-200">
-              <Clock className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No pending staff</h3>
-              <p className="text-gray-600">All staff members have been assigned roles</p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {pendingStaff.map((member) => (
-                <div
-                  key={member.id}
-                  className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-shadow"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white font-semibold">
-                        {member.name?.charAt(0).toUpperCase() || 'S'}
-                      </div>
-                      <div>
-                        <h3 className="font-semibold text-gray-900">{member.name}</h3>
-                        <p className="text-sm text-gray-500">{member.phone || member.email || 'No contact info'}</p>
-                        <p className="text-xs text-gray-400 mt-1">Joined {formatTimeAgo(member.joinedAt)}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <CustomSelect
-                        value=""
-                        onChange={(roleId) => {
-                          if (roleId) {
-                            handleAssignRole(member.id, roleId)
-                          }
-                        }}
-                        options={[
-                          { value: '', label: 'Select Role' },
-                          ...roles.map(role => ({ value: role.id, label: role.name }))
-                        ]}
-                        placeholder="Assign Role"
-                      />
-                      <button
-                        onClick={() => handleRemovePendingStaff(member.id)}
-                        className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                        title="Remove"
-                      >
-                        <Trash2 className="h-5 w-5" />
-                      </button>
-                    </div>
+                              </td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
 
-      {/* Invitations Tab */}
-      {activeTab === 'invitations' && (
-        <div className="space-y-4">
-          {/* Filters */}
-          <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="flex-1">
-                <FilterSearch
-                  value={invitationSearch}
-                  onChange={setInvitationSearch}
-                  placeholder="Search by name or token..."
-                />
-              </div>
-              <CustomSelect
-                value={invitationStatusFilter}
-                onChange={(val) => setInvitationStatusFilter(val as typeof invitationStatusFilter)}
-                options={[
-                  { value: 'all', label: 'All Status' },
-                  { value: 'pending', label: 'Pending' },
-                  { value: 'accepted', label: 'Accepted' },
-                  { value: 'expired', label: 'Expired' },
-                  { value: 'cancelled', label: 'Cancelled' }
-                ]}
-                placeholder="Filter by Status"
-              />
-            </div>
-          </div>
+                {/* Mobile Card View */}
+                <div className="md:hidden space-y-4">
+                  {filteredStaff.map((member, index) => {
+                    const isCurrentUser = member.user_id === user?.id
+                    return (
+                      <div key={member.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                        {/* Card Header */}
+                        <div className="p-4 border-b border-gray-100 flex items-center gap-3">
+                          <div
+                            className="w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold"
+                            style={{ backgroundColor: getRoleColor(member.role_id) }}
+                          >
+                            {getInitials(member.display_name)}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2">
+                              <h3 className="font-bold text-gray-900 truncate">{member.display_name}</h3>
+                              {isCurrentUser && <span className="text-xs text-gray-500">(You)</span>}
+                            </div>
+                            <span
+                              className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold text-white mt-1"
+                              style={{ backgroundColor: getRoleColor(member.role_id) }}
+                            >
+                              {getRoleName(member.role_id)}
+                            </span>
+                          </div>
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${member.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                            }`}>
+                            {member.status === 'active' ? 'Active' : 'Inactive'}
+                          </span>
+                        </div>
 
-          {invitationsLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader text="Loading invitations..." />
-            </div>
-          ) : (
-            <>
-              {/* Invitation Stats */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="bg-white rounded-lg border border-gray-200 p-4">
-                  <p className="text-sm text-gray-500">Total</p>
-                  <p className="text-2xl font-bold text-gray-900">{invitations.length}</p>
-                </div>
-                <div className="bg-white rounded-lg border border-gray-200 p-4">
-                  <p className="text-sm text-gray-500">Pending</p>
-                  <p className="text-2xl font-bold text-blue-600">{invitations.filter(i => i.status === 'pending').length}</p>
-                </div>
-                <div className="bg-white rounded-lg border border-gray-200 p-4">
-                  <p className="text-sm text-gray-500">Accepted</p>
-                  <p className="text-2xl font-bold text-green-600">{invitations.filter(i => i.status === 'accepted').length}</p>
-                </div>
-                <div className="bg-white rounded-lg border border-gray-200 p-4">
-                  <p className="text-sm text-gray-500">Expired</p>
-                  <p className="text-2xl font-bold text-gray-600">{invitations.filter(i => i.status === 'expired').length}</p>
-                </div>
-              </div>
+                        {/* Card Body */}
+                        <div className="px-4 py-3 space-y-3 text-sm">
+                          <div className="flex items-center gap-3">
+                            <Phone className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                            <span className="text-gray-700 font-medium">{member.phone || 'N/A'}</span>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <Mail className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                            <span className="text-gray-700 font-medium truncate">{member.email || 'N/A'}</span>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <Building2 className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                            <span className="text-gray-700 font-medium">{member.department || 'N/A'}</span>
+                          </div>
+                        </div>
 
-              {/* Invitation List */}
-              {invitations
-                .filter(inv => {
-                  const matchesStatus = invitationStatusFilter === 'all' || inv.status === invitationStatusFilter
-                  const matchesSearch = !invitationSearch || 
-                    inv.suggested_name?.toLowerCase().includes(invitationSearch.toLowerCase()) ||
-                    inv.token?.toLowerCase().includes(invitationSearch.toLowerCase())
-                  return matchesStatus && matchesSearch
-                })
-                .length === 0 ? (
-                <div className="text-center py-12 bg-white rounded-xl border border-gray-200">
-                  <Mail className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">No invitations found</h3>
-                  <p className="text-gray-600 mb-4">Create your first invitation to get started</p>
+                        {/* Card Actions */}
+                        <div className="px-4 py-3 bg-gray-50/50 border-t border-gray-100 flex gap-2">
+                          <button
+                            onClick={() => openEditModal(member)}
+                            className="flex-1 flex items-center justify-center gap-2 px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors text-sm font-semibold"
+                          >
+                            <Edit className="w-4 h-4" />
+                            Edit
+                          </button>
+                          <button
+                            onClick={() => handleToggleStatus(member)}
+                            className={`flex-1 flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg transition-colors text-sm font-semibold ${member.status === 'active'
+                                ? 'bg-amber-100 text-amber-700 hover:bg-amber-200'
+                                : 'bg-green-100 text-green-700 hover:bg-green-200'
+                              }`}
+                          >
+                            {member.status === 'active' ? <UserX className="w-4 h-4" /> : <UserCheck className="w-4 h-4" />}
+                            {member.status === 'active' ? 'Deactivate' : 'Activate'}
+                          </button>
+                          <button
+                            onClick={() => openDeleteModal(member)}
+                            className="flex items-center justify-center gap-2 px-3 py-1.5 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors text-sm font-semibold"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </>
+            )}
+
+            {/* Empty State */}
+            {!isLoading && filteredStaff.length === 0 && (
+              <div className="text-center py-12 bg-white rounded-2xl shadow-sm border border-gray-100">
+                <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-bold text-gray-900 mb-2">No staff members found</h3>
+                <p className="text-gray-600 mb-4">
+                  {searchQuery || selectedDepartment !== 'all' || selectedStatus !== 'all'
+                    ? 'Try adjusting your search or filters'
+                    : 'Get started by adding your first staff member'}
+                </p>
+                {!searchQuery && selectedDepartment === 'all' && selectedStatus === 'all' && (
                   <ActionButton
                     variant="primary"
                     size="md"
@@ -1338,278 +1191,421 @@ export default function StaffPage() {
                   >
                     Invite Staff
                   </ActionButton>
-                </div>
-              ) : (
-                <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-                  <div className="overflow-x-auto">
-                    <table className="w-full">
-                      <thead className="bg-gray-50 border-b border-gray-200">
-                        <tr>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Token</th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Name</th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Role</th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Status</th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Created</th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Expires</th>
-                          <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-200">
-                        {invitations
-                          .filter(inv => {
-                            const matchesStatus = invitationStatusFilter === 'all' || inv.status === invitationStatusFilter
-                            const matchesSearch = !invitationSearch || 
-                              inv.suggested_name?.toLowerCase().includes(invitationSearch.toLowerCase()) ||
-                              inv.token?.toLowerCase().includes(invitationSearch.toLowerCase())
-                            return matchesStatus && matchesSearch
-                          })
-                          .map((invitation) => {
-                            const statusColors = {
-                              pending: 'bg-blue-100 text-blue-800',
-                              accepted: 'bg-green-100 text-green-800',
-                              expired: 'bg-gray-100 text-gray-800',
-                              cancelled: 'bg-red-100 text-red-800'
-                            }
-                            const role = roles.find(r => r.id === invitation.suggested_role_id)
-                            const isExpired = new Date(invitation.expires_at) < new Date()
-                            
-                            return (
-                              <tr key={invitation.id} className="hover:bg-gray-50">
-                                <td className="px-4 py-3 text-sm font-mono text-gray-600">
-                                  {invitation.token?.substring(0, 8)}...
-                                </td>
-                                <td className="px-4 py-3 text-sm text-gray-900">
-                                  {invitation.suggested_name || 'N/A'}
-                                </td>
-                                <td className="px-4 py-3 text-sm">
-                                  {role ? (
-                                    <span
-                                      className="px-2 py-1 rounded-full text-xs font-medium text-white"
-                                      style={{ backgroundColor: role.color }}
-                                    >
-                                      {role.name}
-                                    </span>
-                                  ) : (
-                                    <span className="text-gray-400">No role</span>
-                                  )}
-                                </td>
-                                <td className="px-4 py-3 text-sm">
-                                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColors[invitation.status] || statusColors.expired}`}>
-                                    {invitation.status}
-                                  </span>
-                                </td>
-                                <td className="px-4 py-3 text-sm text-gray-600">
-                                  {formatTimeAgo(invitation.created_at)}
-                                </td>
-                                <td className="px-4 py-3 text-sm text-gray-600">
-                                  <span className={isExpired ? 'text-red-600' : 'text-gray-600'}>
-                                    {formatExpirationTime(invitation.expires_at)}
-                                  </span>
-                                </td>
-                                <td className="px-4 py-3 text-sm">
-                                  <div className="flex items-center gap-2">
-                                    {invitation.status === 'pending' && (
-                                      <>
-                                        <button
-                                          onClick={() => copyInvitationLink(invitation.token)}
-                                          className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
-                                          title="Copy Link"
-                                        >
-                                          <Copy className="h-4 w-4" />
-                                        </button>
-                                        <button
-                                          onClick={() => handleResendInvitation(invitation.id)}
-                                          className="p-1.5 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded transition-colors"
-                                          title="Resend"
-                                        >
-                                          <RefreshCw className="h-4 w-4" />
-                                        </button>
-                                        <button
-                                          onClick={() => handleExtendExpiry(invitation.id, 24)}
-                                          className="p-1.5 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded transition-colors"
-                                          title="Extend 24h"
-                                        >
-                                          <CalendarClock className="h-4 w-4" />
-                                        </button>
-                                        <button
-                                          onClick={() => handleRevokeInvitation(invitation.id)}
-                                          className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
-                                          title="Cancel"
-                                        >
-                                          <Ban className="h-4 w-4" />
-                                        </button>
-                                        <button
-                                          onClick={() => {
-                                            setSelectedInvitation({
-                                              id: invitation.id,
-                                              token: invitation.token,
-                                              suggested_name: invitation.suggested_name
-                                            })
-                                            setShowDeleteInvitationModal(true)
-                                          }}
-                                          className="p-1.5 text-gray-400 hover:text-red-700 hover:bg-red-100 rounded transition-colors"
-                                          title="Delete Permanently"
-                                        >
-                                          <Trash2 className="h-4 w-4" />
-                                        </button>
-                                      </>
-                                    )}
-                                    {invitation.status === 'expired' && (
-                                      <>
-                                        <button
-                                          onClick={() => handleResendInvitation(invitation.id)}
-                                          className="p-1.5 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded transition-colors"
-                                          title="Resend"
-                                        >
-                                          <RefreshCw className="h-4 w-4" />
-                                        </button>
-                                        <button
-                                          onClick={() => {
-                                            setSelectedInvitation({
-                                              id: invitation.id,
-                                              token: invitation.token,
-                                              suggested_name: invitation.suggested_name
-                                            })
-                                            setShowDeleteInvitationModal(true)
-                                          }}
-                                          className="p-1.5 text-gray-400 hover:text-red-700 hover:bg-red-100 rounded transition-colors"
-                                          title="Delete Permanently"
-                                        >
-                                          <Trash2 className="h-4 w-4" />
-                                        </button>
-                                      </>
-                                    )}
-                                    {(invitation.status === 'cancelled' || invitation.status === 'accepted') && (
-                                      <button
-                                        onClick={() => {
-                                          setSelectedInvitation({
-                                            id: invitation.id,
-                                            token: invitation.token,
-                                            suggested_name: invitation.suggested_name
-                                          })
-                                          setShowDeleteInvitationModal(true)
-                                        }}
-                                        className="p-1.5 text-gray-400 hover:text-red-700 hover:bg-red-100 rounded transition-colors"
-                                        title="Delete Permanently"
-                                      >
-                                        <Trash2 className="h-4 w-4" />
-                                      </button>
-                                    )}
-                                  </div>
-                                </td>
-                              </tr>
-                            )
-                          })}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      )}
+                )}
+              </div>
+            )}
+          </>
+        )}
 
-      {/* Activity Logs Tab */}
-      {activeTab === 'activity' && (
-        <div className="space-y-4">
-          {/* Filters */}
-          <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="flex-1">
-                <FilterSearch
-                  value={activitySearch}
-                  onChange={setActivitySearch}
-                  placeholder="Search activity logs..."
+        {/* Pending Staff Tab */}
+        {activeTab === 'pending' && (
+          <div className="space-y-4">
+            {invitationsLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader text="Loading invitations..." />
+              </div>
+            ) : pendingStaff.length === 0 ? (
+              <div className="text-center py-12 bg-white rounded-xl border border-gray-200">
+                <Clock className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No pending staff</h3>
+                <p className="text-gray-600">All staff members have been assigned roles</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {pendingStaff.map((member) => (
+                  <div
+                    key={member.id}
+                    className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-shadow"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white font-semibold">
+                          {member.name?.charAt(0).toUpperCase() || 'S'}
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-gray-900">{member.name}</h3>
+                          <p className="text-sm text-gray-500">{member.phone || member.email || 'No contact info'}</p>
+                          <p className="text-xs text-gray-400 mt-1">Joined {formatTimeAgo(member.joinedAt)}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <CustomSelect
+                          value=""
+                          onChange={(roleId) => {
+                            if (roleId) {
+                              handleAssignRole(member.id, roleId)
+                            }
+                          }}
+                          options={[
+                            { value: '', label: 'Select Role' },
+                            ...roles.map(role => ({ value: role.id, label: role.name }))
+                          ]}
+                          placeholder="Assign Role"
+                        />
+                        <button
+                          onClick={() => handleRemovePendingStaff(member.id)}
+                          className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                          title="Remove"
+                        >
+                          <Trash2 className="h-5 w-5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Invitations Tab */}
+        {activeTab === 'invitations' && (
+          <div className="space-y-4">
+            {/* Filters */}
+            <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+              <div className="flex flex-col sm:flex-row gap-4">
+                <div className="flex-1">
+                  <FilterSearch
+                    value={invitationSearch}
+                    onChange={setInvitationSearch}
+                    placeholder="Search by name or token..."
+                  />
+                </div>
+                <CustomSelect
+                  value={invitationStatusFilter}
+                  onChange={(val) => setInvitationStatusFilter(val as typeof invitationStatusFilter)}
+                  options={[
+                    { value: 'all', label: 'All Status' },
+                    { value: 'pending', label: 'Pending' },
+                    { value: 'accepted', label: 'Accepted' },
+                    { value: 'expired', label: 'Expired' },
+                    { value: 'cancelled', label: 'Cancelled' }
+                  ]}
+                  placeholder="Filter by Status"
                 />
               </div>
-              <CustomSelect
-                value={activityEntityFilter}
-                onChange={setActivityEntityFilter}
-                options={[
-                  { value: 'all', label: 'All Types' },
-                  { value: 'staff', label: 'Staff' },
-                  { value: 'role', label: 'Role' },
-                  { value: 'invitation', label: 'Invitation' }
-                ]}
-                placeholder="Filter by Type"
-              />
             </div>
-          </div>
 
-          {logsLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader text="Loading activity logs..." />
-            </div>
-          ) : activityLogs.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-xl border border-gray-200">
-              <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No activity logs</h3>
-              <p className="text-gray-600">Activity will appear here as staff actions are performed</p>
-            </div>
-          ) : (
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead className="bg-gray-50 border-b border-gray-200">
-                    <tr>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Timestamp</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Action</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Staff</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Entity</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Details</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200">
-                    {activityLogs
-                      .filter(log => {
-                        const matchesEntity = activityEntityFilter === 'all' || log.entity_type === activityEntityFilter
-                        const matchesSearch = !activitySearch || 
-                          log.action?.toLowerCase().includes(activitySearch.toLowerCase()) ||
-                          log.entity_type?.toLowerCase().includes(activitySearch.toLowerCase())
-                        return matchesEntity && matchesSearch
-                      })
-                      .map((log) => (
-                        <tr key={log.id} className="hover:bg-gray-50">
-                          <td className="px-4 py-3 text-sm text-gray-600">
-                            {formatTimeAgo(log.created_at)}
-                          </td>
-                          <td className="px-4 py-3 text-sm">
-                            <span className="px-2 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
-                              {log.action || 'Unknown'}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3 text-sm text-gray-900">
-                            {(log as any).staff?.display_name || 'System'}
-                          </td>
-                          <td className="px-4 py-3 text-sm text-gray-600">
-                            {log.entity_type || 'N/A'}
-                          </td>
-                          <td className="px-4 py-3 text-sm text-gray-600">
-                            {log.metadata ? (
-                              <details className="cursor-pointer">
-                                <summary className="text-blue-600 hover:text-blue-800">View</summary>
-                                <pre className="mt-2 text-xs bg-gray-50 p-2 rounded overflow-auto max-w-md">
-                                  {JSON.stringify(log.metadata, null, 2)}
-                                </pre>
-                              </details>
-                            ) : (
-                              'N/A'
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
+            {invitationsLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader text="Loading invitations..." />
+              </div>
+            ) : (
+              <>
+                {/* Invitation Stats */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="bg-white rounded-lg border border-gray-200 p-4">
+                    <p className="text-sm text-gray-500">Total</p>
+                    <p className="text-2xl font-bold text-gray-900">{invitations.length}</p>
+                  </div>
+                  <div className="bg-white rounded-lg border border-gray-200 p-4">
+                    <p className="text-sm text-gray-500">Pending</p>
+                    <p className="text-2xl font-bold text-blue-600">{invitations.filter(i => i.status === 'pending').length}</p>
+                  </div>
+                  <div className="bg-white rounded-lg border border-gray-200 p-4">
+                    <p className="text-sm text-gray-500">Accepted</p>
+                    <p className="text-2xl font-bold text-green-600">{invitations.filter(i => i.status === 'accepted').length}</p>
+                  </div>
+                  <div className="bg-white rounded-lg border border-gray-200 p-4">
+                    <p className="text-sm text-gray-500">Expired</p>
+                    <p className="text-2xl font-bold text-gray-600">{invitations.filter(i => i.status === 'expired').length}</p>
+                  </div>
+                </div>
+
+                {/* Invitation List */}
+                {invitations
+                  .filter(inv => {
+                    const matchesStatus = invitationStatusFilter === 'all' || inv.status === invitationStatusFilter
+                    const matchesSearch = !invitationSearch ||
+                      inv.suggested_name?.toLowerCase().includes(invitationSearch.toLowerCase()) ||
+                      inv.token?.toLowerCase().includes(invitationSearch.toLowerCase())
+                    return matchesStatus && matchesSearch
+                  })
+                  .length === 0 ? (
+                  <div className="text-center py-12 bg-white rounded-xl border border-gray-200">
+                    <Mail className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No invitations found</h3>
+                    <p className="text-gray-600 mb-4">Create your first invitation to get started</p>
+                    <ActionButton
+                      variant="primary"
+                      size="md"
+                      onClick={() => setShowInviteModal(true)}
+                      icon={<UserPlus className="h-5 w-5" />}
+                    >
+                      Invite Staff
+                    </ActionButton>
+                  </div>
+                ) : (
+                  <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                    <div className="overflow-x-auto">
+                      <table className="w-full">
+                        <thead className="bg-gray-50 border-b border-gray-200">
+                          <tr>
+                            <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Token</th>
+                            <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Name</th>
+                            <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Role</th>
+                            <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Status</th>
+                            <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Created</th>
+                            <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Expires</th>
+                            <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-200">
+                          {invitations
+                            .filter(inv => {
+                              const matchesStatus = invitationStatusFilter === 'all' || inv.status === invitationStatusFilter
+                              const matchesSearch = !invitationSearch ||
+                                inv.suggested_name?.toLowerCase().includes(invitationSearch.toLowerCase()) ||
+                                inv.token?.toLowerCase().includes(invitationSearch.toLowerCase())
+                              return matchesStatus && matchesSearch
+                            })
+                            .map((invitation) => {
+                              const statusColors = {
+                                pending: 'bg-blue-100 text-blue-800',
+                                accepted: 'bg-green-100 text-green-800',
+                                expired: 'bg-gray-100 text-gray-800',
+                                cancelled: 'bg-red-100 text-red-800'
+                              }
+                              const role = roles.find(r => r.id === invitation.suggested_role_id)
+                              const isExpired = new Date(invitation.expires_at) < new Date()
+
+                              return (
+                                <tr key={invitation.id} className="hover:bg-gray-50">
+                                  <td className="px-4 py-3 text-sm font-mono text-gray-600">
+                                    {invitation.token?.substring(0, 8)}...
+                                  </td>
+                                  <td className="px-4 py-3 text-sm text-gray-900">
+                                    {invitation.suggested_name || 'N/A'}
+                                  </td>
+                                  <td className="px-4 py-3 text-sm">
+                                    {role ? (
+                                      <span
+                                        className="px-2 py-1 rounded-full text-xs font-medium text-white"
+                                        style={{ backgroundColor: role.color }}
+                                      >
+                                        {role.name}
+                                      </span>
+                                    ) : (
+                                      <span className="text-gray-400">No role</span>
+                                    )}
+                                  </td>
+                                  <td className="px-4 py-3 text-sm">
+                                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColors[invitation.status] || statusColors.expired}`}>
+                                      {invitation.status}
+                                    </span>
+                                  </td>
+                                  <td className="px-4 py-3 text-sm text-gray-600">
+                                    {formatTimeAgo(invitation.created_at)}
+                                  </td>
+                                  <td className="px-4 py-3 text-sm text-gray-600">
+                                    <span className={isExpired ? 'text-red-600' : 'text-gray-600'}>
+                                      {formatExpirationTime(invitation.expires_at)}
+                                    </span>
+                                  </td>
+                                  <td className="px-4 py-3 text-sm">
+                                    <div className="flex items-center gap-2">
+                                      {invitation.status === 'pending' && (
+                                        <>
+                                          <button
+                                            onClick={() => copyInvitationLink(invitation.token)}
+                                            className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                                            title="Copy Link"
+                                          >
+                                            <Copy className="h-4 w-4" />
+                                          </button>
+                                          <button
+                                            onClick={() => handleResendInvitation(invitation.id)}
+                                            className="p-1.5 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded transition-colors"
+                                            title="Resend"
+                                          >
+                                            <RefreshCw className="h-4 w-4" />
+                                          </button>
+                                          <button
+                                            onClick={() => handleExtendExpiry(invitation.id, 24)}
+                                            className="p-1.5 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded transition-colors"
+                                            title="Extend 24h"
+                                          >
+                                            <CalendarClock className="h-4 w-4" />
+                                          </button>
+                                          <button
+                                            onClick={() => handleRevokeInvitation(invitation.id)}
+                                            className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
+                                            title="Cancel"
+                                          >
+                                            <Ban className="h-4 w-4" />
+                                          </button>
+                                          <button
+                                            onClick={() => {
+                                              setSelectedInvitation({
+                                                id: invitation.id,
+                                                token: invitation.token,
+                                                suggested_name: invitation.suggested_name
+                                              })
+                                              setShowDeleteInvitationModal(true)
+                                            }}
+                                            className="p-1.5 text-gray-400 hover:text-red-700 hover:bg-red-100 rounded transition-colors"
+                                            title="Delete Permanently"
+                                          >
+                                            <Trash2 className="h-4 w-4" />
+                                          </button>
+                                        </>
+                                      )}
+                                      {invitation.status === 'expired' && (
+                                        <>
+                                          <button
+                                            onClick={() => handleResendInvitation(invitation.id)}
+                                            className="p-1.5 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded transition-colors"
+                                            title="Resend"
+                                          >
+                                            <RefreshCw className="h-4 w-4" />
+                                          </button>
+                                          <button
+                                            onClick={() => {
+                                              setSelectedInvitation({
+                                                id: invitation.id,
+                                                token: invitation.token,
+                                                suggested_name: invitation.suggested_name
+                                              })
+                                              setShowDeleteInvitationModal(true)
+                                            }}
+                                            className="p-1.5 text-gray-400 hover:text-red-700 hover:bg-red-100 rounded transition-colors"
+                                            title="Delete Permanently"
+                                          >
+                                            <Trash2 className="h-4 w-4" />
+                                          </button>
+                                        </>
+                                      )}
+                                      {(invitation.status === 'cancelled' || invitation.status === 'accepted') && (
+                                        <button
+                                          onClick={() => {
+                                            setSelectedInvitation({
+                                              id: invitation.id,
+                                              token: invitation.token,
+                                              suggested_name: invitation.suggested_name
+                                            })
+                                            setShowDeleteInvitationModal(true)
+                                          }}
+                                          className="p-1.5 text-gray-400 hover:text-red-700 hover:bg-red-100 rounded transition-colors"
+                                          title="Delete Permanently"
+                                        >
+                                          <Trash2 className="h-4 w-4" />
+                                        </button>
+                                      )}
+                                    </div>
+                                  </td>
+                                </tr>
+                              )
+                            })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
+
+        {/* Activity Logs Tab */}
+        {activeTab === 'activity' && (
+          <div className="space-y-4">
+            {/* Filters */}
+            <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+              <div className="flex flex-col sm:flex-row gap-4">
+                <div className="flex-1">
+                  <FilterSearch
+                    value={activitySearch}
+                    onChange={setActivitySearch}
+                    placeholder="Search activity logs..."
+                  />
+                </div>
+                <CustomSelect
+                  value={activityEntityFilter}
+                  onChange={setActivityEntityFilter}
+                  options={[
+                    { value: 'all', label: 'All Types' },
+                    { value: 'staff', label: 'Staff' },
+                    { value: 'role', label: 'Role' },
+                    { value: 'invitation', label: 'Invitation' }
+                  ]}
+                  placeholder="Filter by Type"
+                />
               </div>
             </div>
-          )}
-        </div>
-      )}
+
+            {logsLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader text="Loading activity logs..." />
+              </div>
+            ) : activityLogs.length === 0 ? (
+              <div className="text-center py-12 bg-white rounded-xl border border-gray-200">
+                <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No activity logs</h3>
+                <p className="text-gray-600">Activity will appear here as staff actions are performed</p>
+              </div>
+            ) : (
+              <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-gray-50 border-b border-gray-200">
+                      <tr>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Timestamp</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Action</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Staff</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Entity</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Details</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                      {activityLogs
+                        .filter(log => {
+                          const matchesEntity = activityEntityFilter === 'all' || log.entity_type === activityEntityFilter
+                          const matchesSearch = !activitySearch ||
+                            log.action?.toLowerCase().includes(activitySearch.toLowerCase()) ||
+                            log.entity_type?.toLowerCase().includes(activitySearch.toLowerCase())
+                          return matchesEntity && matchesSearch
+                        })
+                        .map((log) => (
+                          <tr key={log.id} className="hover:bg-gray-50">
+                            <td className="px-4 py-3 text-sm text-gray-600">
+                              {formatTimeAgo(log.created_at)}
+                            </td>
+                            <td className="px-4 py-3 text-sm">
+                              <span className="px-2 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                                {log.action || 'Unknown'}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 text-sm text-gray-900">
+                              {(log as any).staff?.display_name || 'System'}
+                            </td>
+                            <td className="px-4 py-3 text-sm text-gray-600">
+                              {log.entity_type || 'N/A'}
+                            </td>
+                            <td className="px-4 py-3 text-sm text-gray-600">
+                              {log.metadata ? (
+                                <details className="cursor-pointer">
+                                  <summary className="text-blue-600 hover:text-blue-800">View</summary>
+                                  <pre className="mt-2 text-xs bg-gray-50 p-2 rounded overflow-auto max-w-md">
+                                    {JSON.stringify(log.metadata, null, 2)}
+                                  </pre>
+                                </details>
+                              ) : (
+                                'N/A'
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
 
       </div>
-      
+
       {/* Modals - Outside main wrapper for proper full-screen overlay */}
       {/* Edit Modal */}
       {showEditModal && selectedStaff && (
@@ -1736,7 +1732,7 @@ export default function StaffPage() {
                       const value = e.target.value.replace(/[^0-9.]/g, '')
                       // Allow only one decimal point
                       const parts = value.split('.')
-                      const filteredValue = parts.length > 2 
+                      const filteredValue = parts.length > 2
                         ? parts[0] + '.' + parts.slice(1).join('')
                         : value
                       const numValue = filteredValue === '' ? 0 : parseFloat(filteredValue) || 0

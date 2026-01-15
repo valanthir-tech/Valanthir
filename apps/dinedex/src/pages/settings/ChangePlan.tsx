@@ -145,7 +145,7 @@ const ChangePlan = () => {
         <div className="px-8 py-5">
           <div className="flex items-center gap-4">
             <button
-              onClick={() => navigate('/dinedex/settings/billing-subscription')}
+              onClick={() => navigate('/settings/billing-subscription')}
               className="p-2 hover:bg-gray-100 rounded-lg transition-all"
             >
               <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -174,11 +174,10 @@ const ChangePlan = () => {
           {setupPlans.map((plan) => (
             <div
               key={plan.id}
-              className={`relative bg-white rounded-2xl shadow-lg border-2 transition-all hover:shadow-xl ${
-                plan.isPopular
+              className={`relative bg-white rounded-2xl shadow-lg border-2 transition-all hover:shadow-xl ${plan.isPopular
                   ? 'border-orange-500 bg-gradient-to-br from-orange-500 to-red-500 text-white scale-105'
                   : 'border-gray-200 hover:border-gray-300'
-              }`}
+                }`}
             >
               {/* Popular Badge */}
               {plan.isPopular && (
@@ -219,10 +218,10 @@ const ChangePlan = () => {
                 <div className="space-y-3 mb-8">
                   {plan.features.map((feature, index) => (
                     <div key={index} className="flex items-start gap-3">
-                      <svg 
-                        className={`w-5 h-5 flex-shrink-0 mt-0.5 ${plan.isPopular ? 'text-white' : 'text-green-600'}`} 
-                        fill="none" 
-                        stroke="currentColor" 
+                      <svg
+                        className={`w-5 h-5 flex-shrink-0 mt-0.5 ${plan.isPopular ? 'text-white' : 'text-green-600'}`}
+                        fill="none"
+                        stroke="currentColor"
                         viewBox="0 0 24 24"
                       >
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -239,11 +238,10 @@ const ChangePlan = () => {
                   onClick={() => {
                     toast.success('Plan Selected', `You selected ${plan.name}`)
                   }}
-                  className={`w-full px-6 py-3 rounded-lg font-bold transition-all ${
-                    plan.isPopular
+                  className={`w-full px-6 py-3 rounded-lg font-bold transition-all ${plan.isPopular
                       ? 'bg-white text-orange-600 hover:bg-gray-100'
                       : 'bg-white text-orange-600 border-2 border-orange-600 hover:bg-orange-50'
-                  }`}
+                    }`}
                 >
                   Get Started
                 </button>
@@ -280,21 +278,19 @@ const ChangePlan = () => {
                 <div className="inline-flex bg-gray-50 rounded-lg p-1 border border-gray-200">
                   <button
                     onClick={() => setComparisonPeriod('1-year')}
-                    className={`px-4 py-1.5 rounded-md text-sm font-semibold transition-all ${
-                      comparisonPeriod === '1-year'
+                    className={`px-4 py-1.5 rounded-md text-sm font-semibold transition-all ${comparisonPeriod === '1-year'
                         ? 'bg-white text-gray-900 shadow-sm'
                         : 'text-gray-600 hover:text-gray-900'
-                    }`}
+                      }`}
                   >
                     1 Year
                   </button>
                   <button
                     onClick={() => setComparisonPeriod('6-months')}
-                    className={`px-4 py-1.5 rounded-md text-sm font-semibold transition-all ${
-                      comparisonPeriod === '6-months'
+                    className={`px-4 py-1.5 rounded-md text-sm font-semibold transition-all ${comparisonPeriod === '6-months'
                         ? 'bg-white text-gray-900 shadow-sm'
                         : 'text-gray-600 hover:text-gray-900'
-                    }`}
+                      }`}
                   >
                     6 Months
                   </button>

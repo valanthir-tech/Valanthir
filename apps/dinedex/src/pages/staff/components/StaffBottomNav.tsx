@@ -13,7 +13,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'dashboard',
     label: 'Dashboard',
-    path: '/dinedex/staff-portal',
+    path: '/staff-portal',
     module: 'dashboard',
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -24,7 +24,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'tables',
     label: 'Tables',
-    path: '/dinedex/staff-portal/tables',
+    path: '/staff-portal/tables',
     module: 'tables',
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -35,7 +35,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'orders',
     label: 'Orders',
-    path: '/dinedex/staff-portal/orders',
+    path: '/staff-portal/orders',
     module: 'orders',
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -46,7 +46,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'kot',
     label: 'Kitchen',
-    path: '/dinedex/staff-portal/kitchen',
+    path: '/staff-portal/kitchen',
     module: 'kot',
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -57,7 +57,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'billing',
     label: 'Billing',
-    path: '/dinedex/staff-portal/billing',
+    path: '/staff-portal/billing',
     module: 'billing',
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -68,7 +68,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'delivery',
     label: 'Delivery',
-    path: '/dinedex/staff-portal/delivery',
+    path: '/staff-portal/delivery',
     module: 'delivery',
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -79,7 +79,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'inventory',
     label: 'Inventory',
-    path: '/dinedex/staff-portal/inventory',
+    path: '/staff-portal/inventory',
     module: 'inventory',
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -90,7 +90,7 @@ const allNavItems: NavItem[] = [
   {
     id: 'menu',
     label: 'Menu',
-    path: '/dinedex/staff-portal/menu',
+    path: '/staff-portal/menu',
     module: 'menu_items', // Will check for menu_items, menu_categories, or menu_addons
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -102,7 +102,7 @@ const allNavItems: NavItem[] = [
   // {
   //   id: 'profile',
   //   label: 'Profile',
-  //   path: '/dinedex/staff-portal/profile',
+  //   path: '/staff-portal/profile',
   //   module: 'dashboard', // Everyone can access profile
   //   icon: (
   //     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -126,7 +126,7 @@ export default function StaffBottomNav() {
     if (item.id === 'menu') {
       return canView('menu_items') || canView('menu_categories') || canView('menu_addons')
     }
-    
+
     // For all other items, check the module permission
     return canView(item.module)
   }).slice(0, 5) // Limit to 5 items for better mobile UX
@@ -135,18 +135,17 @@ export default function StaffBottomNav() {
     <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50 safe-area-bottom">
       <div className="flex justify-around items-center h-16">
         {navItems.map(item => {
-          const isActive = location.pathname === item.path || 
-                          (item.path !== '/staff' && location.pathname.startsWith(item.path))
-          
+          const isActive = location.pathname === item.path ||
+            (item.path !== '/staff' && location.pathname.startsWith(item.path))
+
           return (
             <Link
               key={item.id}
               to={item.path}
-              className={`flex flex-col items-center justify-center flex-1 h-full transition-colors ${
-                isActive 
-                  ? 'text-orange-600' 
-                  : 'text-gray-600 active:text-orange-500'
-              }`}
+              className={`flex flex-col items-center justify-center flex-1 h-full transition-colors ${isActive
+                ? 'text-orange-600'
+                : 'text-gray-600 active:text-orange-500'
+                }`}
             >
               <div className={`transition-transform ${isActive ? 'scale-110' : ''}`}>
                 {item.icon}

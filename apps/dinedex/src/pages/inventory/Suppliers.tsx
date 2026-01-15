@@ -9,9 +9,9 @@ import { formatCurrency } from '@/utils/currencyFormatter'
 
 const Suppliers = () => {
   const { currentRestaurant } = useSupabaseAuth()
-  const { 
-    suppliers, 
-    isLoading, 
+  const {
+    suppliers,
+    isLoading,
     fetchSuppliers,
     createSupplier,
     deleteSupplier
@@ -148,7 +148,7 @@ const Suppliers = () => {
         {/* Header */}
         <PageHeader title="Suppliers" subtitle="Manage your inventory suppliers">
           <div className="flex gap-2">
-            <Link to="/dinedex/inventory/overall">
+            <Link to="/inventory/overall">
               <ActionButton variant="outline" size="md">
                 ← Back to Inventory
               </ActionButton>
@@ -207,14 +207,13 @@ const Suppliers = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredSuppliers.map((supplier) => (
-              <div 
-                key={supplier.id} 
-                className={`bg-white rounded-2xl border shadow-sm p-5 transition-all hover:shadow-md ${
-                  supplier.is_active ? 'border-gray-100' : 'border-red-100 bg-red-50/30'
-                }`}
+              <div
+                key={supplier.id}
+                className={`bg-white rounded-2xl border shadow-sm p-5 transition-all hover:shadow-md ${supplier.is_active ? 'border-gray-100' : 'border-red-100 bg-red-50/30'
+                  }`}
               >
                 <div className="flex items-start justify-between mb-4">
-                  <div 
+                  <div
                     className="flex items-center gap-3 flex-1 cursor-pointer"
                     onClick={() => handleViewDetails(supplier)}
                   >
@@ -227,11 +226,10 @@ const Suppliers = () => {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className={`px-2 py-1 rounded-full text-xs font-bold border ${
-                      supplier.is_active 
-                        ? 'bg-green-100 text-green-700 border-green-200' 
+                    <span className={`px-2 py-1 rounded-full text-xs font-bold border ${supplier.is_active
+                        ? 'bg-green-100 text-green-700 border-green-200'
                         : 'bg-red-100 text-red-700 border-red-200'
-                    }`}>
+                      }`}>
                       {supplier.is_active ? 'Active' : 'Inactive'}
                     </span>
                     <button
@@ -251,7 +249,7 @@ const Suppliers = () => {
                 </div>
 
                 {/* Contact Info */}
-                <div 
+                <div
                   className="space-y-2 mb-4 cursor-pointer"
                   onClick={() => handleViewDetails(supplier)}
                 >
@@ -310,22 +308,22 @@ const Suppliers = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Supplier Name *</label>
-                    <input 
-                      type="text" 
-                      placeholder="Enter supplier name" 
+                    <input
+                      type="text"
+                      placeholder="Enter supplier name"
                       value={formData.name}
                       onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400" 
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                     />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Supplier Code</label>
-                    <input 
-                      type="text" 
-                      placeholder="e.g., SUP001" 
+                    <input
+                      type="text"
+                      placeholder="e.g., SUP001"
                       value={formData.code}
                       onChange={(e) => setFormData(prev => ({ ...prev, code: e.target.value }))}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400" 
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                     />
                   </div>
                 </div>
@@ -333,56 +331,56 @@ const Suppliers = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Contact Person</label>
-                    <input 
-                      type="text" 
-                      placeholder="Enter contact name" 
+                    <input
+                      type="text"
+                      placeholder="Enter contact name"
                       value={formData.contact_person}
                       onChange={(e) => setFormData(prev => ({ ...prev, contact_person: e.target.value }))}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400" 
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                     />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Phone</label>
-                    <input 
-                      type="tel" 
-                      placeholder="Enter phone number" 
+                    <input
+                      type="tel"
+                      placeholder="Enter phone number"
                       value={formData.phone}
                       onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400" 
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                     />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Email</label>
-                  <input 
-                    type="email" 
-                    placeholder="Enter email address" 
+                  <input
+                    type="email"
+                    placeholder="Enter email address"
                     value={formData.email}
                     onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400" 
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Address</label>
-                    <input 
-                      type="text" 
-                      placeholder="Enter address" 
+                    <input
+                      type="text"
+                      placeholder="Enter address"
                       value={formData.address}
                       onChange={(e) => setFormData(prev => ({ ...prev, address: e.target.value }))}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400" 
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                     />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">City</label>
-                    <input 
-                      type="text" 
-                      placeholder="Enter city" 
+                    <input
+                      type="text"
+                      placeholder="Enter city"
                       value={formData.city}
                       onChange={(e) => setFormData(prev => ({ ...prev, city: e.target.value }))}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400" 
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                     />
                   </div>
                 </div>
@@ -407,24 +405,24 @@ const Suppliers = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Credit Limit (Rs.)</label>
-                    <input 
-                      type="number" 
-                      placeholder="e.g., 50000" 
+                    <input
+                      type="number"
+                      placeholder="e.g., 50000"
                       value={formData.credit_limit}
                       onChange={(e) => setFormData(prev => ({ ...prev, credit_limit: e.target.value }))}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400" 
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                     />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">PAN Number</label>
-                  <input 
-                    type="text" 
-                    placeholder="Enter PAN number" 
+                  <input
+                    type="text"
+                    placeholder="Enter PAN number"
                     value={formData.pan_number}
                     onChange={(e) => setFormData(prev => ({ ...prev, pan_number: e.target.value }))}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400" 
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
                   />
                 </div>
 
@@ -436,11 +434,10 @@ const Suppliers = () => {
                         key={cat}
                         type="button"
                         onClick={() => toggleCategory(cat)}
-                        className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                          formData.categories.includes(cat)
+                        className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${formData.categories.includes(cat)
                             ? 'bg-orange-500 text-white'
                             : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                        }`}
+                          }`}
                       >
                         {cat}
                       </button>
@@ -450,7 +447,7 @@ const Suppliers = () => {
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Notes</label>
-                  <textarea 
+                  <textarea
                     placeholder="Additional notes about this supplier"
                     value={formData.notes}
                     onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
@@ -461,10 +458,10 @@ const Suppliers = () => {
               </div>
 
               <div className="p-5 border-t border-gray-100 flex gap-3 sticky bottom-0 bg-white">
-                <ActionButton 
-                  variant="primary" 
-                  size="lg" 
-                  fullWidth 
+                <ActionButton
+                  variant="primary"
+                  size="lg"
+                  fullWidth
                   onClick={handleCreate}
                   disabled={isSubmitting || !formData.name}
                 >
@@ -496,11 +493,10 @@ const Suppliers = () => {
                   <div>
                     <h3 className="text-xl font-bold text-gray-900">{selectedSupplier.name}</h3>
                     {selectedSupplier.code && <p className="text-gray-500">#{selectedSupplier.code}</p>}
-                    <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-bold ${
-                      selectedSupplier.is_active 
-                        ? 'bg-green-100 text-green-700' 
+                    <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-bold ${selectedSupplier.is_active
+                        ? 'bg-green-100 text-green-700'
                         : 'bg-red-100 text-red-700'
-                    }`}>
+                      }`}>
                       {selectedSupplier.is_active ? 'Active' : 'Inactive'}
                     </span>
                   </div>

@@ -9,10 +9,10 @@ const RestaurantDetails = () => {
   const navigate = useNavigate()
   const toast = useToast()
   const { currentRestaurant, refreshRestaurant } = useSupabaseAuth()
-  const { updateRestaurant, uploadLogo, isLoading, error } = useRestaurant({ 
-    restaurantId: currentRestaurant?.id || '' 
+  const { updateRestaurant, uploadLogo, isLoading, error } = useRestaurant({
+    restaurantId: currentRestaurant?.id || ''
   })
-  
+
   const [formData, setFormData] = useState({
     restaurantName: '',
     restaurantNumber: '',
@@ -124,13 +124,13 @@ const RestaurantDetails = () => {
         <PageHeader
           title="Restaurant Details"
           subtitle="Manage your restaurant's basic information and settings"
-          backLink="/dinedex/settings"
+          backLink="/settings"
         >
           <div className="flex gap-3">
-            <ActionButton 
-              variant="primary" 
-              size="md" 
-              onClick={handleSubmit} 
+            <ActionButton
+              variant="primary"
+              size="md"
+              onClick={handleSubmit}
               icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>}
             >
               Save Changes
@@ -143,7 +143,7 @@ const RestaurantDetails = () => {
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
             <h2 className="text-lg font-bold text-gray-900 mb-2">Profile Image</h2>
             <p className="text-sm text-gray-500 mb-4">Upload your restaurant's logo or image.</p>
-            
+
             <div className="flex items-center gap-6">
               <div className="w-24 h-24 bg-gradient-to-br from-orange-100 to-red-100 rounded-2xl border-2 border-dashed border-orange-300 flex items-center justify-center overflow-hidden">
                 {profileImage ? (
@@ -167,7 +167,7 @@ const RestaurantDetails = () => {
           {/* Basic Information */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
             <h2 className="text-lg font-bold text-gray-900 mb-4">Basic Information</h2>
-            
+
             <div className="grid md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">Restaurant Name *</label>
@@ -256,7 +256,7 @@ const RestaurantDetails = () => {
 
           {/* Actions */}
           <div className="flex justify-end gap-3">
-            <ActionButton variant="outline" size="lg" onClick={() => navigate('/dinedex/settings')}>Cancel</ActionButton>
+            <ActionButton variant="outline" size="lg" onClick={() => navigate('/settings')}>Cancel</ActionButton>
             <ActionButton variant="primary" size="lg" onClick={handleSubmit}>Save Changes</ActionButton>
           </div>
         </form>
