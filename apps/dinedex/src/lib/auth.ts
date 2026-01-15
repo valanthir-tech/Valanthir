@@ -271,13 +271,6 @@ export const sendOTP = async (
       return { success: false, error: data.error || 'Failed to send OTP' }
     }
 
-    // Log OTP to browser console in development
-    if (data.otp_code && (import.meta.env.DEV || import.meta.env.VITE_DEBUG === 'true')) {
-      console.log('🔐 Development OTP:', data.otp_code)
-      console.log('📧 Email:', email)
-      console.log('⚠️  This OTP is only visible in development mode')
-    }
-
     return { 
       success: true, 
       error: null,
