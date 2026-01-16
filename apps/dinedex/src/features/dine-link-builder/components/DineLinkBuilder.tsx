@@ -13,6 +13,43 @@ import BlockEditor from './BlockEditor'
 import WebsiteCreationWizard from './WebsiteCreationWizard'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { toast } from '@/lib/toast'
+import {
+  Sparkles,
+  Image as ImageIcon,
+  Clock,
+  Phone,
+  MapPin,
+  Menu,
+  Info,
+  Images,
+  Share2,
+  ShoppingCart,
+  Calendar,
+  Star,
+  Tag,
+  Play,
+  Code,
+  Palette,
+} from 'lucide-react'
+
+// Icon Mapping
+const ICON_MAP: Record<string, React.ElementType> = {
+  sparkles: Sparkles,
+  photo: ImageIcon,
+  clock: Clock,
+  phone: Phone,
+  'map-pin': MapPin,
+  menu: Menu,
+  'info-circle': Info,
+  image: Images,
+  share: Share2,
+  'shopping-cart': ShoppingCart,
+  calendar: Calendar,
+  star: Star,
+  tag: Tag,
+  play: Play,
+  code: Code,
+}
 
 // Icons
 const PlusIcon = () => (
@@ -31,12 +68,6 @@ const EyeIcon = () => (
   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-  </svg>
-)
-
-const PaletteIcon = () => (
-  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
   </svg>
 )
 
@@ -94,11 +125,16 @@ const BlockTypeButton = ({
       onClick={onClick}
       disabled={disabled}
       className={`flex items-center gap-3 w-full p-3 rounded-lg text-left transition-all ${disabled
-          ? 'opacity-50 cursor-not-allowed bg-gray-50'
-          : 'hover:bg-gray-100 active:bg-gray-200'
+        ? 'opacity-50 cursor-not-allowed bg-gray-50'
+        : 'hover:bg-gray-100 active:bg-gray-200'
         }`}
     >
-      <span className="text-2xl">{meta.icon}</span>
+      <span className="text-gray-600">
+        {(() => {
+          const Icon = ICON_MAP[meta.icon]
+          return Icon ? <Icon className="w-5 h-5" /> : null
+        })()}
+      </span>
       <div className="flex-1 min-w-0">
         <div className="font-medium text-gray-900 text-sm">{meta.label}</div>
         <div className="text-xs text-gray-500 truncate">{meta.description}</div>
@@ -161,8 +197,8 @@ const PreviewModeSelector = ({
           key={m.id}
           onClick={() => onChange(m.id)}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm transition-colors ${mode === m.id
-              ? 'bg-white text-gray-900 shadow-sm'
-              : 'text-gray-500 hover:text-gray-700'
+            ? 'bg-white text-gray-900 shadow-sm'
+            : 'text-gray-500 hover:text-gray-700'
             }`}
           title={m.label}
         >
@@ -207,6 +243,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
     publishWebsite,
     unpublishWebsite,
     initializeWithStarterBlocks,
+    updateBlocksLayout,
   } = useDineLinkBuilder({ restaurantId })
 
   // Local UI state
@@ -288,7 +325,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
     (blockId: string) => {
       const block = blocks.find(b => b.id === blockId)
       const blockName = block ? BLOCK_TYPE_META[block.block_type]?.label : 'block'
-      
+
       if (confirm(`Are you sure you want to delete this ${blockName}? This action cannot be undone.`)) {
         deleteBlock(blockId)
         setShowBlockEditor(false)
@@ -458,8 +495,8 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
           <button
             onClick={() => setSidebarTab('blocks')}
             className={`flex-1 px-4 py-2 text-sm font-medium transition-colors ${sidebarTab === 'blocks'
-                ? 'text-green-600 border-b-2 border-green-600'
-                : 'text-gray-500 hover:text-gray-700'
+              ? 'text-green-600 border-b-2 border-green-600'
+              : 'text-gray-500 hover:text-gray-700'
               }`}
           >
             Blocks
@@ -467,8 +504,8 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
           <button
             onClick={() => setSidebarTab('settings')}
             className={`flex-1 px-4 py-2 text-sm font-medium transition-colors ${sidebarTab === 'settings'
-                ? 'text-green-600 border-b-2 border-green-600'
-                : 'text-gray-500 hover:text-gray-700'
+              ? 'text-green-600 border-b-2 border-green-600'
+              : 'text-gray-500 hover:text-gray-700'
               }`}
           >
             Settings
@@ -579,7 +616,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
                   onClick={() => setShowThemeCustomizer(true)}
                   className="flex items-center gap-3 w-full p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition-colors"
                 >
-                  <PaletteIcon />
+                  <Palette className="w-5 h-5 text-gray-600" />
                   <div className="flex-1 text-left">
                     <div className="font-medium text-gray-900">Customize Theme</div>
                     <div className="text-xs text-gray-500">Colors, fonts, layout</div>
@@ -648,22 +685,24 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col overflow-hidden">
         {/* Top Toolbar */}
-        <header className="flex items-center justify-between px-4 py-2 bg-white border-b">
+        <header className="flex items-center justify-between px-4 py-2.5 bg-white/95 backdrop-blur-sm border-b border-gray-200/80 shadow-sm">
           {/* Preview Mode Selector */}
           <PreviewModeSelector mode={previewMode} onChange={setPreviewMode} />
 
           {/* Center - Website URL */}
           {previewUrl && (
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-100 rounded-lg">
-              <GlobeIcon />
-              <span className="text-sm text-gray-600">{previewUrl}</span>
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-gray-50 to-gray-100 border border-gray-200 rounded-full shadow-sm">
+              <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+              <span className="text-sm text-gray-600 font-medium hidden md:inline">{previewUrl}</span>
+              <span className="text-sm text-gray-600 font-medium md:hidden">Preview URL</span>
               <a
                 href={previewUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-green-600 hover:text-green-700"
+                className="flex items-center gap-1 px-2 py-0.5 bg-white border border-gray-200 rounded-full text-green-600 hover:text-green-700 hover:bg-green-50 transition-colors text-xs font-medium"
               >
                 <EyeIcon />
+                <span className="hidden sm:inline">View</span>
               </a>
             </div>
           )}
@@ -671,18 +710,18 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
           {/* Right - Publish Button */}
           <div className="flex items-center gap-3">
             {website?.is_published && (
-              <span className="flex items-center gap-1.5 text-sm text-green-600">
-                <span className="w-2 h-2 rounded-full bg-green-500" />
-                Published
+              <span className="flex items-center gap-1.5 text-sm text-green-600 font-medium bg-green-50 px-3 py-1 rounded-full">
+                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                Live
               </span>
             )}
             <button
               onClick={handlePublishToggle}
               disabled={isPublishing || hasUnsavedChanges}
-              className={`px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 ${website?.is_published
-                  ? 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  : 'bg-green-600 text-white hover:bg-green-700'
-                } disabled:opacity-50`}
+              className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 flex items-center gap-2 shadow-sm ${website?.is_published
+                ? 'bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 hover:from-gray-200 hover:to-gray-300 border border-gray-300'
+                : 'bg-gradient-to-r from-green-600 to-emerald-600 text-white hover:from-green-700 hover:to-emerald-700 shadow-green-200'
+                } disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               {isPublishing ? (
                 <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
@@ -695,22 +734,70 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
         </header>
 
         {/* Preview Area */}
-        <div className="flex-1 overflow-auto p-4" style={{ backgroundColor: '#e5e7eb' }}>
-          <div
-            className={`mx-auto transition-all duration-300 shadow-xl rounded-lg overflow-hidden ${previewMode === 'tablet' ? 'max-w-[768px]' : previewMode === 'mobile' ? 'max-w-[375px]' : 'max-w-full'
-              }`}
-          >
-            {website && (
-              <DineLinkPreview
-                website={website}
-                blocks={blocks}
-                theme={theme}
-                selectedBlockId={selectedBlockId}
-                onBlockSelect={selectBlock}
-                isEditing={true}
-                previewMode={previewMode}
-              />
-            )}
+        <div className="flex-1 flex flex-col overflow-hidden bg-gradient-to-br from-slate-100 via-gray-100 to-slate-200" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #d1d5db 1px, transparent 0)', backgroundSize: '24px 24px' }}>
+          {/* Preview Container */}
+          <div className="flex-1 overflow-auto p-3 md:p-4 lg:p-6">
+            <div
+              className={`mx-auto h-full transition-all duration-500 ease-out ${previewMode === 'tablet' ? 'max-w-[768px]' : previewMode === 'mobile' ? 'max-w-[375px]' : 'w-full'
+                }`}
+              style={{
+                minHeight: previewMode === 'mobile' ? '667px' : previewMode === 'tablet' ? '600px' : 'auto',
+              }}
+            >
+              {/* Browser Frame */}
+              <div className="bg-white rounded-xl shadow-2xl overflow-hidden border border-gray-200/80 h-full flex flex-col" style={{ boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.05)' }}>
+                {/* Browser Top Bar */}
+                <div className="bg-gradient-to-b from-gray-50 to-gray-100 border-b border-gray-200 px-3 py-2 flex items-center gap-3 shrink-0">
+                  {/* Window Controls */}
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-3 h-3 rounded-full bg-red-400 hover:bg-red-500 transition-colors cursor-pointer" />
+                    <span className="w-3 h-3 rounded-full bg-yellow-400 hover:bg-yellow-500 transition-colors cursor-pointer" />
+                    <span className="w-3 h-3 rounded-full bg-green-400 hover:bg-green-500 transition-colors cursor-pointer" />
+                  </div>
+
+                  {/* URL Bar */}
+                  <div className="flex-1 flex items-center gap-2 bg-white/80 backdrop-blur-sm border border-gray-200 rounded-lg px-3 py-1.5 shadow-sm">
+                    <svg className="w-3.5 h-3.5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
+                    </svg>
+                    <span className="text-xs text-gray-500 truncate flex-1 font-medium">
+                      {previewUrl || 'dinedex.com/r/your-restaurant'}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <button className="p-1 hover:bg-gray-100 rounded transition-colors" title="Refresh">
+                        <svg className="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Device Indicator */}
+                  <div className="flex items-center gap-1.5 text-xs text-gray-400 shrink-0">
+                    {previewMode === 'desktop' && <DesktopIcon />}
+                    {previewMode === 'tablet' && <TabletIcon />}
+                    {previewMode === 'mobile' && <MobileIcon />}
+                    <span className="hidden sm:inline capitalize">{previewMode}</span>
+                  </div>
+                </div>
+
+                {/* Preview Content */}
+                <div className="flex-1 overflow-auto bg-white" style={{ minHeight: previewMode === 'mobile' ? '600px' : '500px' }}>
+                  {website && (
+                    <DineLinkPreview
+                      website={website}
+                      blocks={blocks}
+                      theme={theme}
+                      selectedBlockId={selectedBlockId}
+                      onBlockSelect={selectBlock}
+                      onLayoutChange={updateBlocksLayout}
+                      isEditing={true}
+                      previewMode={previewMode}
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </main>

@@ -4,9 +4,9 @@
 
 import { useState, useCallback, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
-import type { 
-  DineLinkWebsite, 
-  DineLinkBlock, 
+import type {
+  DineLinkWebsite,
+  DineLinkBlock,
   RestaurantData,
   MenuItem,
   MenuCategory,
@@ -78,12 +78,17 @@ export function useDineLinkPublic({ slug }: UseDineLinkPublicOptions) {
       // Fetch restaurant data
       const { data: restaurantData, error: restaurantError } = await supabase
         .from('restaurants')
-        .select('id, name, slug, phone, email, address, logo_url, cover_url, settings')
+        .select('id, name, slug, phone, email, address, logo_url, cover_image_url, settings')
         .eq('id', websiteTyped.restaurant_id)
         .single()
 
       if (restaurantError) throw restaurantError
-      setRestaurant(restaurantData as unknown as RestaurantData)
+      // Map cover_image_url to cover_url for compatibility
+      const mappedRestaurant = {
+        ...restaurantData,
+        cover_url: restaurantData.cover_image_url
+      }
+      setRestaurant(mappedRestaurant as unknown as RestaurantData)
 
       // Fetch menu categories
       const { data: categoriesData } = await supabase

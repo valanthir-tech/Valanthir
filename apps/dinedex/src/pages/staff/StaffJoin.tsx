@@ -523,7 +523,7 @@ const StaffJoin = () => {
         {/* Header Logo */}
         <div className="flex justify-center mb-6">
           <div className="flex items-center gap-2">
-            <img src="/DineDex.png" alt="DineDex" className="w-10 h-10 rounded-xl" />
+            <img src="/DineDex.svg" alt="DineDex" className="w-10 h-10 rounded-xl" />
             <span className="text-xl font-light text-gray-900">
               Dine<span className="text-orange-500 font-medium">Dex</span>
             </span>

@@ -69,7 +69,7 @@ export function findNextAvailablePosition(
   blocks.forEach(block => {
     const col = parseGridPosition(block.grid_column)
     const row = parseGridPosition(block.grid_row)
-    
+
     for (let r = row.start; r < row.end; r++) {
       for (let c = col.start; c < col.end; c++) {
         if (occupancy[r] && occupancy[r][c] !== undefined) {
@@ -106,18 +106,18 @@ export function getPositionForBlockType(
   existingBlocks: DineLinkBlock[]
 ): GridPosition {
   const defaultPos = DEFAULT_BLOCK_POSITIONS[blockType]
-  
+
   // Check if default position is available
   const isOccupied = existingBlocks.some(block => {
     const blockCol = parseGridPosition(block.grid_column)
     const blockRow = parseGridPosition(block.grid_row)
     const defCol = parseGridPosition(defaultPos.column)
     const defRow = parseGridPosition(defaultPos.row)
-    
+
     // Check for overlap
     const colOverlap = blockCol.start < defCol.end && blockCol.end > defCol.start
     const rowOverlap = blockRow.start < defRow.end && blockRow.end > defRow.start
-    
+
     return colOverlap && rowOverlap
   })
 
@@ -173,15 +173,15 @@ export function sortBlocksForMobile(blocks: DineLinkBlock[]): DineLinkBlock[] {
     if (a.mobile_order !== b.mobile_order) {
       return a.mobile_order - b.mobile_order
     }
-    
+
     // Then by priority order
     const aPriority = priorityOrder.indexOf(a.block_type as BlockType)
     const bPriority = priorityOrder.indexOf(b.block_type as BlockType)
-    
+
     if (aPriority !== bPriority) {
       return aPriority - bPriority
     }
-    
+
     // Finally by sort_order
     return a.sort_order - b.sort_order
   })

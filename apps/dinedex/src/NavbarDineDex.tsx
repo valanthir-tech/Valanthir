@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Button } from './components/ui'
-import DineDexLogo from './DineDex.png'
+import DineDexLogo from './DineDex.svg'
 
 const NavbarDineDex = () => {
   const [isScrolled, setIsScrolled] = useState(false)
@@ -48,20 +48,19 @@ const NavbarDineDex = () => {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 py-4 sm:py-5">
       <div
-        className={`mx-auto max-w-5xl transition-all duration-500 ease-out rounded-full ${
-          isScrolled
-            ? 'bg-white/80 backdrop-blur-2xl border border-orange-100 shadow-lg shadow-orange-500/10 py-2.5 px-4 sm:px-6'
-            : 'bg-white/60 backdrop-blur-xl border border-gray-200/50 py-3 px-5 sm:px-8'
-        }`}
+        className={`mx-auto max-w-5xl transition-all duration-500 ease-out rounded-full ${isScrolled
+          ? 'bg-white/80 backdrop-blur-2xl border border-orange-100 shadow-lg shadow-orange-500/10 py-2.5 px-4 sm:px-6'
+          : 'bg-white/60 backdrop-blur-xl border border-gray-200/50 py-3 px-5 sm:px-8'
+          }`}
       >
         <div className="flex items-center justify-between">
           {/* Logo */}
           <Link to="/" className="flex items-center group cursor-pointer">
-            <img 
-              src={DineDexLogo} 
-              alt="DineDex" 
+            <img
+              src={DineDexLogo}
+              alt="DineDex"
               className="h-6 sm:h-7 md:h-8 w-auto object-contain transition-all duration-300 group-hover:opacity-80 group-hover:scale-105"
-              style={{ 
+              style={{
                 imageRendering: 'crisp-edges',
                 maxWidth: 'none'
               }}

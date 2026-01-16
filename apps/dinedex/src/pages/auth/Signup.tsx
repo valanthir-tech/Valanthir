@@ -133,7 +133,7 @@ const Signup = () => {
       {/* Left Side - Branding (Hidden on mobile) */}
       <div className="hidden lg:flex lg:w-1/2 relative z-10 flex-col justify-center px-12 xl:px-20">
         <Link to="/" className="inline-flex items-center gap-3 mb-12">
-          <img src="/DineDex.png" alt="DineDex" className="w-12 h-12 rounded-xl" />
+          <img src="/DineDex.svg" alt="DineDex" className="w-12 h-12 rounded-xl" />
           <span className="text-2xl font-light text-gray-900">
             Dine<span className="text-orange-500 font-medium">Dex</span>
           </span>
@@ -176,7 +176,7 @@ const Signup = () => {
           {/* Mobile Logo */}
           <div className="lg:hidden text-center mb-8">
             <Link to="/" className="inline-flex items-center gap-3 justify-center">
-              <img src="/DineDex.png" alt="DineDex" className="w-10 h-10 rounded-xl" />
+              <img src="/DineDex.svg" alt="DineDex" className="w-10 h-10 rounded-xl" />
               <span className="text-xl font-light text-gray-900">
                 Dine<span className="text-orange-500 font-medium">Dex</span>
               </span>

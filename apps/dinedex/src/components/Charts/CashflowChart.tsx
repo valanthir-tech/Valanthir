@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { ChartPeriodDropdown } from './ChartPeriodDropdown'
 
 // Cashflow Chart Component
-export const CashflowChart = ({ 
+export const CashflowChart = ({
   data,
   totalMoneyIn,
   totalMoneyOut,
-  isLoading 
-}: { 
+  isLoading
+}: {
   data: { label: string; fullDate: string; moneyIn: number; moneyOut: number }[]
   totalMoneyIn: number
   totalMoneyOut: number
@@ -15,7 +15,7 @@ export const CashflowChart = ({
 }) => {
   const [chartPeriod, setChartPeriod] = useState<'daily' | 'weekly' | 'monthly'>('daily')
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
-  
+
   const chartData = data.length > 0 ? data : [
     { label: 'No Data', fullDate: '', moneyIn: 0, moneyOut: 0 }
   ]
@@ -62,7 +62,7 @@ export const CashflowChart = ({
             <polyline
               fill="none"
               stroke="#10B981"
-              strokeWidth="2"
+              strokeWidth={totalMoneyIn > 0 ? "2" : "0"}
               strokeLinecap="round"
               strokeLinejoin="round"
               points={chartData.map((d, i) => {
@@ -76,13 +76,13 @@ export const CashflowChart = ({
               }).join(' ')}
             />
           </svg>
-          
+
           {/* Money Out Line */}
           <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">
             <polyline
               fill="none"
               stroke="#EF4444"
-              strokeWidth="2"
+              strokeWidth={totalMoneyOut > 0 ? "2" : "0"}
               strokeLinecap="round"
               strokeLinejoin="round"
               points={chartData.map((d, i) => {
@@ -104,18 +104,18 @@ export const CashflowChart = ({
             const xPercent = (index / dataPoints) * 100
             const yInPercent = 100 - (data.moneyIn / safeMaxValue) * 100
             const yOutPercent = 100 - (data.moneyOut / safeMaxValue) * 100
-            
+
             // Ensure values are valid
             const safeX = isNaN(xPercent) || !isFinite(xPercent) ? 0 : xPercent
             const safeYIn = isNaN(yInPercent) || !isFinite(yInPercent) ? 50 : Math.max(0, Math.min(100, yInPercent))
             const safeYOut = isNaN(yOutPercent) || !isFinite(yOutPercent) ? 50 : Math.max(0, Math.min(100, yOutPercent))
-            
+
             return (
               <div
                 key={index}
                 className="absolute top-0 bottom-0 cursor-pointer"
-                style={{ 
-                  left: `${safeX}%`, 
+                style={{
+                  left: `${safeX}%`,
                   width: `${100 / chartData.length}%`,
                   transform: 'translateX(-50%)'
                 }}
@@ -126,24 +126,24 @@ export const CashflowChart = ({
                 {hoveredIndex === index && (
                   <div className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-px bg-gray-300" />
                 )}
-                
+
                 {/* Money In point */}
-                <div 
+                <div
                   className={`absolute left-1/2 -translate-x-1/2 w-2 h-2 md:w-3 md:h-3 bg-emerald-500 rounded-full border-2 border-white shadow transition-transform ${hoveredIndex === index ? 'scale-150' : ''}`}
                   style={{ top: `${safeYIn}%`, transform: 'translate(-50%, -50%)' }}
                 />
-                
+
                 {/* Money Out point */}
-                <div 
+                <div
                   className={`absolute left-1/2 -translate-x-1/2 w-2 h-2 md:w-3 md:h-3 bg-red-500 rounded-full border-2 border-white shadow transition-transform ${hoveredIndex === index ? 'scale-150' : ''}`}
                   style={{ top: `${safeYOut}%`, transform: 'translate(-50%, -50%)' }}
                 />
 
                 {/* Tooltip */}
                 {hoveredIndex === index && (
-                  <div 
+                  <div
                     className="absolute z-20 bg-white rounded-lg shadow-lg border border-gray-200 p-3 whitespace-nowrap pointer-events-none"
-                    style={{ 
+                    style={{
                       bottom: '100%',
                       left: '50%',
                       transform: 'translateX(-50%)',

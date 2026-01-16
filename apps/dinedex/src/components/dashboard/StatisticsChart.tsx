@@ -42,7 +42,7 @@ export const StatisticsChart = ({
     },
     stroke: {
       curve: 'straight',
-      width: [2, 2],
+      width: [totalMoneyIn > 0 ? 2 : 0, totalMoneyOut > 0 ? 2 : 0],
     },
     fill: {
       type: 'gradient',
@@ -84,24 +84,24 @@ export const StatisticsChart = ({
         fontSize: '13px',
         fontFamily: 'Outfit, sans-serif',
       },
-      custom: function({ series, dataPointIndex, w }: any) {
+      custom: function ({ series, dataPointIndex, w }: any) {
         const date = w.globals.categoryLabels[dataPointIndex] || w.globals.labels[dataPointIndex]
         const moneyIn = series[0]?.[dataPointIndex] ?? 0
         const moneyOut = series[1]?.[dataPointIndex] ?? 0
-        
+
         return '<div style="background:#fff;border-radius:8px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,0.12);min-width:140px;">' +
           '<div style="font-weight:600;color:#374151;margin-bottom:8px;font-size:13px;">' + date + '</div>' +
           '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
-            '<span style="width:8px;height:8px;background:#10B981;border-radius:50%;display:inline-block;"></span>' +
-            '<span style="color:#6b7280;font-size:12px;">Money In:</span>' +
-            '<span style="color:#10B981;font-weight:600;font-size:13px;">Rs. ' + moneyIn.toLocaleString() + '</span>' +
+          '<span style="width:8px;height:8px;background:#10B981;border-radius:50%;display:inline-block;"></span>' +
+          '<span style="color:#6b7280;font-size:12px;">Money In:</span>' +
+          '<span style="color:#10B981;font-weight:600;font-size:13px;">Rs. ' + moneyIn.toLocaleString() + '</span>' +
           '</div>' +
           '<div style="display:flex;align-items:center;gap:8px;">' +
-            '<span style="width:8px;height:8px;background:#EF4444;border-radius:50%;display:inline-block;"></span>' +
-            '<span style="color:#6b7280;font-size:12px;">Money Out:</span>' +
-            '<span style="color:#EF4444;font-weight:600;font-size:13px;">Rs. ' + moneyOut.toLocaleString() + '</span>' +
+          '<span style="width:8px;height:8px;background:#EF4444;border-radius:50%;display:inline-block;"></span>' +
+          '<span style="color:#6b7280;font-size:12px;">Money Out:</span>' +
+          '<span style="color:#EF4444;font-weight:600;font-size:13px;">Rs. ' + moneyOut.toLocaleString() + '</span>' +
           '</div>' +
-        '</div>'
+          '</div>'
       },
     },
     xaxis: {
@@ -165,7 +165,7 @@ export const StatisticsChart = ({
           </Suspense>
         </div>
       </div>
-      
+
       {/* Legend */}
       <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 pt-5 mt-5 border-t border-gray-100">
         <div className="flex items-center gap-3 px-4 py-2.5 bg-emerald-50 rounded-xl">

@@ -14,6 +14,7 @@ interface DineLinkPreviewProps {
   theme: ThemeConfig
   selectedBlockId?: string | null
   onBlockSelect?: (blockId: string) => void
+  onLayoutChange?: (updates: { id: string; x: number; y: number; w: number; h: number }[]) => void
   isEditing?: boolean
   previewMode?: 'desktop' | 'tablet' | 'mobile'
   menuItems?: any[]
@@ -23,8 +24,8 @@ interface DineLinkPreviewProps {
 // Preview container styles for different devices
 const previewContainerStyles = {
   desktop: 'w-full',
-  tablet: 'w-[768px] mx-auto',
-  mobile: 'w-[375px] mx-auto',
+  tablet: 'w-full max-w-[768px] mx-auto',
+  mobile: 'w-full max-w-[375px] mx-auto',
 }
 
 export default function DineLinkPreview({
@@ -33,6 +34,7 @@ export default function DineLinkPreview({
   theme,
   selectedBlockId,
   onBlockSelect,
+  onLayoutChange,
   isEditing = false,
   previewMode = 'desktop',
   menuItems = [],
@@ -60,7 +62,7 @@ export default function DineLinkPreview({
 
   return (
     <div
-      className={`min-h-full transition-all duration-300 ${containerClass}`}
+      className={`h-full min-h-full transition-all duration-300 scroll-smooth ${containerClass}`}
       style={{
         ...cssVariables as unknown as React.CSSProperties,
         backgroundColor: theme.backgroundColor,
@@ -82,25 +84,46 @@ export default function DineLinkPreview({
         selectedBlockId={selectedBlockId}
         onBlockClick={onBlockSelect}
         renderBlock={renderBlock}
+        previewMode={previewMode}
       />
 
       {/* Empty state */}
       {blocks.length === 0 && (
-        <div className="flex flex-col items-center justify-center min-h-[400px] text-center p-8">
-          <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-4">
-            <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"
-              />
-            </svg>
+        <div className="flex flex-col items-center justify-center min-h-[500px] text-center p-8">
+          {/* Animated Icon Container */}
+          <div className="relative mb-6">
+            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-green-100 to-emerald-100 flex items-center justify-center shadow-lg">
+              <svg className="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"
+                />
+              </svg>
+            </div>
+            {/* Decorative elements */}
+            <div className="absolute -top-2 -right-2 w-4 h-4 bg-green-400 rounded-full animate-pulse" />
+            <div className="absolute -bottom-1 -left-1 w-3 h-3 bg-emerald-300 rounded-full animate-pulse" style={{ animationDelay: '0.5s' }} />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">No blocks yet</h3>
-          <p className="text-gray-500 max-w-sm">
-            Start building your website by adding blocks from the sidebar.
+
+          <h3 className="text-xl font-bold text-gray-900 mb-3">
+            Start Building Your Website
+          </h3>
+          <p className="text-gray-500 max-w-md mb-6 leading-relaxed">
+            Add blocks from the sidebar to create your restaurant's website.
+            Drag, resize, and customize each block to make it uniquely yours.
           </p>
+
+          {/* Quick Tip */}
+          <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200 rounded-lg text-sm">
+            <svg className="w-5 h-5 text-amber-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+            </svg>
+            <span className="text-amber-700">
+              <strong>Pro tip:</strong> Start with a Hero block for the best first impression!
+            </span>
+          </div>
         </div>
       )}
 

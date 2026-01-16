@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useAppData } from '@/hooks/useAppData'
-import DineDexLogo from '../DineDex.png'
+import DineDexLogo from '../DineDex.svg'
 
 interface MenuItem {
   id: string

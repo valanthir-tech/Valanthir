@@ -4,18 +4,18 @@
 
 import { useState, useCallback, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
-import type { 
-  DineLinkWebsite, 
-  DineLinkBlock, 
-  BlockType, 
+import type {
+  DineLinkWebsite,
+  DineLinkBlock,
+  BlockType,
   GridPosition,
   ThemeConfig,
   BlockContent,
   BlockSettings,
   BuilderState
 } from '../types'
-import { 
-  DEFAULT_THEME, 
+import {
+  DEFAULT_THEME,
   DEFAULT_BLOCK_SETTINGS,
   SCROLLABLE_BLOCKS,
   getDefaultBlockContent,
@@ -274,7 +274,7 @@ export function useDineLinkBuilder({ restaurantId }: UseDineLinkBuilderOptions) 
 
       // Get default content with restaurant data
       let defaultContent = getDefaultBlockContent(blockType)
-      
+
       // Pre-populate with restaurant data
       if (restaurantData) {
         switch (blockType) {
@@ -364,7 +364,7 @@ export function useDineLinkBuilder({ restaurantId }: UseDineLinkBuilderOptions) 
   ) => {
     try {
       // Optimistic update
-      setBlocks(prev => prev.map(block => 
+      setBlocks(prev => prev.map(block =>
         block.id === blockId ? { ...block, ...updates } : block
       ))
 
@@ -423,7 +423,7 @@ export function useDineLinkBuilder({ restaurantId }: UseDineLinkBuilderOptions) 
 
     try {
       const position = getPositionForBlockType(block.block_type, blocks)
-      
+
       const newBlock = {
         website_id: website.id,
         block_type: block.block_type,
@@ -469,7 +469,7 @@ export function useDineLinkBuilder({ restaurantId }: UseDineLinkBuilderOptions) 
       setBlocks(reorderedBlocks)
 
       // Update in database
-      const updates = orderedBlockIds.map((id, index) => 
+      const updates = orderedBlockIds.map((id, index) =>
         (supabase as any)
           .from('dine_link_blocks')
           .update({ sort_order: index, mobile_order: index })
@@ -484,6 +484,54 @@ export function useDineLinkBuilder({ restaurantId }: UseDineLinkBuilderOptions) 
       setError(message)
     }
   }, [blocks, loadWebsite])
+
+  const updateBlocksLayout = useCallback(async (updates: { id: string; x: number; y: number; w: number; h: number }[]) => {
+    if (!updates.length) return
+
+    try {
+      // Helper to create grid position string
+      const createPos = (start: number, span: number) => `${start} / ${start + span}`
+
+      // Optimistic update
+      setBlocks(prev => {
+        const newBlocks = [...prev]
+        updates.forEach(update => {
+          const blockIndex = newBlocks.findIndex(b => b.id === update.id)
+          if (blockIndex !== -1) {
+            const colStart = update.x + 1
+            const rowStart = update.y + 1
+            newBlocks[blockIndex] = {
+              ...newBlocks[blockIndex],
+              grid_column: createPos(colStart, update.w),
+              grid_row: createPos(rowStart, update.h)
+            }
+          }
+        })
+        return newBlocks
+      })
+
+      // Update in database
+      const dbUpdates = updates.map(update => {
+        const colStart = update.x + 1
+        const rowStart = update.y + 1
+        return (supabase as any)
+          .from('dine_link_blocks')
+          .update({
+            grid_column: createPos(colStart, update.w),
+            grid_row: createPos(rowStart, update.h)
+          })
+          .eq('id', update.id)
+      })
+
+      await Promise.all(dbUpdates)
+      setIsDirty(true)
+    } catch (err) {
+      // Revert on error
+      await loadWebsite()
+      const message = err instanceof Error ? err.message : 'Failed to update layout'
+      setError(message)
+    }
+  }, [loadWebsite])
 
   // ============================================================================
   // INITIALIZE WITH STARTER BLOCKS
@@ -523,7 +571,7 @@ export function useDineLinkBuilder({ restaurantId }: UseDineLinkBuilderOptions) 
   // ============================================================================
 
   const selectedBlock = blocks.find(b => b.id === selectedBlockId) || null
-  
+
   // Theme (derived from website or default)
   const theme = website?.theme || DEFAULT_THEME
 
@@ -560,6 +608,7 @@ export function useDineLinkBuilder({ restaurantId }: UseDineLinkBuilderOptions) 
     deleteBlock,
     duplicateBlock,
     reorderBlocks,
+    updateBlocksLayout,
     initializeWithStarterBlocks,
 
     // UI actions

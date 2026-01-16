@@ -18,8 +18,7 @@ import ServiceDelivery from './pages/services/ServiceDelivery'
 import ServiceReservation from './pages/services/ServiceReservation'
 import ServiceTablesSpaces from './pages/services/ServiceTablesSpaces'
 import DineLink from './pages/services/DineLink'
-import DineLinkPublic from './pages/public/DineLinkPublic'
-// DineLink Website Builder
+// DineLink Website Builder (handles both new builder and legacy fallback)
 import { DineLinkBuilder, DineLinkPublicPage } from './features/dine-link-builder'
 import TablesSpace from './pages/tables/TablesSpace'
 import TablesQRCodes from './pages/tables/TablesQRCodes'
@@ -128,10 +127,8 @@ const DineDex = () => {
         {/* Main Content Area */}
         <div className={isDashboardPage ? 'md:ml-64 pb-20 md:pb-0' : ''}>
           <Routes>
-            {/* Public Restaurant Link - bento.me/linktree style (new builder) */}
+            {/* Public Restaurant Link - bento.me/linktree style (handles both new builder and legacy) */}
             <Route path="/r/:slug" element={<DineLinkPublicPage />} />
-            {/* Legacy public link route */}
-            <Route path="/r/:slug" element={<DineLinkPublic />} />
 
             {/* Public Routes */}
             <Route path="/" element={<DineDexHome />} />

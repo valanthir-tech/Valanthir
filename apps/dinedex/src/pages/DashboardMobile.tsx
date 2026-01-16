@@ -67,16 +67,26 @@ const Dashboard = () => {
 
 
   // Calculate derived data
-  const todayRevenue = stats?.todaySales || 0
+  const todayRevenue = dashboardStats.todayRevenue || 0
+  const totalRevenue = dashboardStats.todayRevenue // For the main revenue display, it seems to imply current period or total? The UI says "Total Revenue" but shows today's context often. 
+  // actually, let's look at the "Total Revenue" card in line 679. It says "+15.3% from last week". That usually implies "This Month" or "Total Lifetime".
+  // PROBABLY "This Month" or just "Total for selected period". 
+  // Given timeFilter state ('today', 'week', 'month'), we should probably listen to that?
+  // But for now, let's stick to consistent "Today" for the top cards, and specific values for others.
 
-  // Calculate order stats from orders array
+  // Actually, dashboardStats has monthRevenue, weekRevenue.
+  // The charts below use `serviceRevenue` which was calculated from `orders` array.
+  // We should replace `serviceRevenue` object with `dashboardStats.serviceTypeRevenue`.
+
+  // Calculate order stats from reliable dashboardStats
+  // If orderStatusCounts is available (it is now), use it. Fallback to 0.
   const orderStats = {
-    totalOrders: orders.length,
-    pendingOrders: orders.filter((o: { status: string }) => o.status === 'pending').length,
-    preparingOrders: orders.filter((o: { status: string }) => o.status === 'preparing').length,
-    readyOrders: orders.filter((o: { status: string }) => o.status === 'ready').length,
-    completedOrders: orders.filter((o: { status: string }) => o.status === 'completed').length,
-    cancelledOrders: orders.filter((o: { status: string }) => o.status === 'cancelled').length,
+    totalOrders: dashboardStats.orderStatusCounts?.total || 0,
+    pendingOrders: dashboardStats.orderStatusCounts?.pending || 0,
+    preparingOrders: dashboardStats.orderStatusCounts?.preparing || 0,
+    readyOrders: dashboardStats.orderStatusCounts?.ready || 0,
+    completedOrders: dashboardStats.orderStatusCounts?.completed || 0,
+    cancelledOrders: dashboardStats.orderStatusCounts?.cancelled || 0,
   }
 
   const recentOrders = [...orders]
@@ -86,12 +96,16 @@ const Dashboard = () => {
     .slice(0, 5)
 
   const serviceRevenue = {
-    dineIn: orders.filter((o: any) => (o.orderType || o.order_type) === 'dine-in' || (o.orderType || o.order_type) === 'dine_in').reduce((sum: number, o: any) => sum + (o.total || o.total_amount || 0), 0),
-    takeaway: orders.filter((o: any) => (o.orderType || o.order_type) === 'takeaway').reduce((sum: number, o: any) => sum + (o.total || o.total_amount || 0), 0),
-    delivery: orders.filter((o: any) => (o.orderType || o.order_type) === 'delivery').reduce((sum: number, o: any) => sum + (o.total || o.total_amount || 0), 0),
+    dineIn: dashboardStats.serviceTypeRevenue?.dineIn || 0,
+    takeaway: dashboardStats.serviceTypeRevenue?.takeaway || 0,
+    delivery: dashboardStats.serviceTypeRevenue?.delivery || 0,
   }
 
-  const totalRevenue = serviceRevenue.dineIn + serviceRevenue.takeaway + serviceRevenue.delivery
+  // Use todayRevenue as the main revenue metric shown in the Overview
+  // expense tracking might be needed later for net profit but for now "Total Revenue" usually refers to sales.
+  const revenueToDisplay = timeFilter === 'today' ? dashboardStats.todayRevenue :
+    timeFilter === 'week' ? dashboardStats.weekRevenue :
+      dashboardStats.monthRevenue
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -215,10 +229,10 @@ const Dashboard = () => {
                   </svg>
                 }
                 iconBg="bg-orange-500"
-                label="Today's Revenue"
-                value={`Rs. ${Math.round(todayRevenue).toLocaleString()}`}
-                trend="+15.3%"
-                trendType="up"
+                label={timeFilter === 'today' ? "Today's Revenue" : timeFilter === 'week' ? "Weekly Revenue" : "Monthly Revenue"}
+                value={`Rs. ${Math.round(revenueToDisplay).toLocaleString()}`}
+                trend={dashboardStats.revenueGrowth > 0 ? `+${dashboardStats.revenueGrowth.toFixed(1)}%` : `${dashboardStats.revenueGrowth.toFixed(1)}%`}
+                trendType={dashboardStats.revenueGrowth >= 0 ? "up" : "down"}
               />
               <MetricCard
                 icon={
@@ -316,17 +330,17 @@ const Dashboard = () => {
                 data={[
                   {
                     label: 'Dine-In',
-                    value: orders.filter((o: any) => (o.orderType || o.order_type) === 'dine-in' || (o.orderType || o.order_type) === 'dine_in').length,
+                    value: dashboardStats.serviceTypeCounts?.dineIn || 0,
                     color: '#3b82f6'
                   },
                   {
                     label: 'Delivery',
-                    value: orders.filter((o: any) => (o.orderType || o.order_type) === 'delivery').length,
+                    value: dashboardStats.serviceTypeCounts?.delivery || 0,
                     color: '#10b981'
                   },
                   {
                     label: 'Takeaway',
-                    value: orders.filter((o: any) => (o.orderType || o.order_type) === 'takeaway').length,
+                    value: dashboardStats.serviceTypeCounts?.takeaway || 0,
                     color: '#8b5cf6'
                   }
                 ]}
@@ -529,17 +543,17 @@ const Dashboard = () => {
                   data={[
                     {
                       label: 'Dine-In',
-                      value: orders.filter((o: any) => (o.orderType || o.order_type) === 'dine-in' || (o.orderType || o.order_type) === 'dine_in').length,
+                      value: dashboardStats.serviceTypeCounts?.dineIn || 0,
                       color: '#3b82f6'
                     },
                     {
                       label: 'Delivery',
-                      value: orders.filter((o: any) => (o.orderType || o.order_type) === 'delivery').length,
+                      value: dashboardStats.serviceTypeCounts?.delivery || 0,
                       color: '#10b981'
                     },
                     {
                       label: 'Takeaway',
-                      value: orders.filter((o: any) => (o.orderType || o.order_type) === 'takeaway').length,
+                      value: dashboardStats.serviceTypeCounts?.takeaway || 0,
                       color: '#8b5cf6'
                     }
                   ]}
@@ -570,7 +584,11 @@ const Dashboard = () => {
                   <span className="text-sm text-gray-600 font-medium">Avg Order Value</span>
                 </div>
                 <div className="text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
-                  Rs. {Math.round(dashboardStats.avgOrderValue || totalRevenue / (orderStats.totalOrders || 1)).toLocaleString()}
+                  Rs. {Math.round(
+                    timeFilter === 'today' ? dashboardStats.todayAvgOrderValue :
+                      timeFilter === 'week' ? dashboardStats.weekAvgOrderValue :
+                        dashboardStats.monthAvgOrderValue
+                  ).toLocaleString()}
                 </div>
                 <div className="flex items-center gap-1 mt-2">
                   <SparklineChart data={[120, 145, 130, 155, 170, 165, 180]} color="#f97316" height={24} />
@@ -685,15 +703,19 @@ const Dashboard = () => {
               <div className="relative z-10 flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-medium mb-2 text-white/80 uppercase tracking-wide">Total Revenue</h3>
-                  <div className="text-5xl font-bold mb-2 group-hover:scale-105 transition-transform origin-left">Rs. {Math.round(totalRevenue).toLocaleString()}</div>
+                  <div className="text-5xl font-bold mb-2 group-hover:scale-105 transition-transform origin-left">Rs. {Math.round(revenueToDisplay).toLocaleString()}</div>
                   <div className="text-orange-100 text-sm flex items-center gap-2">
-                    <span className="bg-white/20 px-2 py-0.5 rounded-full text-xs font-medium">{orders.length} orders</span>
+                    <span className="bg-white/20 px-2 py-0.5 rounded-full text-xs font-medium">
+                      {timeFilter === 'today' ? dashboardStats.orderStatusCounts.total :
+                        timeFilter === 'week' ? dashboardStats.weekOrdersCount :
+                          dashboardStats.monthOrdersCount} orders
+                    </span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
                       <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
                       </svg>
-                      +15.3% from last week
+                      {dashboardStats.revenueGrowth > 0 ? `+${dashboardStats.revenueGrowth.toFixed(1)}%` : `${dashboardStats.revenueGrowth.toFixed(1)}%`} from last month
                     </span>
                   </div>
                 </div>
@@ -727,10 +749,10 @@ const Dashboard = () => {
                     color: ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b'][i % 4]
                   }))
                   : [
-                    { label: 'Cash', value: Math.round(totalRevenue * 0.45), color: '#10b981' },
-                    { label: 'Card', value: Math.round(totalRevenue * 0.30), color: '#3b82f6' },
-                    { label: 'eSewa', value: Math.round(totalRevenue * 0.15), color: '#8b5cf6' },
-                    { label: 'Khalti', value: Math.round(totalRevenue * 0.10), color: '#f59e0b' }
+                    { label: 'Cash', value: Math.round(revenueToDisplay * 0.45), color: '#10b981' },
+                    { label: 'Card', value: Math.round(revenueToDisplay * 0.30), color: '#3b82f6' },
+                    { label: 'eSewa', value: Math.round(revenueToDisplay * 0.15), color: '#8b5cf6' },
+                    { label: 'Khalti', value: Math.round(revenueToDisplay * 0.10), color: '#f59e0b' }
                   ]
                 }
                 height={220}
@@ -767,12 +789,12 @@ const Dashboard = () => {
                     </div>
                     <div>
                       <div className="font-semibold text-gray-900">Dine-In</div>
-                      <div className="text-xs text-gray-600">{orders.filter((o: any) => (o.orderType || o.order_type) === 'dine-in' || (o.orderType || o.order_type) === 'dine_in').length} orders</div>
+                      <div className="text-xs text-gray-600">{dashboardStats.serviceTypeCounts?.dineIn || 0} orders</div>
                     </div>
                   </div>
                   <div className="text-right">
                     <div className="text-lg font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">Rs. {Math.round(serviceRevenue.dineIn).toLocaleString()}</div>
-                    <div className="text-xs text-gray-500">{totalRevenue > 0 ? Math.round((serviceRevenue.dineIn / totalRevenue) * 100) : 0}% of total</div>
+                    <div className="text-xs text-gray-500">{revenueToDisplay > 0 ? Math.round((serviceRevenue.dineIn / revenueToDisplay) * 100) : 0}% of total</div>
                   </div>
                 </div>
 
@@ -785,12 +807,12 @@ const Dashboard = () => {
                     </div>
                     <div>
                       <div className="font-semibold text-gray-900">Delivery</div>
-                      <div className="text-xs text-gray-600">{orders.filter((o: any) => (o.orderType || o.order_type) === 'delivery').length} orders</div>
+                      <div className="text-xs text-gray-600">{dashboardStats.serviceTypeCounts?.delivery || 0} orders</div>
                     </div>
                   </div>
                   <div className="text-right">
                     <div className="text-lg font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">Rs. {Math.round(serviceRevenue.delivery).toLocaleString()}</div>
-                    <div className="text-xs text-gray-500">{totalRevenue > 0 ? Math.round((serviceRevenue.delivery / totalRevenue) * 100) : 0}% of total</div>
+                    <div className="text-xs text-gray-500">{revenueToDisplay > 0 ? Math.round((serviceRevenue.delivery / revenueToDisplay) * 100) : 0}% of total</div>
                   </div>
                 </div>
 
@@ -803,12 +825,12 @@ const Dashboard = () => {
                     </div>
                     <div>
                       <div className="font-semibold text-gray-900">Takeaway</div>
-                      <div className="text-xs text-gray-600">{orders.filter((o: any) => (o.orderType || o.order_type) === 'takeaway').length} orders</div>
+                      <div className="text-xs text-gray-600">{dashboardStats.serviceTypeCounts?.takeaway || 0} orders</div>
                     </div>
                   </div>
                   <div className="text-right">
                     <div className="text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Rs. {Math.round(serviceRevenue.takeaway).toLocaleString()}</div>
-                    <div className="text-xs text-gray-500">{totalRevenue > 0 ? Math.round((serviceRevenue.takeaway / totalRevenue) * 100) : 0}% of total</div>
+                    <div className="text-xs text-gray-500">{revenueToDisplay > 0 ? Math.round((serviceRevenue.takeaway / revenueToDisplay) * 100) : 0}% of total</div>
                   </div>
                 </div>
               </div>
@@ -824,7 +846,13 @@ const Dashboard = () => {
                     </svg>
                   </div>
                 </div>
-                <div className="text-lg font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">Rs. {Math.round(totalRevenue / (orders.length || 1)).toLocaleString()}</div>
+                <div className="text-lg font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+                  Rs. {Math.round(
+                    timeFilter === 'today' ? dashboardStats.todayAvgOrderValue :
+                      timeFilter === 'week' ? dashboardStats.weekAvgOrderValue :
+                        dashboardStats.monthAvgOrderValue
+                  ).toLocaleString()}
+                </div>
                 <div className="text-xs text-gray-500">Avg. Order Value</div>
                 <div className="mt-2">
                   <SparklineChart data={[850, 920, 880, 950, 1020, 980, 1050]} color="#f97316" height={24} />

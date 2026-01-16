@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import DineDexLogo from './DineDex.png'
+import DineDexLogo from './DineDex.svg'
 
 const FooterDineDex = () => {
   const currentYear = new Date().getFullYear()

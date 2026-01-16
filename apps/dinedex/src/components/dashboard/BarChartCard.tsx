@@ -131,7 +131,7 @@ export const BarChartCard = ({
           )}
           {showDropdown && (
             <div className="relative">
-              <button 
+              <button
                 className="text-gray-400 hover:text-gray-700 transition-colors"
                 onClick={() => setIsOpen(!isOpen)}
               >

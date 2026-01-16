@@ -15,7 +15,9 @@
     box-sizing: border-box;
   }
 
-  html, body, #root {
+  html,
+  body,
+  #root {
     margin: 0;
     padding: 0;
     border: none;
@@ -52,7 +54,7 @@
   .safe-area-top {
     padding-top: env(safe-area-inset-top, 0);
   }
-  
+
   .safe-area-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0);
   }
@@ -68,7 +70,12 @@
     min-height: 100dvh;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     @apply font-display;
     text-rendering: optimizeLegibility;
     font-feature-settings: "kern" 1;
@@ -77,20 +84,25 @@
   }
 
   /* Form element styles - ensure proper text color */
-  input, textarea, select, option {
+  input,
+  textarea,
+  select,
+  option {
     @apply text-gray-900;
   }
-  
-  input::placeholder, textarea::placeholder {
+
+  input::placeholder,
+  textarea::placeholder {
     @apply text-gray-400;
   }
-  
+
   select option {
     @apply bg-white text-gray-900;
   }
 }
 
 @layer components {
+
   /* Dark Theme Button Styles */
   .btn {
     @apply inline-flex items-center justify-center px-6 py-3 rounded-full font-semibold text-base transition-all duration-300 ease-out focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-dark-900;
@@ -170,6 +182,7 @@
 }
 
 @layer utilities {
+
   /* Custom Utilities */
   .text-gradient {
     @apply bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400;
@@ -254,9 +267,12 @@
   }
 
   @keyframes float {
-    0%, 100% {
+
+    0%,
+    100% {
       transform: translateY(0px);
     }
+
     50% {
       transform: translateY(-10px);
     }
@@ -266,20 +282,21 @@
   .animate-in {
     animation: animate-in 0.2s ease-out;
   }
-  
+
   .fade-in {
     --tw-enter-opacity: 0;
   }
-  
+
   .slide-in-from-top-2 {
     --tw-enter-translate-y: -0.5rem;
   }
-  
+
   @keyframes animate-in {
     from {
       opacity: var(--tw-enter-opacity, 1);
       transform: translateY(var(--tw-enter-translate-y, 0));
     }
+
     to {
       opacity: 1;
       transform: translateY(0);
@@ -334,6 +351,7 @@ input[type='number'] {
     opacity: 0;
     transform: translateX(100%);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -349,6 +367,7 @@ input[type='number'] {
   0% {
     background-position: 200% 0;
   }
+
   100% {
     background-position: -200% 0;
   }
@@ -413,16 +432,16 @@ input[type='number'] {
 }
 
 /* Checked State */
-.ios-checkbox input:checked + .checkbox-wrapper .checkbox-bg {
+.ios-checkbox input:checked+.checkbox-wrapper .checkbox-bg {
   background: var(--checkbox-color);
   border-color: var(--checkbox-color);
 }
 
-.ios-checkbox input:checked + .checkbox-wrapper .checkbox-icon {
+.ios-checkbox input:checked+.checkbox-wrapper .checkbox-icon {
   transform: scale(1);
 }
 
-.ios-checkbox input:checked + .checkbox-wrapper .check-path {
+.ios-checkbox input:checked+.checkbox-wrapper .check-path {
   stroke-dashoffset: 0;
 }
 
@@ -437,21 +456,23 @@ input[type='number'] {
 }
 
 /* Focus Styles */
-.ios-checkbox input:focus + .checkbox-wrapper .checkbox-bg {
+.ios-checkbox input:focus+.checkbox-wrapper .checkbox-bg {
   box-shadow: 0 0 0 3px var(--checkbox-bg);
 }
 
 /* Bounce Animation on Check */
 @keyframes checkbox-bounce {
+
   0%,
   100% {
     transform: scale(1);
   }
+
   50% {
     transform: scale(1.1);
   }
 }
 
-.ios-checkbox input:checked + .checkbox-wrapper {
+.ios-checkbox input:checked+.checkbox-wrapper {
   animation: checkbox-bounce 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }

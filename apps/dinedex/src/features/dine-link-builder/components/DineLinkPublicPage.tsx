@@ -2,13 +2,15 @@
 // DineLinkPublicPage - Public-facing website rendered from DineLink builder
 // ============================================================================
 
-import React, { useCallback, useEffect, useMemo } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useDineLinkPublic } from '../hooks'
 import { generateThemeCSSVariables, loadThemeFonts } from '../utils'
 import BentoGrid from './BentoGrid'
 import BlockRenderer from './blocks/BlockRenderer'
 import type { DineLinkBlock, HeroBlockContent } from '../types'
+// Legacy component for fallback
+import DineLinkPublicLegacy from '@/pages/public/DineLinkPublic'
 
 // Loading Skeleton
 const LoadingSkeleton = () => (
@@ -16,17 +18,17 @@ const LoadingSkeleton = () => (
     <div className="max-w-6xl mx-auto p-4">
       {/* Header skeleton */}
       <div className="h-24 bg-gray-200 rounded-xl mb-4" />
-      
+
       {/* Hero skeleton */}
       <div className="h-64 bg-gray-200 rounded-xl mb-4" />
-      
-      {/* Grid skeleton */}
-      <div className="grid grid-cols-4 gap-4">
-        <div className="h-48 bg-gray-200 rounded-xl col-span-2" />
+
+      {/* Grid skeleton - responsive */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="h-48 bg-gray-200 rounded-xl sm:col-span-2" />
         <div className="h-48 bg-gray-200 rounded-xl" />
         <div className="h-48 bg-gray-200 rounded-xl" />
         <div className="h-48 bg-gray-200 rounded-xl" />
-        <div className="h-48 bg-gray-200 rounded-xl col-span-2" />
+        <div className="h-48 bg-gray-200 rounded-xl sm:col-span-2" />
         <div className="h-48 bg-gray-200 rounded-xl" />
       </div>
     </div>
@@ -79,6 +81,9 @@ const NotFoundPage = () => (
 
 export default function DineLinkPublicPage() {
   const { slug } = useParams<{ slug: string }>()
+
+  // State to track if we should fallback to legacy
+  const [useLegacy, setUseLegacy] = useState<boolean | null>(null)
 
   // Fetch website data
   const { website, blocks, theme, restaurant, menuItems, menuCategories, isLoading, error } = useDineLinkPublic({ slug: slug || '' })
@@ -170,17 +175,30 @@ export default function DineLinkPublicPage() {
     })
   }, [blocks])
 
+  // Determine if we should use legacy (when no new website exists or any error)
+  useEffect(() => {
+    if (!isLoading) {
+      // If no website found in new system OR any error, fallback to legacy
+      // This ensures users always see something instead of an error page
+      if (!website || error) {
+        setUseLegacy(true)
+      } else {
+        setUseLegacy(false)
+      }
+    }
+  }, [isLoading, website, error])
+
   // Loading state
-  if (isLoading) {
+  if (isLoading || useLegacy === null) {
     return <LoadingSkeleton />
   }
 
-  // Error state
-  if (error) {
-    return <ErrorPage message={error} />
+  // Fallback to legacy component if no new website exists or any error
+  if (useLegacy) {
+    return <DineLinkPublicLegacy />
   }
 
-  // Not found state
+  // Not found state (shouldn't reach here if fallback works)
   if (!website) {
     return <NotFoundPage />
   }
@@ -213,11 +231,11 @@ export default function DineLinkPublicPage() {
         fontFamily: theme.bodyFont,
       }}
     >
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6">
-        <BentoGrid 
+      {/* Main Content - Full width */}
+      <main className="w-full">
+        <BentoGrid
           blocks={sortedBlocks}
-          theme={theme} 
+          theme={theme}
           isEditing={false}
           renderBlock={(block: DineLinkBlock) => (
             <BlockRenderer
@@ -234,7 +252,7 @@ export default function DineLinkPublicPage() {
 
       {/* Powered by DineDex Footer */}
       {website.show_branding && (
-        <footer 
+        <footer
           className="py-6 text-center border-t"
           style={{ borderColor: theme.borderColor }}
         >
@@ -246,7 +264,7 @@ export default function DineLinkPublicPage() {
             style={{ color: theme.mutedTextColor }}
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
             </svg>
             Powered by DineDex
           </a>

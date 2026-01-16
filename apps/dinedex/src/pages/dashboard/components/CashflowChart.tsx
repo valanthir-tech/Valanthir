@@ -13,14 +13,14 @@ interface CashflowChartProps {
   isLoading?: boolean
 }
 
-export const CashflowChart = ({ 
+export const CashflowChart = ({
   data,
   totalMoneyIn,
   totalMoneyOut,
-  isLoading 
+  isLoading
 }: CashflowChartProps) => {
   const [chartPeriod, setChartPeriod] = useState<'daily' | 'weekly' | 'monthly'>('daily')
-  
+
   const chartData = data.length > 0 ? data : [
     { label: 'No Data', fullDate: '', moneyIn: 0, moneyOut: 0 }
   ]
@@ -42,7 +42,7 @@ export const CashflowChart = ({
     },
     stroke: {
       curve: "straight",
-      width: [2, 2],
+      width: [totalMoneyIn > 0 ? 2 : 0, totalMoneyOut > 0 ? 2 : 0],
     },
     fill: {
       type: "gradient",
