@@ -4,6 +4,8 @@ import { AlertCircle, CheckCircle } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useToast } from '@/contexts/ToastContext'
 import { Loader } from '@/components/ui'
+import Checkbox from '@/components/shared/Checkbox'
+import { saveSession } from '@/lib/staffSession'
 
 /**
  * Staff Login Page
@@ -14,6 +16,7 @@ export default function StaffLogin() {
   const toast = useToast()
   const [email, setEmail] = useState('')
   const [pin, setPin] = useState('')
+  const [rememberMe, setRememberMe] = useState(false)
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [success, setSuccess] = useState(false)
@@ -31,73 +34,51 @@ export default function StaffLogin() {
     setIsLoading(true)
 
     try {
-      // Call staff_login_with_jwt RPC (returns JWT token instead of plain staff_id)
-      const { data: rawData, error: rpcError } = await supabase
-        .rpc('staff_login_with_jwt', {
-          p_email: email,
-          p_pin: pin
-        })
-        .single()
-
-      if (rpcError) throw rpcError
-
-      // RPC returns: { success, token, staff: {...}, restaurant: {...} }
-      interface StaffLoginResult {
-        success: boolean
-        token?: string
-        staff?: {
-          id: string
-          email: string
-          display_name: string
-          role_id: string
-          role_name: string
-          restaurant_id: string
-          permissions: any
+      // Call staff-auth Edge Function
+      const { data, error: funcError } = await supabase.functions.invoke('staff-auth', {
+        body: {
+          action: 'login',
+          email,
+          pin,
+          device_info: {
+            userAgent: navigator.userAgent
+          }
         }
-        restaurant?: {
-          id: string
-          name: string
-          currency: string
-          timezone: string
-        }
-        error?: string
+      })
+
+      if (funcError || !data?.success) {
+        throw new Error(funcError?.message || data?.error || 'Login failed')
       }
 
-      const data = rawData as unknown as StaffLoginResult
+      // Save full session with tokens
+      saveSession({
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token,
+        expiresAt: data.expires_at,
+        staffId: data.staff_id,
+        restaurantId: data.restaurant_id,
+        roleName: data.role_name
+      }, rememberMe)
 
-      if (data?.success && data.staff && data.token) {
-        // Store JWT token instead of plain staff_id (more secure - cryptographically signed)
-        localStorage.setItem('staff_token', data.token)
-        localStorage.setItem('staff_restaurant_id', data.staff.restaurant_id || '')
+      // Store staff data in session storage specifically for context hydration if needed immediately
+      // (saveSession already handles this based on rememberMe, but context might check strictly)
+      // The useStaffSession hook will handle it from here mostly.
 
-        // Token has built-in expiry, but keep client-side check for UX
-        const expiresAt = Date.now() + (8 * 60 * 60 * 1000) // 8 hours
-        localStorage.setItem('staff_session_expires', expiresAt.toString())
+      // Also set Supabase session if we wanted consistent RLS usage via passing JWT in every request?
+      // Currently, the app passes the staff token in headers or via RPC args manually in some places?
+      // SupabaseAuthContext.tsx uses `get_staff_session_from_jwt`.
+      // It reads `localStorage.getItem('staff_token')`. 
+      // `saveSession` saves 'staff_token' to the correct storage.
+      // So AuthContext should work fine.
 
-        // Store staff data in session storage for the app to use
-        sessionStorage.setItem('staff_data', JSON.stringify({
-          staff_id: data.staff.id,
-          restaurant_id: data.staff.restaurant_id,
-          display_name: data.staff.display_name,
-          email: data.staff.email,
-          role_id: data.staff.role_id,
-          role_name: data.staff.role_name,
-          permissions: data.staff.permissions
-        }))
+      // Show success message
+      setSuccess(true)
+      toast.success('Success', `Welcome back, ${data.role_name || 'Staff'}!`)
 
-        // Show success message
-        setSuccess(true)
-        toast.success('Success', `Welcome back, ${data.staff.display_name || 'Staff'}!`)
-
-        // Redirect immediately - use window.location.href for full page reload
-        // This ensures StaffProtectedRoute can read localStorage on page load
-        // Small delay to ensure localStorage is persisted
-        setTimeout(() => {
-          window.location.href = '/staff-portal'
-        }, 500)
-      } else {
-        setError(data?.error || 'Invalid email or PIN')
-      }
+      // Redirect immediately
+      setTimeout(() => {
+        window.location.href = '/staff-portal'
+      }, 500)
     } catch (err) {
       console.error('Login error:', err)
       setError(err instanceof Error ? err.message : 'Login failed. Please try again.')
@@ -190,6 +171,16 @@ export default function StaffLogin() {
               inputMode="numeric"
               maxLength={6}
             />
+          </div>
+
+          <div className="flex items-center">
+            <label className="flex items-center cursor-pointer group gap-3">
+              <Checkbox
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+              />
+              <span className="text-sm text-gray-600 group-hover:text-gray-900 transition-colors">Remember me</span>
+            </label>
           </div>
 
           <button

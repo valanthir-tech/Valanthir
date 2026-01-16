@@ -1,4 +1,4 @@
-import supabase from './supabase'
+import supabase, { setAuthPersistence } from './supabase'
 import type { User, Session, AuthError } from '@supabase/supabase-js'
 import type { UserProfile } from './database.types'
 
@@ -27,10 +27,17 @@ export interface SignInResult {
 /**
  * Sign in with email and password
  */
+/**
+ * Sign in with email and password
+ */
 export const signInWithEmail = async (
   email: string,
-  password: string
+  password: string,
+  rememberMe: boolean = true
 ): Promise<SignInResult> => {
+  // Set persistence based on rememberMe preference
+  setAuthPersistence(rememberMe)
+
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,

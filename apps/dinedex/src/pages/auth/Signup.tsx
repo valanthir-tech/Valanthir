@@ -1,69 +1,82 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { signUpWithEmail } from '@/lib/auth'
 import { Loader } from '@/components/ui'
 import Checkbox from '@/components/shared/Checkbox'
+import { signupSchema, type SignupInput } from '@/lib/validation/auth.schema'
+import { useRateLimit } from '@/hooks/useRateLimit'
+import {
+  Check,
+  ArrowLeft,
+  Mail,
+  AlertCircle,
+  ArrowRight,
+  Eye,
+  EyeOff
+} from 'lucide-react'
 
 const Signup = () => {
   const [step, setStep] = useState<'method' | 'complete'>('method')
   const [isEmailLoading, setIsEmailLoading] = useState(false)
-  const [error, setError] = useState('')
+  const [globalError, setGlobalError] = useState('')
   const [showEmailForm, setShowEmailForm] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
-  const [formData, setFormData] = useState({
-    restaurantName: '',
-    ownerName: '',
-    email: '',
-    phone: '',
-    address: '',
-    password: '',
-    confirmPassword: '',
-    agreeToTerms: false,
+  const { checkRateLimit, isLocked } = useRateLimit({
+    maxAttempts: 3, // Stricter for signup
+    windowMs: 60000 * 5, // 5 minutes
+    cooldownMs: 60000 // 1 minute
   })
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value, type, checked } = e.target
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value
-    }))
-  }
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<SignupInput>({
+    resolver: zodResolver(signupSchema),
+    defaultValues: {
+      restaurantName: '',
+      ownerName: '',
+      email: '',
+      phone: '',
+      address: '',
+      password: '',
+      confirmPassword: '',
+      agreeToTerms: false,
+    }
+  })
 
-  const handleEmailSignUp = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError('')
-
-    if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match')
+  const onSubmit = async (data: SignupInput) => {
+    if (!checkRateLimit()) {
+      setGlobalError('Too many signup attempts. Please try again later.')
       return
     }
 
-    if (formData.password.length < 8) {
-      setError('Password must be at least 8 characters')
-      return
-    }
-
+    setGlobalError('')
     setIsEmailLoading(true)
 
     try {
       const { error: signUpError } = await signUpWithEmail(
-        formData.email,
-        formData.password,
+        data.email,
+        data.password,
         {
-          full_name: formData.ownerName,
-          restaurant_name: formData.restaurantName,
-          phone: formData.phone,
-          address: formData.address,
+          full_name: data.ownerName,
+          restaurant_name: data.restaurantName,
+          phone: data.phone,
+          address: data.address,
         }
       )
 
       if (signUpError) {
-        setError(signUpError.message)
+        setGlobalError(signUpError.message)
       } else {
         setStep('complete')
       }
     } catch {
-      setError('An unexpected error occurred')
+      setGlobalError('An unexpected error occurred')
     } finally {
       setIsEmailLoading(false)
     }
@@ -83,9 +96,7 @@ const Signup = () => {
         <div className="relative z-10 w-full max-w-md px-6">
           <div className="bg-white/80 backdrop-blur-sm rounded-3xl border border-gray-100 shadow-xl p-8 sm:p-10 text-center">
             <div className="w-20 h-20 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6">
-              <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
+              <Check className="w-10 h-10 text-white" />
             </div>
 
             <span className="inline-flex items-center px-3 py-1 rounded-full bg-green-50 border border-green-100 text-green-600 text-xs font-medium mb-4">
@@ -94,7 +105,7 @@ const Signup = () => {
 
             <h2 className="text-3xl font-light text-gray-900 mb-3">Check Your Email!</h2>
             <p className="text-gray-500 font-light mb-8">
-              We've sent a confirmation link to <strong className="text-gray-700">{formData.email}</strong>.
+              We've sent a confirmation link to your email.
               Click the link to verify your account.
             </p>
 
@@ -110,9 +121,7 @@ const Signup = () => {
               className="inline-flex items-center justify-center w-full py-4 px-6 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-medium hover:shadow-lg hover:shadow-orange-500/25 transition-all duration-300"
             >
               Go to Login
-              <svg className="w-5 h-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-              </svg>
+              <ArrowRight className="w-5 h-5 ml-2" />
             </Link>
           </div>
         </div>
@@ -160,9 +169,7 @@ const Signup = () => {
           ].map((feature, i) => (
             <div key={i} className="flex items-center gap-3">
               <div className="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
-                <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
+                <Check className="w-4 h-4 text-green-600" />
               </div>
               <span className="text-gray-600">{feature}</span>
             </div>
@@ -195,15 +202,13 @@ const Signup = () => {
             </div>
 
             {/* Error Message */}
-            {error && (
-              <div className="mb-6 bg-red-50 border border-red-100 rounded-2xl p-4">
+            {globalError && (
+              <div className="mb-6 bg-red-50 border border-red-100 rounded-2xl p-4 animate-in fade-in slide-in-from-top-2">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0">
-                    <svg className="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+                    <AlertCircle className="w-4 h-4 text-red-600" />
                   </div>
-                  <p className="text-red-700 text-sm">{error}</p>
+                  <p className="text-red-700 text-sm">{globalError}</p>
                 </div>
               </div>
             )}
@@ -216,9 +221,7 @@ const Signup = () => {
                   onClick={() => setShowEmailForm(true)}
                   className="w-full flex items-center justify-center gap-3 py-4 px-6 rounded-2xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-medium hover:shadow-lg hover:shadow-orange-500/25 transition-all duration-300"
                 >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
+                  <Mail className="w-5 h-5" />
                   Sign up with Email
                 </button>
 
@@ -235,9 +238,7 @@ const Signup = () => {
                       'QR Menus',
                     ].map((feature, i) => (
                       <div key={i} className="flex items-center gap-2 text-sm text-gray-600">
-                        <svg className="w-4 h-4 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                        </svg>
+                        <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
                         {feature}
                       </div>
                     ))}
@@ -245,155 +246,205 @@ const Signup = () => {
                 </div>
               </>
             ) : (
-              <form onSubmit={handleEmailSignUp} className="space-y-5">
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                 {/* Restaurant & Owner Info */}
                 <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="restaurantName" className="block text-sm font-medium text-gray-700 mb-2">
+                  <div className="space-y-1">
+                    <label htmlFor="restaurantName" className="block text-sm font-medium text-gray-700">
                       Restaurant Name <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="text"
                       id="restaurantName"
-                      name="restaurantName"
-                      value={formData.restaurantName}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl focus:border-orange-400 focus:ring-0 outline-none transition-colors text-gray-900 placeholder:text-gray-400"
+                      {...register('restaurantName')}
+                      className={`w-full px-4 py-3.5 border-2 rounded-xl outline-none transition-colors text-gray-900 placeholder:text-gray-400 ${errors.restaurantName
+                        ? 'border-red-300 focus:border-red-500 bg-red-50/30'
+                        : 'border-gray-200 focus:border-orange-400'
+                        }`}
                       placeholder="Your Restaurant"
-                      required
+                      disabled={isEmailLoading || isLocked}
                     />
+                    {errors.restaurantName && (
+                      <p className="text-sm text-red-600 ml-1">{errors.restaurantName.message}</p>
+                    )}
                   </div>
 
-                  <div>
-                    <label htmlFor="ownerName" className="block text-sm font-medium text-gray-700 mb-2">
+                  <div className="space-y-1">
+                    <label htmlFor="ownerName" className="block text-sm font-medium text-gray-700">
                       Your Name <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="text"
                       id="ownerName"
-                      name="ownerName"
-                      value={formData.ownerName}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl focus:border-orange-400 focus:ring-0 outline-none transition-colors text-gray-900 placeholder:text-gray-400"
+                      {...register('ownerName')}
+                      className={`w-full px-4 py-3.5 border-2 rounded-xl outline-none transition-colors text-gray-900 placeholder:text-gray-400 ${errors.ownerName
+                        ? 'border-red-300 focus:border-red-500 bg-red-50/30'
+                        : 'border-gray-200 focus:border-orange-400'
+                        }`}
                       placeholder="John Doe"
-                      required
+                      disabled={isEmailLoading || isLocked}
                     />
+                    {errors.ownerName && (
+                      <p className="text-sm text-red-600 ml-1">{errors.ownerName.message}</p>
+                    )}
                   </div>
                 </div>
 
                 {/* Contact Info */}
                 <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                  <div className="space-y-1">
+                    <label htmlFor="email" className="block text-sm font-medium text-gray-700">
                       Email <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="email"
                       id="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl focus:border-orange-400 focus:ring-0 outline-none transition-colors text-gray-900 placeholder:text-gray-400"
+                      {...register('email')}
+                      className={`w-full px-4 py-3.5 border-2 rounded-xl outline-none transition-colors text-gray-900 placeholder:text-gray-400 ${errors.email
+                        ? 'border-red-300 focus:border-red-500 bg-red-50/30'
+                        : 'border-gray-200 focus:border-orange-400'
+                        }`}
                       placeholder="you@restaurant.com"
-                      required
+                      disabled={isEmailLoading || isLocked}
                     />
+                    {errors.email && (
+                      <p className="text-sm text-red-600 ml-1">{errors.email.message}</p>
+                    )}
                   </div>
 
-                  <div>
-                    <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
+                  <div className="space-y-1">
+                    <label htmlFor="phone" className="block text-sm font-medium text-gray-700">
                       Phone <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="tel"
                       id="phone"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl focus:border-orange-400 focus:ring-0 outline-none transition-colors text-gray-900 placeholder:text-gray-400"
+                      {...register('phone')}
+                      className={`w-full px-4 py-3.5 border-2 rounded-xl outline-none transition-colors text-gray-900 placeholder:text-gray-400 ${errors.phone
+                        ? 'border-red-300 focus:border-red-500 bg-red-50/30'
+                        : 'border-gray-200 focus:border-orange-400'
+                        }`}
                       placeholder="+977 98XXXXXXXX"
-                      required
+                      disabled={isEmailLoading || isLocked}
                     />
+                    {errors.phone && (
+                      <p className="text-sm text-red-600 ml-1">{errors.phone.message}</p>
+                    )}
                   </div>
                 </div>
 
                 {/* Address */}
-                <div>
-                  <label htmlFor="address" className="block text-sm font-medium text-gray-700 mb-2">
+                <div className="space-y-1">
+                  <label htmlFor="address" className="block text-sm font-medium text-gray-700">
                     Restaurant Address <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
                     id="address"
-                    name="address"
-                    value={formData.address}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl focus:border-orange-400 focus:ring-0 outline-none transition-colors text-gray-900 placeholder:text-gray-400"
+                    {...register('address')}
+                    className={`w-full px-4 py-3.5 border-2 rounded-xl outline-none transition-colors text-gray-900 placeholder:text-gray-400 ${errors.address
+                      ? 'border-red-300 focus:border-red-500 bg-red-50/30'
+                      : 'border-gray-200 focus:border-orange-400'
+                      }`}
                     placeholder="Kathmandu, Nepal"
-                    required
+                    disabled={isEmailLoading || isLocked}
                   />
+                  {errors.address && (
+                    <p className="text-sm text-red-600 ml-1">{errors.address.message}</p>
+                  )}
                 </div>
 
                 {/* Password */}
                 <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+                  <div className="space-y-1">
+                    <label htmlFor="password" className="block text-sm font-medium text-gray-700">
                       Password <span className="text-red-500">*</span>
                     </label>
-                    <input
-                      type="password"
-                      id="password"
-                      name="password"
-                      value={formData.password}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl focus:border-orange-400 focus:ring-0 outline-none transition-colors text-gray-900 placeholder:text-gray-400"
-                      placeholder="Min. 8 characters"
-                      required
-                      minLength={8}
-                    />
+                    <div className="relative">
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        id="password"
+                        {...register('password')}
+                        className={`w-full px-4 py-3.5 pr-12 border-2 rounded-xl outline-none transition-colors text-gray-900 placeholder:text-gray-400 ${errors.password
+                          ? 'border-red-300 focus:border-red-500 bg-red-50/30'
+                          : 'border-gray-200 focus:border-orange-400'
+                          }`}
+                        placeholder="Min. 8 characters"
+                        disabled={isEmailLoading || isLocked}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                        disabled={isEmailLoading || isLocked}
+                      >
+                        {showPassword ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
+                      </button>
+                    </div>
+                    {errors.password && (
+                      <p className="text-sm text-red-600 ml-1">{errors.password.message}</p>
+                    )}
                   </div>
 
-                  <div>
-                    <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-2">
+                  <div className="space-y-1">
+                    <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
                       Confirm Password <span className="text-red-500">*</span>
                     </label>
-                    <input
-                      type="password"
-                      id="confirmPassword"
-                      name="confirmPassword"
-                      value={formData.confirmPassword}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl focus:border-orange-400 focus:ring-0 outline-none transition-colors text-gray-900 placeholder:text-gray-400"
-                      placeholder="••••••••"
-                      required
-                    />
+                    <div className="relative">
+                      <input
+                        type={showConfirmPassword ? "text" : "password"}
+                        id="confirmPassword"
+                        {...register('confirmPassword')}
+                        className={`w-full px-4 py-3.5 pr-12 border-2 rounded-xl outline-none transition-colors text-gray-900 placeholder:text-gray-400 ${errors.confirmPassword
+                          ? 'border-red-300 focus:border-red-500 bg-red-50/30'
+                          : 'border-gray-200 focus:border-orange-400'
+                          }`}
+                        placeholder="••••••••"
+                        disabled={isEmailLoading || isLocked}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                        disabled={isEmailLoading || isLocked}
+                      >
+                        {showConfirmPassword ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
+                      </button>
+                    </div>
+                    {errors.confirmPassword && (
+                      <p className="text-sm text-red-600 ml-1">{errors.confirmPassword.message}</p>
+                    )}
                   </div>
                 </div>
 
                 {/* Terms */}
-                <label className="flex items-start cursor-pointer group gap-3">
-                  <Checkbox
-                    name="agreeToTerms"
-                    checked={formData.agreeToTerms}
-                    onChange={handleChange}
-                    required
-                    className="mt-0.5"
-                  />
-                  <span className="text-sm text-gray-600 group-hover:text-gray-900 transition-colors">
-                    I agree to the{' '}
-                    <Link to="/legal/terms" className="text-orange-500 hover:text-orange-600 font-medium">
-                      Terms of Service
-                    </Link>{' '}
-                    and{' '}
-                    <Link to="/legal/privacy" className="text-orange-500 hover:text-orange-600 font-medium">
-                      Privacy Policy
-                    </Link>
-                  </span>
-                </label>
+                <div className="space-y-1">
+                  <label className="flex items-start cursor-pointer group gap-3">
+                    <Checkbox
+                      checked={false} // Managed by RHF
+                      {...register('agreeToTerms')}
+                      className="mt-0.5"
+                    />
+                    <span className="text-sm text-gray-600 group-hover:text-gray-900 transition-colors">
+                      I agree to the{' '}
+                      <Link to="/legal/terms" className="text-orange-500 hover:text-orange-600 font-medium">
+                        Terms of Service
+                      </Link>{' '}
+                      and{' '}
+                      <Link to="/legal/privacy" className="text-orange-500 hover:text-orange-600 font-medium">
+                        Privacy Policy
+                      </Link>
+                    </span>
+                  </label>
+                  {errors.agreeToTerms && (
+                    <p className="text-sm text-red-600 ml-9">{errors.agreeToTerms.message}</p>
+                  )}
+                </div>
 
                 {/* Submit */}
                 <button
                   type="submit"
-                  disabled={isEmailLoading}
+                  disabled={isEmailLoading || isLocked}
                   className="w-full py-4 px-6 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-xl font-medium hover:shadow-lg hover:shadow-orange-500/25 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:-translate-y-0.5"
                 >
                   {isEmailLoading ? (
@@ -401,6 +452,8 @@ const Signup = () => {
                       <Loader size="sm" color="white" className="mr-2" />
                       Creating your account...
                     </span>
+                  ) : isLocked ? (
+                    'Too many attempts'
                   ) : (
                     'Create Account'
                   )}
@@ -410,9 +463,10 @@ const Signup = () => {
                 <button
                   type="button"
                   onClick={() => setShowEmailForm(false)}
-                  className="w-full text-center text-sm text-gray-500 hover:text-gray-700 font-medium transition-colors"
+                  className="w-full text-center text-sm text-gray-500 hover:text-gray-700 font-medium transition-colors flex items-center justify-center gap-2"
                 >
-                  ← Other sign-up options
+                  <ArrowLeft className="w-4 h-4" />
+                  Back
                 </button>
               </form>
             )}
@@ -431,9 +485,7 @@ const Signup = () => {
           {/* Back to Home */}
           <div className="mt-8 text-center">
             <Link to="/" className="inline-flex items-center gap-2 text-gray-500 hover:text-gray-700 font-medium transition-colors">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
+              <ArrowLeft className="w-4 h-4" />
               Back to Home
             </Link>
           </div>

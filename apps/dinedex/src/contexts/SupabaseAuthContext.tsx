@@ -1,14 +1,15 @@
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode, useMemo } from 'react'
 import type { User, Session } from '@supabase/supabase-js'
 import supabase from '@/lib/supabase'
-import { 
-  signInWithEmail, 
+import {
+  signInWithEmail,
   signUpWithEmail,
   signOut as authSignOut,
   ensureUserProfile,
-  onAuthStateChange 
+  onAuthStateChange
 } from '@/lib/auth'
 import type { UserProfile, Restaurant, Staff, Role } from '@/lib/database.types'
+import { clearSession, getSession as getStaffSession } from '@/lib/staffSession'
 
 // ============================================================================
 // CACHE KEYS & HELPERS (Performance Optimization)
@@ -30,15 +31,15 @@ function getCachedAuthState(): CachedAuthState | null {
   try {
     const cached = localStorage.getItem(AUTH_CACHE_KEY)
     if (!cached) return null
-    
+
     const parsed: CachedAuthState = JSON.parse(cached)
-    
+
     // Check if cache is expired
     if (Date.now() - parsed.timestamp > CACHE_EXPIRY_MS) {
       localStorage.removeItem(AUTH_CACHE_KEY)
       return null
     }
-    
+
     return parsed
   } catch {
     return null
@@ -65,6 +66,39 @@ function clearCachedAuthState(): void {
   }
 }
 
+/**
+ * Check if staff token is expired
+ * Returns true if token is expired, false if still valid or no expiry set
+ */
+function isStaffTokenExpired(): boolean {
+  try {
+    const expiresStr = localStorage.getItem('staff_session_expires') || sessionStorage.getItem('staff_session_expires')
+    if (!expiresStr) return false // No expiry set, assume valid
+    
+    const expiresAt = new Date(expiresStr)
+    return Date.now() >= expiresAt.getTime()
+  } catch {
+    return false // On error, assume valid to avoid unnecessary logout
+  }
+}
+
+/**
+ * Clear staff session tokens from storage
+ */
+function clearStaffTokens(): void {
+  try {
+    localStorage.removeItem('staff_token')
+    localStorage.removeItem('staff_restaurant_id')
+    localStorage.removeItem('staff_session_expires')
+    sessionStorage.removeItem('staff_token')
+    sessionStorage.removeItem('staff_restaurant_id')
+    sessionStorage.removeItem('staff_session_expires')
+    sessionStorage.removeItem('staff_data')
+  } catch {
+    // Silently fail
+  }
+}
+
 // ============================================================================
 // TYPES
 // ============================================================================
@@ -86,22 +120,22 @@ interface AuthContextType {
   profile: UserProfile | null
   isLoading: boolean
   isAuthenticated: boolean
-  
+
   // Current context (restaurant)
   currentRestaurant: Restaurant | null
   currentStaff: (Staff & { role: Role }) | null
   restaurantLoaded: boolean
-  
+
   // Auth methods
-  signInWithEmail: (email: string, password: string) => Promise<{ error: Error | null }>
+  signInWithEmail: (email: string, password: string, rememberMe?: boolean) => Promise<{ error: Error | null }>
   signUpWithEmail: (email: string, password: string, metadata?: { full_name?: string }) => Promise<{ error: Error | null }>
   signOut: () => Promise<void>
-  
+
   // Refresh
   refreshUser: () => Promise<void>
   refreshRestaurant: () => Promise<void>
   refreshStaffPermissions: () => Promise<void>
-  
+
   // Permission helpers
   hasPermission: (module: string, action: 'view' | 'create' | 'edit' | 'delete') => boolean
   canView: (module: string) => boolean
@@ -129,16 +163,36 @@ interface AuthProviderProps {
 export function SupabaseAuthProvider({ children }: AuthProviderProps) {
   // Get cached state for optimistic render (instant UI)
   const cachedState = useMemo(() => getCachedAuthState(), [])
-  
+
   // Auth state
   const [user, setUser] = useState<User | null>(null)
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-  
-  // Track if we have cached state for optimistic UI
-  const [hasOptimisticState] = useState(() => !!cachedState)
-  
+
+  // Track if we have cached state for optimistic UI - CAN BE CLEARED when auth fails
+  const [hasOptimisticState, setHasOptimisticState] = useState(() => !!cachedState)
+
+  // Track if we might have a Supabase session (check storage for session key)
+  // This helps prevent premature "not authenticated" while session is loading
+  const [hasPendingSupabaseSession, setHasPendingSupabaseSession] = useState(() => {
+    // Supabase stores session with key pattern: sb-<project-ref>-auth-token
+    const keys = Object.keys(localStorage).concat(Object.keys(sessionStorage))
+    const hasSupabaseKey = keys.some(key => key.includes('-auth-token'))
+    console.log('[AuthContext] Initial hasPendingSupabaseSession:', hasSupabaseKey)
+    return hasSupabaseKey
+  })
+
+  // Track if we have staff credentials that need to be loaded
+  // This prevents showing "not authenticated" while staff data is still loading
+  const [hasUnprocessedStaffCredentials, setHasUnprocessedStaffCredentials] = useState(() => {
+    const token = localStorage.getItem('staff_token') || sessionStorage.getItem('staff_token')
+    const restaurantId = localStorage.getItem('staff_restaurant_id') || sessionStorage.getItem('staff_restaurant_id')
+    const hasCredentials = !!(token && restaurantId)
+    console.log('[AuthContext] Initial hasUnprocessedStaffCredentials:', hasCredentials, { token: !!token, restaurantId: !!restaurantId })
+    return hasCredentials
+  })
+
   // Context state
   const [currentRestaurant, setCurrentRestaurant] = useState<Restaurant | null>(null)
   const [currentStaff, setCurrentStaff] = useState<(Staff & { role: Role }) | null>(null)
@@ -154,7 +208,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
       .select('*')
       .eq('id', userId)
       .single()
-    
+
     return data
   }, [])
 
@@ -177,7 +231,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         } as any) // Type assertion since owner_id is new
         .select()
         .single()
-      
+
       if (restError) {
         console.error('Error creating default restaurant:', restError)
         return null
@@ -246,7 +300,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         .eq('owner_id', userId)
         .eq('status', 'active')
         .maybeSingle()
-      
+
       if (error && error.code !== 'PGRST116') {
         console.error('Error fetching restaurant:', error)
         setCurrentRestaurant(null)
@@ -254,7 +308,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         clearCachedAuthState()
         return
       }
-      
+
       if (data) {
         setCurrentRestaurant(data)
         setRestaurantLoaded(true)
@@ -268,7 +322,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         })
         return
       }
-      
+
       // No restaurant found - auto-create it
       if (userEmail) {
         const newRestaurant = await createDefaultRestaurant(userId, userEmail, userName)
@@ -311,7 +365,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
       .eq('restaurant_id', restaurantId)
       .eq('status', 'active')
       .maybeSingle()
-    
+
     // If not found by user_id, try to find by email (for staff without user_id yet)
     if (!data && userEmail) {
       const { data: staffByEmail, error: emailError } = await supabase
@@ -324,7 +378,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         .eq('restaurant_id', restaurantId)
         .eq('status', 'active')
         .maybeSingle()
-      
+
       if (staffByEmail) {
         data = staffByEmail
         // Update staff record with user_id if missing
@@ -336,14 +390,14 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         }
       }
     }
-    
+
     if (data && data.role) {
       // Fetch effective permissions from database (merges role + staff overrides)
       let effectivePermissions = null
       try {
         const { data: permData, error: permError } = await supabase
           .rpc('get_staff_permissions', { p_staff_id: data.id })
-        
+
         if (!permError && permData) {
           effectivePermissions = permData
         } else {
@@ -379,15 +433,18 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
   useEffect(() => {
     // Get initial session
     const initializeAuth = async () => {
+      console.log('[AuthContext] initializeAuth starting...')
       try {
         // Try multiple times to get session (in case it's still propagating)
         let initialSession = null
         let attempts = 0
         const maxAttempts = 3
-        
+
         while (attempts < maxAttempts && !initialSession) {
+          console.log('[AuthContext] Getting Supabase session, attempt:', attempts + 1)
           const { data: { session }, error: sessionError } = await supabase.auth.getSession()
-          
+          console.log('[AuthContext] getSession result:', { hasSession: !!session, hasUser: !!session?.user, error: sessionError?.message })
+
           if (sessionError) {
             console.error('Error getting session:', sessionError)
             if (attempts === maxAttempts - 1) {
@@ -396,23 +453,26 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
               return
             }
           }
-          
+
           if (session?.user) {
             initialSession = session
             break
           }
-          
+
           if (attempts < maxAttempts - 1) {
             // Wait a bit before retrying
             await new Promise(resolve => setTimeout(resolve, 300))
           }
           attempts++
         }
-        
+
         if (initialSession?.user) {
+          console.log('[AuthContext] Supabase user session found:', initialSession.user.email)
           setSession(initialSession)
           setUser(initialSession.user)
-          
+          // Session verified - clear pending flags
+          setHasPendingSupabaseSession(false)
+
           try {
             // Ensure profile exists (non-blocking)
             ensureUserProfile(initialSession.user)
@@ -426,7 +486,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
                   console.warn('Profile creation failed (non-blocking):', profileError)
                 }
               })
-            
+
             // Fetch restaurant (auto-creates if doesn't exist)
             await fetchRestaurant(
               initialSession.user.id,
@@ -436,86 +496,126 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
           } catch (profileError) {
             console.error('Error loading profile/restaurant:', profileError)
             // Don't block - allow user to proceed even if profile/restaurant fetch fails
-            setIsLoading(false)
             setRestaurantLoaded(true)
           }
         } else {
           // No session found after retries
-          
-          // Check for JWT token in localStorage (for staff-portal logins)
+          console.log('[AuthContext] No Supabase session found, clearing optimistic state')
+          setHasPendingSupabaseSession(false)
+          setHasOptimisticState(false) // Clear optimistic state - no real session exists
+          clearCachedAuthState() // Clear the stale cache
+
+          // Check for JWT token in localStorage or sessionStorage (for staff-portal logins)
           // JWT tokens are cryptographically signed for security
-          const staffToken = localStorage.getItem('staff_token')
-          const restaurantId = localStorage.getItem('staff_restaurant_id')
-          
+
+          let staffToken = localStorage.getItem('staff_token')
+          let restaurantId = localStorage.getItem('staff_restaurant_id')
+
+          // Check sessionStorage if not in localStorage
+          if (!staffToken || !restaurantId) {
+            staffToken = sessionStorage.getItem('staff_token')
+            restaurantId = sessionStorage.getItem('staff_restaurant_id')
+          }
+
           if (staffToken && restaurantId) {
-            try {
-              // Use JWT-based RPC to load staff session (verifies token signature)
-              interface StaffSessionResponse {
-                success: boolean
-                error?: string
-                staff?: {
-                  id: string
-                  email: string
-                  display_name: string
-                  phone: string | null
-                  department: string | null
-                  role_id: string
-                  restaurant_id: string
-                  user_id: string | null
-                  role: {
-                    id: string
-                    name: string
-                    color: string
-                    permissions: any
-                  }
-                }
-                restaurant?: Restaurant
+            // Check if token is expired first
+            if (isStaffTokenExpired()) {
+              if (import.meta.env.DEV) {
+                console.warn('Staff token expired, clearing session')
               }
-              
-              const { data: sessionData, error: sessionError } = await supabase
-                .rpc('get_staff_session_from_jwt', { p_token: staffToken })
-              
-              if (sessionError) {
-                console.error('Error loading staff session via JWT RPC:', sessionError)
-                // Clear invalid token
-                localStorage.removeItem('staff_token')
-                localStorage.removeItem('staff_restaurant_id')
-                localStorage.removeItem('staff_session_expires')
-              } else {
-                const response = sessionData as unknown as StaffSessionResponse
+              clearStaffTokens()
+            } else {
+              try {
+                // Use JWT-based RPC to load staff session (verifies token signature)
+                interface StaffSessionResponse {
+                  success: boolean
+                  error?: string
+                  staff?: {
+                    id: string
+                    email: string
+                    display_name: string
+                    phone: string | null
+                    department: string | null
+                    role_id: string
+                    restaurant_id: string
+                    user_id: string | null
+                    role: {
+                      id: string
+                      name: string
+                      color: string
+                      permissions: any
+                    }
+                  }
+                  restaurant?: Restaurant
+                }
+
+                console.log('[AuthContext] Calling get_staff_session_from_jwt RPC with token:', staffToken?.substring(0, 20) + '...')
                 
-                if (response?.success && response.staff) {
-                  // Build staff object with role and permissions
-                  const staffWithPermissions = {
-                    id: response.staff.id,
-                    email: response.staff.email,
-                    display_name: response.staff.display_name,
-                    phone: response.staff.phone,
-                    department: response.staff.department,
-                    role_id: response.staff.role_id,
-                    restaurant_id: response.staff.restaurant_id,
-                    user_id: response.staff.user_id,
-                    role: response.staff.role
-                  } as Staff & { role: Role }
-                  
-                  setCurrentStaff(staffWithPermissions)
-                  
-                  if (response.restaurant) {
-                    setCurrentRestaurant(response.restaurant as Restaurant)
+                const { data: sessionData, error: sessionError } = await supabase
+                  .rpc('get_staff_session_from_jwt', { p_token: staffToken })
+
+                console.log('[AuthContext] RPC response:', { sessionData, sessionError })
+
+                if (sessionError) {
+                  // Don't immediately clear tokens on network/temporary errors
+                  // This prevents logout on refresh when there's a temporary issue
+                  if (import.meta.env.DEV) {
+                    console.warn('Error loading staff session via JWT RPC (keeping session):', sessionError)
+                  }
+                  // Only clear if it's an authentication error (invalid JWT)
+                  if (sessionError.message?.includes('JWT') || sessionError.message?.includes('expired') || sessionError.message?.includes('invalid')) {
+                    clearStaffTokens()
                   }
                 } else {
-                  console.error('Staff JWT session RPC returned error:', response?.error)
-                  // Clear invalid credentials
-                  localStorage.removeItem('staff_token')
-                  localStorage.removeItem('staff_restaurant_id')
-                  localStorage.removeItem('staff_session_expires')
+                  const response = sessionData as unknown as StaffSessionResponse
+
+                  if (response?.success && response.staff) {
+                    // Build staff object with role and permissions
+                    const staffWithPermissions = {
+                      id: response.staff.id,
+                      email: response.staff.email,
+                      display_name: response.staff.display_name,
+                      phone: response.staff.phone,
+                      department: response.staff.department,
+                      role_id: response.staff.role_id,
+                      restaurant_id: response.staff.restaurant_id,
+                      user_id: response.staff.user_id,
+                      role: response.staff.role
+                    } as Staff & { role: Role }
+
+                    console.log('[AuthContext] Staff loaded successfully:', staffWithPermissions.display_name)
+                    setCurrentStaff(staffWithPermissions)
+                    setHasUnprocessedStaffCredentials(false) // Staff loaded successfully
+                    console.log('[AuthContext] setHasUnprocessedStaffCredentials(false) called after staff load')
+
+                    if (response.restaurant) {
+                      setCurrentRestaurant(response.restaurant as Restaurant)
+                    }
+                  } else {
+                    console.log('[AuthContext] RPC response not success:', response)
+                    // Only clear tokens if explicitly marked as invalid
+                    if (response?.error?.includes('invalid') || response?.error?.includes('expired')) {
+                      if (import.meta.env.DEV) {
+                        console.warn('Staff JWT session invalid, clearing tokens:', response?.error)
+                      }
+                      clearStaffTokens()
+                    } else {
+                      // Log error but keep session for transient failures
+                      if (import.meta.env.DEV) {
+                        console.warn('Staff JWT session RPC returned error (keeping session):', response?.error)
+                      }
+                    }
+                  }
+                }
+              } catch (err) {
+                // Network or other transient error - don't clear tokens
+                if (import.meta.env.DEV) {
+                  console.warn('Error loading staff data from JWT token (keeping session):', err)
                 }
               }
-            } catch (err) {
-              console.error('Error loading staff data from JWT token:', err)
             }
           }
-          
+
           setIsLoading(false)
           setRestaurantLoaded(true)
         }
@@ -534,7 +634,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
       if (event === 'SIGNED_IN' && newSession?.user) {
         setSession(newSession)
         setUser(newSession.user)
-        
+
         try {
           // Ensure profile exists (non-blocking - don't fail login if profile creation fails)
           ensureUserProfile(newSession.user)
@@ -550,7 +650,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
               // Profile creation failed, but don't block login
               // Profile can be created later or retried
             })
-          
+
           // Fetch restaurant (auto-creates if doesn't exist)
           await fetchRestaurant(
             newSession.user.id,
@@ -584,7 +684,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
   // ============================================================================
   // STAFF LOGIN SUPPORT (localStorage-based)
   // ============================================================================
-  
+
   // Load staff from localStorage when JWT token is available (for staff-portal logins)
   // Uses JWT token for secure, cryptographically verified session
   useEffect(() => {
@@ -596,8 +696,13 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
       if (currentStaff) return
 
       // Use JWT token instead of plain staff_id
-      const staffToken = localStorage.getItem('staff_token')
-      const restaurantId = localStorage.getItem('staff_restaurant_id')
+      let staffToken = localStorage.getItem('staff_token')
+      let restaurantId = localStorage.getItem('staff_restaurant_id')
+
+      if (!staffToken || !restaurantId) {
+        staffToken = sessionStorage.getItem('staff_token')
+        restaurantId = sessionStorage.getItem('staff_restaurant_id')
+      }
 
       if (!staffToken || !restaurantId) {
         // If no user session either, mark as loaded to prevent infinite loading
@@ -640,9 +745,21 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
           }
         }
 
+        // Check if token is expired first
+        if (isStaffTokenExpired()) {
+          if (import.meta.env.DEV) {
+            console.warn('[Staff Load] Token expired, clearing session')
+          }
+          clearStaffTokens()
+          setRestaurantLoaded(true)
+          return
+        }
+
         // Get staff session from JWT token (verifies signature and returns staff data)
         let effectivePermissions: any = {}
         let staffId: string | null = null
+        let validationFailed = false
+        
         try {
           // Use JWT to get verified staff session
           const { data: rawSessionData, error: sessionError } = await supabase
@@ -651,6 +768,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
           // Type assertion for RPC response
           const sessionData = rawSessionData as unknown as {
             success?: boolean
+            error?: string
             staff?: {
               id: string
               email: string
@@ -678,26 +796,51 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
               role_id: sessionData.staff.role_id,
             }
           } else {
-            if (import.meta.env.DEV) {
-              console.warn('[Staff Load] JWT session verification failed:', sessionError)
+            // Check if it's a real authentication failure vs transient error
+            const isAuthError = sessionError?.message?.includes('JWT') || 
+                               sessionError?.message?.includes('expired') || 
+                               sessionError?.message?.includes('invalid') ||
+                               sessionData?.error?.includes('invalid') ||
+                               sessionData?.error?.includes('expired')
+            
+            if (isAuthError) {
+              if (import.meta.env.DEV) {
+                console.warn('[Staff Load] JWT authentication failed, clearing session:', sessionError || sessionData?.error)
+              }
+              validationFailed = true
+            } else {
+              // Transient error - keep session and continue
+              if (import.meta.env.DEV) {
+                console.warn('[Staff Load] Temporary JWT validation error, keeping session:', sessionError)
+              }
+              // Try to use cached staff data if available
+              if (baseStaff.id) {
+                staffId = baseStaff.id
+                // Use minimal permissions or keep existing
+              } else {
+                // No cached data and validation failed - but don't logout on transient errors
+                setRestaurantLoaded(true)
+                return
+              }
             }
-            // Token invalid - clear it
-            localStorage.removeItem('staff_token')
-            localStorage.removeItem('staff_restaurant_id')
-            localStorage.removeItem('staff_session_expires')
-            sessionStorage.removeItem('staff_data')
+          }
+        } catch (err) {
+          // Network or other error - don't immediately logout
+          if (import.meta.env.DEV) {
+            console.warn('[Staff Load] Error verifying JWT token (keeping session):', err)
+          }
+          // Try to use cached data if available
+          if (baseStaff.id) {
+            staffId = baseStaff.id
+          } else {
             setRestaurantLoaded(true)
             return
           }
-        } catch (err) {
-          if (import.meta.env.DEV) {
-            console.warn('[Staff Load] Error verifying JWT token:', err)
-          }
-          // Token verification failed - clear it
-          localStorage.removeItem('staff_token')
-          localStorage.removeItem('staff_restaurant_id')
-          localStorage.removeItem('staff_session_expires')
-          sessionStorage.removeItem('staff_data')
+        }
+
+        // If validation explicitly failed, clear tokens
+        if (validationFailed) {
+          clearStaffTokens()
           setRestaurantLoaded(true)
           return
         }
@@ -718,6 +861,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         } as Staff & { role: Role }
 
         setCurrentStaff(staffWithPermissions)
+        setHasUnprocessedStaffCredentials(false) // Staff loaded successfully
 
         // Also fetch restaurant for staff if not already loaded
         // Use RPC function to bypass RLS since staff doesn't have Supabase user session
@@ -726,7 +870,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
             const { data: rawRestaurantData, error: restaurantError } = await supabase
               .rpc('get_staff_restaurant', { p_staff_id: staffId })
               .single()
-                  
+
             if (restaurantError) {
               console.error('[Staff Load] Error fetching restaurant via RPC:', restaurantError)
               setRestaurantLoaded(true) // Mark as loaded even on error to prevent hanging
@@ -746,9 +890,9 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
                 updated_at?: string
                 error?: string
               }
-              
+
               const restaurantData = rawRestaurantData as unknown as RestaurantRpcResponse
-              
+
               if (restaurantData?.success) {
                 // RPC returns { success: true, id, name, ... }
                 const restaurant = {
@@ -785,26 +929,31 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         setRestaurantLoaded(true)
       }
     }
-    
+
     // Load immediately
     loadStaffFromStorage()
-    
+
     // Also listen for storage events (when staff logs in from another tab/window)
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === 'staff_token' || e.key === 'staff_restaurant_id') {
         loadStaffFromStorage()
-          }
-        }
-    
+      }
+    }
+
     window.addEventListener('storage', handleStorageChange)
-    
+
     // Also check periodically (in case storage event doesn't fire)
+    // Reduced frequency to prevent excessive validation attempts
     const interval = setInterval(() => {
       if (!user && !currentStaff) {
-        loadStaffFromStorage()
+        // Only reload if token exists and isn't expired
+        const hasToken = !!(localStorage.getItem('staff_token') || sessionStorage.getItem('staff_token'))
+        if (hasToken && !isStaffTokenExpired()) {
+          loadStaffFromStorage()
+        }
       }
-    }, 2000)
-    
+    }, 5000) // Increased from 2s to 5s
+
     return () => {
       window.removeEventListener('storage', handleStorageChange)
       clearInterval(interval)
@@ -820,20 +969,54 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
     }
   }, [restaurantLoaded])
 
+  // Clear hasUnprocessedStaffCredentials when staff is loaded or tokens are gone
+  useEffect(() => {
+    console.log('[AuthContext] Credentials cleanup effect running:', { currentStaff: !!currentStaff, user: !!user, restaurantLoaded })
+    
+    // If currentStaff is loaded, we're done processing
+    if (currentStaff) {
+      console.log('[AuthContext] Clearing hasUnprocessedStaffCredentials - currentStaff loaded')
+      setHasUnprocessedStaffCredentials(false)
+      return
+    }
+    
+    // If user is logged in (owner), no need for staff credentials
+    if (user) {
+      console.log('[AuthContext] Clearing hasUnprocessedStaffCredentials - user logged in')
+      setHasUnprocessedStaffCredentials(false)
+      return
+    }
+    
+    // Check if tokens still exist
+    const hasTokens = !!(
+      localStorage.getItem('staff_token') || 
+      sessionStorage.getItem('staff_token')
+    )
+    
+    // If no tokens exist anymore, clear the flag
+    if (!hasTokens) {
+      console.log('[AuthContext] Clearing hasUnprocessedStaffCredentials - no tokens found')
+      setHasUnprocessedStaffCredentials(false)
+    } else {
+      console.log('[AuthContext] Keeping hasUnprocessedStaffCredentials - tokens still exist')
+    }
+  }, [currentStaff, user, restaurantLoaded])
+
   // Safety timeout: Never stay in loading state forever
   useEffect(() => {
     const timeout = setTimeout(() => {
-      if (isLoading) {
+      if (isLoading || hasUnprocessedStaffCredentials) {
         if (import.meta.env.DEV) {
           console.warn('Auth loading timeout - forcing loading state to false')
         }
         setIsLoading(false)
-        setRestaurantLoaded(true) // Also mark restaurant as loaded to prevent re-trigger
+        setRestaurantLoaded(true)
+        setHasUnprocessedStaffCredentials(false) // Force clear on timeout
       }
     }, 10000) // 10 second timeout
 
     return () => clearTimeout(timeout)
-  }, [isLoading])
+  }, [isLoading, hasUnprocessedStaffCredentials])
 
   // Fetch staff when restaurant changes or user changes
   useEffect(() => {
@@ -842,9 +1025,14 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
     } else {
       // If no currentRestaurant but we have user, check localStorage for staff session
       if (user && !currentRestaurant) {
-        const staffRestaurantId = localStorage.getItem('staff_restaurant_id')
-        const staffToken = localStorage.getItem('staff_token')
-        
+        let staffRestaurantId = localStorage.getItem('staff_restaurant_id')
+        let staffToken = localStorage.getItem('staff_token')
+
+        if (!staffRestaurantId || !staffToken) {
+          staffRestaurantId = sessionStorage.getItem('staff_restaurant_id')
+          staffToken = sessionStorage.getItem('staff_token')
+        }
+
         if (staffRestaurantId && staffToken) {
           // Load staff directly and set restaurant
           fetchStaff(user.id, staffRestaurantId, user.email).then(() => {
@@ -880,14 +1068,14 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
   // AUTH METHODS
   // ============================================================================
 
-  const handleSignInWithEmail = async (email: string, password: string) => {
-    const { error } = await signInWithEmail(email, password)
+  const handleSignInWithEmail = async (email: string, password: string, rememberMe?: boolean) => {
+    const { error } = await signInWithEmail(email, password, rememberMe)
     return { error }
   }
 
   const handleSignUpWithEmail = async (
-    email: string, 
-    password: string, 
+    email: string,
+    password: string,
     metadata?: { full_name?: string }
   ) => {
     const { error } = await signUpWithEmail(email, password, metadata)
@@ -895,8 +1083,35 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
   }
 
   const handleSignOut = async () => {
-    clearCachedAuthState() // Clear cache first for instant UI response
+    // 1. Staff Logout (Securely invalidate token)
+    const staffSession = getStaffSession()
+    if (staffSession?.refreshToken) {
+      try {
+        await supabase.functions.invoke('staff-auth', {
+          body: {
+            action: 'logout',
+            refresh_token: staffSession.refreshToken
+          }
+        })
+      } catch (err) {
+        console.warn('Staff logout API call failed', err)
+      }
+    }
+
+    // 2. Clear Staff Local State
+    clearSession()
+
+    // 3. Clear UI Cache & Owner Session
+    clearCachedAuthState()
     await authSignOut()
+
+    // 4. Reset Context State
+    setSession(null)
+    setUser(null)
+    setProfile(null)
+    setCurrentStaff(null)
+    setCurrentRestaurant(null)
+    setRestaurantLoaded(true)
   }
 
   // ============================================================================
@@ -980,10 +1195,10 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
   // Database permissions are stored as: { modules: { "module_name": ["view", "create", "edit", "delete"] } }
   const hasPermission = useCallback((module: string, action: 'view' | 'create' | 'edit' | 'delete'): boolean => {
     if (!currentStaff?.role?.permissions) return false
-    
+
     try {
       const permissions = currentStaff.role.permissions as any
-      
+
       // Check if it's the new database format: { modules: { "module_name": ["action1", "action2"] } }
       if (permissions?.modules && typeof permissions.modules === 'object') {
         const moduleActions = permissions.modules[module.toLowerCase()]
@@ -992,13 +1207,13 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         }
         return false
       }
-      
+
       // Fallback to old format: Permission[] array
       if (Array.isArray(permissions)) {
         const permission = permissions.find((p: Permission) => p.module.toLowerCase() === module.toLowerCase())
-    return permission?.actions[action] || false
+        return permission?.actions[action] || false
       }
-      
+
       return false
     } catch (err) {
       console.error('Error checking permission:', err)
@@ -1024,10 +1239,10 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
 
   const hasAnyPermission = useCallback((module: string): boolean => {
     if (!currentStaff?.role?.permissions) return false
-    
+
     try {
       const permissions = currentStaff.role.permissions as any
-      
+
       // Check if it's the new database format
       if (permissions?.modules && typeof permissions.modules === 'object') {
         const moduleActions = permissions.modules[module.toLowerCase()]
@@ -1036,14 +1251,14 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         }
         return false
       }
-      
+
       // Fallback to old format
       if (Array.isArray(permissions)) {
         const permission = permissions.find((p: Permission) => p.module.toLowerCase() === module.toLowerCase())
-    if (!permission) return false
-    return Object.values(permission.actions).some(allowed => allowed)
+        if (!permission) return false
+        return Object.values(permission.actions).some(allowed => allowed)
       }
-      
+
       return false
     } catch (err) {
       console.error('Error checking any permission:', err)
@@ -1053,10 +1268,10 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
 
   const getAccessibleModules = useCallback((): string[] => {
     if (!currentStaff?.role?.permissions) return []
-    
+
     try {
       const permissions = currentStaff.role.permissions as any
-      
+
       // Check if it's the new database format
       if (permissions?.modules && typeof permissions.modules === 'object') {
         return Object.keys(permissions.modules).filter(module => {
@@ -1064,14 +1279,14 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
           return Array.isArray(actions) && actions.includes('view')
         })
       }
-      
+
       // Fallback to old format
       if (Array.isArray(permissions)) {
-    return permissions
+        return permissions
           .filter((p: Permission) => p.actions.view)
           .map((p: Permission) => p.module)
       }
-      
+
       return []
     } catch (err) {
       console.error('Error getting accessible modules:', err)
@@ -1079,27 +1294,48 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
     }
   }, [currentStaff])
 
+  // Debug: Log state changes
+  useEffect(() => {
+    console.log('[AuthContext] State changed:', {
+      user: !!user,
+      currentStaff: !!currentStaff,
+      isLoading,
+      hasOptimisticState,
+      hasPendingSupabaseSession,
+      hasUnprocessedStaffCredentials,
+      restaurantLoaded,
+      computedIsLoading: isLoading || (hasPendingSupabaseSession && !user) || (hasUnprocessedStaffCredentials && !currentStaff && !user),
+      computedIsAuthenticated: !!user || !!currentStaff || hasPendingSupabaseSession || hasUnprocessedStaffCredentials
+    })
+  }, [user, currentStaff, isLoading, hasOptimisticState, hasPendingSupabaseSession, hasUnprocessedStaffCredentials, restaurantLoaded])
+
   const value: AuthContextType = {
     user,
     session,
     profile,
-    // Show as not loading if we have cached state (optimistic render)
-    isLoading: hasOptimisticState ? false : isLoading,
-    // Staff login doesn't create a Supabase user session, but they're still authenticated
-    isAuthenticated: !!user || !!currentStaff || hasOptimisticState,
-    
+    // Show as loading if:
+    // 1. We're explicitly in loading state, OR
+    // 2. We have a pending Supabase session but user not loaded yet, OR
+    // 3. We have staff credentials but haven't loaded staff data yet
+    isLoading: isLoading || (hasPendingSupabaseSession && !user) || (hasUnprocessedStaffCredentials && !currentStaff && !user),
+    // User is authenticated if:
+    // 1. Actual user session exists, OR
+    // 2. Staff session exists, OR  
+    // 3. We're still loading a pending session (don't show as unauthenticated yet)
+    isAuthenticated: !!user || !!currentStaff || hasPendingSupabaseSession || hasUnprocessedStaffCredentials,
+
     currentRestaurant,
     currentStaff,
-    restaurantLoaded: hasOptimisticState ? true : restaurantLoaded,
-    
+    restaurantLoaded: (!!user || !!currentStaff) ? restaurantLoaded : false,
+
     signInWithEmail: handleSignInWithEmail,
     signUpWithEmail: handleSignUpWithEmail,
     signOut: handleSignOut,
-    
+
     refreshUser,
     refreshRestaurant,
     refreshStaffPermissions,
-    
+
     hasPermission,
     canView,
     canCreate,
@@ -1122,11 +1358,11 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
 
 export function useSupabaseAuth() {
   const context = useContext(AuthContext)
-  
+
   if (context === undefined) {
     throw new Error('useSupabaseAuth must be used within a SupabaseAuthProvider')
   }
-  
+
   return context
 }
 
