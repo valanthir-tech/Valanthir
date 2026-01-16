@@ -5,6 +5,9 @@
 import React, { useState, useCallback, useEffect } from 'react'
 import type { DineLinkBlock, BlockType, ThemeConfig, BlockContent } from '../types'
 import { BLOCK_TYPE_META, getDefaultBlockContent } from '../constants'
+import ImageUpload from './ImageUpload'
+import { geocodeAddress } from '../utils/geocoding'
+import { toast } from '../../../lib/toast'
 
 interface BlockEditorProps {
   block: DineLinkBlock | null
@@ -115,42 +118,8 @@ const Select = ({
   </div>
 )
 
-// Image URL Input with Preview
-const ImageInput = ({
-  label,
-  value,
-  onChange,
-  placeholder = 'https://example.com/image.jpg',
-}: {
-  label: string
-  value: string
-  onChange: (value: string) => void
-  placeholder?: string
-}) => (
-  <div className="space-y-2">
-    <label className="block text-sm font-medium text-gray-700">{label}</label>
-    <input
-      type="url"
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
-    />
-    {value && (
-      <div className="relative w-full h-24 rounded-lg overflow-hidden bg-gray-100">
-        <img
-          src={value}
-          alt="Preview"
-          className="w-full h-full object-cover"
-          onError={(e) => {
-            ; (e.target as HTMLImageElement).src =
-              'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🖼️</text></svg>'
-          }}
-        />
-      </div>
-    )}
-  </div>
-)
+// NOTE: ImageInput replaced by ImageUpload component (imported from './ImageUpload')
+// The ImageUpload component provides Supabase storage integration
 
 // Opening Hours Editor
 const HoursEditor = ({
@@ -520,7 +489,7 @@ const BlockEditorForm = ({
     case 'logo':
       return (
         <div className="space-y-4">
-          <ImageInput label="Logo URL" value={c.logoUrl as string || ''} onChange={(v) => update('logoUrl', v)} />
+          <ImageUpload label="Logo URL" value={c.logoUrl as string || ''} onChange={(v) => update('logoUrl', v)} aspectRatio="1/1" helpText="Square logo works best" />
           <Input label="Alt Text" value={c.altText as string || ''} onChange={(v) => update('altText', v)} placeholder="Restaurant logo" />
           <Select
             label="Size"
@@ -550,7 +519,7 @@ const BlockEditorForm = ({
         <div className="space-y-4">
           <Input label="Title" value={c.title as string || ''} onChange={(v) => update('title', v)} placeholder="Welcome to our restaurant" />
           <Input label="Subtitle" value={c.subtitle as string || ''} onChange={(v) => update('subtitle', v)} type="textarea" />
-          <ImageInput label="Background Image" value={c.backgroundImage as string || ''} onChange={(v) => update('backgroundImage', v)} />
+          <ImageUpload label="Background Image" value={c.backgroundImage as string || ''} onChange={(v) => update('backgroundImage', v)} aspectRatio="16/9" helpText="Wide banner image" />
           <Input label="CTA Text" value={c.ctaText as string || ''} onChange={(v) => update('ctaText', v)} placeholder="View Menu" />
           <Input label="CTA Link" value={c.ctaLink as string || ''} onChange={(v) => update('ctaLink', v)} type="url" />
           <Select
@@ -595,8 +564,33 @@ const BlockEditorForm = ({
       return (
         <div className="space-y-4">
           <Input label="Address" value={c.address as string || ''} onChange={(v) => update('address', v)} type="textarea" helpText="Full address for map display" />
-          <Input label="Latitude" value={c.latitude as number || ''} onChange={(v) => update('latitude', parseFloat(v) || 0)} type="number" />
-          <Input label="Longitude" value={c.longitude as number || ''} onChange={(v) => update('longitude', parseFloat(v) || 0)} type="number" />
+          
+          <div className="flex gap-4">
+            <Input label="Latitude" value={c.latitude as number || ''} onChange={(v) => update('latitude', parseFloat(v) || 0)} type="number" />
+            <Input label="Longitude" value={c.longitude as number || ''} onChange={(v) => update('longitude', parseFloat(v) || 0)} type="number" />
+          </div>
+          
+          {c.address ? (
+            <button
+              onClick={async () => {
+                try {
+                  const result = await geocodeAddress(c.address as string)
+                  if (result) {
+                    update('latitude', result.latitude)
+                    update('longitude', result.longitude)
+                    toast.success('Coordinates found!')
+                  }
+                } catch (error) {
+                  toast.error('Failed to find coordinates for this address')
+                  console.error('Geocoding error:', error)
+                }
+              }}
+              className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+            >
+              📍 Find Coordinates from Address
+            </button>
+          ) : null}
+          
           <Select
             label="Map Provider"
             value={c.mapProvider as string || 'openstreetmap'}
@@ -636,7 +630,7 @@ const BlockEditorForm = ({
         <div className="space-y-4">
           <Input label="Title" value={c.title as string || 'About Us'} onChange={(v) => update('title', v)} />
           <Input label="Content" value={c.content as string || ''} onChange={(v) => update('content', v)} type="textarea" />
-          <ImageInput label="Image" value={c.image as string || ''} onChange={(v) => update('image', v)} />
+          <ImageUpload label="Image" value={c.image as string || ''} onChange={(v) => update('image', v)} aspectRatio="4/3" />
           <Select
             label="Image Position"
             value={c.imagePosition as string || 'right'}
@@ -798,7 +792,7 @@ const BlockEditorForm = ({
             placeholder="https://youtube.com/watch?v=..."
             helpText="Supports YouTube, Vimeo, or direct video files"
           />
-          <ImageInput label="Thumbnail" value={c.thumbnail as string || ''} onChange={(v) => update('thumbnail', v)} />
+          <ImageUpload label="Thumbnail" value={c.thumbnail as string || ''} onChange={(v) => update('thumbnail', v)} aspectRatio="16/9" />
           <Input label="Caption" value={c.caption as string || ''} onChange={(v) => update('caption', v)} />
           <Select
             label="Aspect Ratio"

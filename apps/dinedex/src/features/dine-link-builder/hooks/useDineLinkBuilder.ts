@@ -40,6 +40,7 @@ export function useDineLinkBuilder({ restaurantId }: UseDineLinkBuilderOptions) 
   const [isSaving, setIsSaving] = useState(false)
   const [isDirty, setIsDirty] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [restaurantData, setRestaurantData] = useState<any>(null)
 
   // ============================================================================
   // LOAD WEBSITE
@@ -52,6 +53,16 @@ export function useDineLinkBuilder({ restaurantId }: UseDineLinkBuilderOptions) 
     setError(null)
 
     try {
+      // Fetch restaurant data first
+      const { data: restaurant, error: restaurantError } = await supabase
+        .from('restaurants')
+        .select('*')
+        .eq('id', restaurantId)
+        .single()
+
+      if (restaurantError) throw restaurantError
+      setRestaurantData(restaurant)
+
       // Fetch website
       const { data: websiteData, error: websiteError } = await (supabase as any)
         .from('dine_link_websites')
@@ -261,6 +272,56 @@ export function useDineLinkBuilder({ restaurantId }: UseDineLinkBuilderOptions) 
       const gridPosition = position || getPositionForBlockType(blockType, blocks)
       const isScrollable = SCROLLABLE_BLOCKS.includes(blockType)
 
+      // Get default content with restaurant data
+      let defaultContent = getDefaultBlockContent(blockType)
+      
+      // Pre-populate with restaurant data
+      if (restaurantData) {
+        switch (blockType) {
+          case 'logo':
+            defaultContent = {
+              ...defaultContent,
+              logoUrl: restaurantData.logo_url || '',
+              restaurantName: restaurantData.name || '',
+            }
+            break
+          case 'contact':
+            defaultContent = {
+              ...defaultContent,
+              phone: restaurantData.phone || '',
+              email: restaurantData.email || '',
+              address: restaurantData.address || '',
+            }
+            break
+          case 'hours':
+            if (restaurantData.settings?.openingHours) {
+              defaultContent = {
+                ...defaultContent,
+                hours: restaurantData.settings.openingHours,
+              }
+            }
+            break
+          case 'social':
+            if (restaurantData.settings) {
+              defaultContent = {
+                ...defaultContent,
+                facebook: restaurantData.settings.facebook || '',
+                instagram: restaurantData.settings.instagram || '',
+                tiktok: restaurantData.settings.tiktok || '',
+                googleReview: restaurantData.settings.googleReview || '',
+              }
+            }
+            break
+          case 'hero':
+            defaultContent = {
+              ...defaultContent,
+              imageUrl: restaurantData.cover_url || '',
+              tagline: restaurantData.tagline || `Welcome to ${restaurantData.name}`,
+            }
+            break
+        }
+      }
+
       const newBlock = {
         website_id: website.id,
         block_type: blockType,
@@ -269,7 +330,7 @@ export function useDineLinkBuilder({ restaurantId }: UseDineLinkBuilderOptions) 
         mobile_grid_column: 'auto',
         mobile_grid_row: 'auto',
         mobile_order: blocks.length,
-        content: getDefaultBlockContent(blockType),
+        content: defaultContent,
         settings: {
           ...DEFAULT_BLOCK_SETTINGS,
           scrollable: isScrollable,

@@ -3,6 +3,7 @@
 // ============================================================================
 
 import React from 'react'
+import GoogleMap from '../../../../components/GoogleMap'
 import type { MapBlockContent, ThemeConfig } from '../../types'
 
 interface MapBlockProps {
@@ -12,29 +13,6 @@ interface MapBlockProps {
 }
 
 export default function MapBlock({ content, theme, isEditing }: MapBlockProps) {
-  // Generate Google Maps embed URL
-  const getMapUrl = () => {
-    const { latitude, longitude, zoom } = content
-    
-    // Use static map for display
-    const baseUrl = 'https://www.google.com/maps/embed/v1/place'
-    const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
-    
-    if (apiKey) {
-      return `${baseUrl}?key=${apiKey}&q=${latitude},${longitude}&zoom=${zoom}`
-    }
-    
-    // Fallback to OpenStreetMap embed
-    return `https://www.openstreetmap.org/export/embed.html?bbox=${longitude - 0.01},${latitude - 0.01},${longitude + 0.01},${latitude + 0.01}&layer=mapnik&marker=${latitude},${longitude}`
-  }
-
-  // Get static map image URL (for preview)
-  const getStaticMapUrl = () => {
-    const { latitude, longitude, zoom } = content
-    // Using OpenStreetMap tile as fallback
-    return `https://staticmap.openstreetmap.de/staticmap.php?center=${latitude},${longitude}&zoom=${zoom}&size=400x300&markers=${latitude},${longitude}`
-  }
-
   const hasCoordinates = content.latitude && content.longitude
 
   if (!hasCoordinates) {
@@ -61,44 +39,36 @@ export default function MapBlock({ content, theme, isEditing }: MapBlockProps) {
     )
   }
 
+  const marker = content.address ? {
+    position: { lat: content.latitude, lng: content.longitude },
+    title: content.address,
+    infoWindow: `
+      <div style="padding: 8px; max-width: 200px;">
+        <a
+          href="https://maps.google.com/?q=${encodeURIComponent(content.address)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          style="color: ${theme.primaryColor}; text-decoration: none;"
+        >
+          <strong>Get Directions</strong>
+        </a>
+        <p style="margin: 4px 0 0 0; font-size: 14px;">${content.address}</p>
+      </div>
+    `
+  } : undefined
+
   return (
     <div className="relative w-full h-full min-h-[200px] rounded-lg overflow-hidden">
-      {/* Map iframe */}
-      <iframe
-        src={getMapUrl()}
-        className="absolute inset-0 w-full h-full border-0"
-        allowFullScreen
-        loading="lazy"
-        referrerPolicy="no-referrer-when-downgrade"
-        title="Location Map"
+      <GoogleMap
+        center={{ lat: content.latitude, lng: content.longitude }}
+        zoom={content.zoom}
+        markers={marker ? [marker] : []}
+        className="w-full h-full min-h-[200px]"
       />
-
-      {/* Address overlay */}
-      {content.address && (
-        <div 
-          className="absolute bottom-0 left-0 right-0 p-3"
-          style={{ 
-            background: `linear-gradient(transparent, ${theme.cardColor}ee)` 
-          }}
-        >
-          <a
-            href={`https://maps.google.com/?q=${encodeURIComponent(content.address)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 text-sm hover:underline"
-            style={{ color: theme.textColor }}
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-            </svg>
-            <span className="truncate">{content.address}</span>
-          </a>
-        </div>
-      )}
 
       {/* Edit overlay */}
       {isEditing && (
-        <div className="absolute top-2 right-2">
+        <div className="absolute top-2 right-2 z-10">
           <button 
             className="p-2 rounded-full bg-white shadow-md hover:bg-gray-50"
             onClick={(e) => e.stopPropagation()}

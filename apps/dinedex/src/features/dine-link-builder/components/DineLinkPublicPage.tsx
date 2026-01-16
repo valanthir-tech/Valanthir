@@ -81,7 +81,7 @@ export default function DineLinkPublicPage() {
   const { slug } = useParams<{ slug: string }>()
 
   // Fetch website data
-  const { website, blocks, theme, menuItems, menuCategories, isLoading, error } = useDineLinkPublic({ slug: slug || '' })
+  const { website, blocks, theme, restaurant, menuItems, menuCategories, isLoading, error } = useDineLinkPublic({ slug: slug || '' })
 
   // Generate CSS variables for theming
   const cssVariables = useMemo(() => generateThemeCSSVariables(theme), [theme])
@@ -214,7 +214,7 @@ export default function DineLinkPublicPage() {
       }}
     >
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto">
+      <main className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6">
         <BentoGrid 
           blocks={sortedBlocks}
           theme={theme} 

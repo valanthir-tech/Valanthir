@@ -10,6 +10,9 @@ import type { BlockType, DineLinkBlock, BlockContent } from '../types'
 import DineLinkPreview from './DineLinkPreview'
 import ThemeCustomizer from './ThemeCustomizer'
 import BlockEditor from './BlockEditor'
+import WebsiteCreationWizard from './WebsiteCreationWizard'
+import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
+import { toast } from '@/lib/toast'
 
 // Icons
 const PlusIcon = () => (
@@ -181,6 +184,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const restaurantId = propRestaurantId || searchParams.get('restaurant') || ''
+  const { currentRestaurant } = useSupabaseAuth()
 
   // Builder state from hook
   const {
@@ -191,6 +195,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
     hasUnsavedChanges,
     isLoading,
     error,
+    createWebsite,
     updateWebsite,
     updateTheme,
     addBlock,
@@ -201,6 +206,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
     discardChanges,
     publishWebsite,
     unpublishWebsite,
+    initializeWithStarterBlocks,
   } = useDineLinkBuilder({ restaurantId })
 
   // Local UI state
@@ -210,9 +216,40 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
   const [showBlockEditor, setShowBlockEditor] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [isPublishing, setIsPublishing] = useState(false)
+  const [showWizard, setShowWizard] = useState(false)
 
   // Selected block for editing
   const selectedBlock = blocks.find((b) => b.id === selectedBlockId) || null
+
+  // Warn before leaving with unsaved changes
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (hasUnsavedChanges) {
+        e.preventDefault()
+        e.returnValue = ''
+      }
+    }
+
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
+  }, [hasUnsavedChanges])
+
+  // Handle initial website creation
+  const handleWebsiteCreation = useCallback(async (slug: string) => {
+    try {
+      const newWebsite = await createWebsite(slug)
+      if (newWebsite) {
+        // Initialize with starter blocks
+        await initializeWithStarterBlocks()
+        setShowWizard(false)
+        toast.success('Website created successfully! 🎉')
+      }
+    } catch (error) {
+      console.error('Error creating website:', error)
+      toast.error('Failed to create website. Please try again.')
+      throw error
+    }
+  }, [createWebsite, initializeWithStarterBlocks])
 
   // Open block editor when a block is selected
   useEffect(() => {
@@ -223,8 +260,17 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
 
   // Handle adding a new block
   const handleAddBlock = useCallback(
-    (type: BlockType) => {
-      addBlock(type)
+    async (type: BlockType) => {
+      try {
+        const block = await addBlock(type)
+        if (block) {
+          const blockName = BLOCK_TYPE_META[type]?.label || 'Block'
+          toast.success(`${blockName} added`)
+        }
+      } catch (error) {
+        console.error('Error adding block:', error)
+        toast.error('Failed to add block')
+      }
     },
     [addBlock]
   )
@@ -240,11 +286,17 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
   // Handle deleting a block
   const handleDeleteBlock = useCallback(
     (blockId: string) => {
-      deleteBlock(blockId)
-      setShowBlockEditor(false)
-      selectBlock(null)
+      const block = blocks.find(b => b.id === blockId)
+      const blockName = block ? BLOCK_TYPE_META[block.block_type]?.label : 'block'
+      
+      if (confirm(`Are you sure you want to delete this ${blockName}? This action cannot be undone.`)) {
+        deleteBlock(blockId)
+        setShowBlockEditor(false)
+        selectBlock(null)
+        toast.success(`${blockName} deleted`)
+      }
     },
-    [deleteBlock, selectBlock]
+    [blocks, deleteBlock, selectBlock]
   )
 
   // Handle save all changes
@@ -252,6 +304,10 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
     setIsSaving(true)
     try {
       await saveChanges()
+      toast.success('Changes saved successfully! ✓')
+    } catch (error) {
+      console.error('Error saving:', error)
+      toast.error('Failed to save changes')
     } finally {
       setIsSaving(false)
     }
@@ -259,17 +315,29 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
 
   // Handle publish/unpublish
   const handlePublishToggle = useCallback(async () => {
+    if (!website?.is_published && hasUnsavedChanges) {
+      toast.warning('Please save your changes before publishing')
+      return
+    }
+
     setIsPublishing(true)
     try {
       if (website?.is_published) {
-        await unpublishWebsite()
+        if (confirm('Are you sure you want to unpublish your website? It will no longer be accessible to the public.')) {
+          await unpublishWebsite()
+          toast.success('Website unpublished')
+        }
       } else {
         await publishWebsite()
+        toast.success('Website published! 🎉 Your site is now live!')
       }
+    } catch (error) {
+      console.error('Error toggling publish:', error)
+      toast.error('Failed to update publish status')
     } finally {
       setIsPublishing(false)
     }
-  }, [website?.is_published, publishWebsite, unpublishWebsite])
+  }, [website?.is_published, hasUnsavedChanges, publishWebsite, unpublishWebsite])
 
   // Preview URL
   const previewUrl = website?.slug
@@ -339,6 +407,33 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
           </button>
         </div>
       </div>
+    )
+  }
+
+  // Show wizard if no website exists
+  if (!isLoading && !website && !showWizard) {
+    return (
+      <WebsiteCreationWizard
+        restaurantId={restaurantId}
+        restaurantName={currentRestaurant?.name}
+        restaurantSlug={currentRestaurant?.slug}
+        restaurantLogo={currentRestaurant?.logo_url || undefined}
+        onComplete={handleWebsiteCreation}
+        onCancel={() => navigate(-1)}
+      />
+    )
+  }
+
+  if (showWizard) {
+    return (
+      <WebsiteCreationWizard
+        restaurantId={restaurantId}
+        restaurantName={currentRestaurant?.name}
+        restaurantSlug={currentRestaurant?.slug}
+        restaurantLogo={currentRestaurant?.logo_url || undefined}
+        onComplete={handleWebsiteCreation}
+        onCancel={() => setShowWizard(false)}
+      />
     )
   }
 
