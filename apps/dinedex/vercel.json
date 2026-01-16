@@ -1,8 +1,8 @@
 {
-  "installCommand": "npm install -g pnpm && cd ../.. && pnpm install --frozen-lockfile",
-  "buildCommand": "cd ../.. && pnpm build:dinedex",
-  "outputDirectory": "dist",
   "framework": "vite",
+  "installCommand": "corepack enable && corepack prepare pnpm@latest --activate && cd ../.. && pnpm install",
+  "buildCommand": "cd ../.. && pnpm --filter @valanthir/dinedex build",
+  "outputDirectory": "dist",
   "rewrites": [
     {
       "source": "/(.*)",
