@@ -2,10 +2,10 @@
 // DineLink Website Builder - Constants
 // ============================================================================
 
-import type { 
-  ThemeConfig, 
-  BlockType, 
-  GridPosition, 
+import type {
+  ThemeConfig,
+  BlockType,
+  GridPosition,
   BlockSettings,
   LogoBlockContent,
   HeroBlockContent,
@@ -41,7 +41,7 @@ export const DEFAULT_THEME: ThemeConfig = {
   mutedTextColor: '#166534',    // Green-800
   borderColor: '#e5e7eb',       // Gray-200
   shadowColor: 'rgba(0, 0, 0, 0.1)',
-  
+
   // Typography
   headingFont: 'Urbanist',
   bodyFont: 'Urbanist',
@@ -49,14 +49,14 @@ export const DEFAULT_THEME: ThemeConfig = {
   baseFontSize: '1rem',
   fontSize: 'md',               // Alias for compatibility
   headingScale: '1.25',
-  
+
   // Layout
   borderRadius: 'large',
   cardStyle: 'elevated',
   shadowStyle: 'medium',
   contentPadding: 'normal',
   gridGap: 16,
-  
+
   // Effects
   enableAnimations: true,
   enableHoverEffects: true,
@@ -69,7 +69,7 @@ export const DEFAULT_THEME: ThemeConfig = {
 
 export const THEME_PRESETS: Record<string, ThemeConfig> = {
   green: DEFAULT_THEME,
-  
+
   blue: {
     ...DEFAULT_THEME,
     primaryColor: '#3b82f6',
@@ -79,7 +79,7 @@ export const THEME_PRESETS: Record<string, ThemeConfig> = {
     textColor: '#1e3a8a',
     mutedTextColor: '#1d4ed8',
   },
-  
+
   purple: {
     ...DEFAULT_THEME,
     primaryColor: '#8b5cf6',
@@ -89,7 +89,7 @@ export const THEME_PRESETS: Record<string, ThemeConfig> = {
     textColor: '#4c1d95',
     mutedTextColor: '#6d28d9',
   },
-  
+
   orange: {
     ...DEFAULT_THEME,
     primaryColor: '#f97316',
@@ -99,7 +99,7 @@ export const THEME_PRESETS: Record<string, ThemeConfig> = {
     textColor: '#7c2d12',
     mutedTextColor: '#c2410c',
   },
-  
+
   red: {
     ...DEFAULT_THEME,
     primaryColor: '#ef4444',
@@ -109,7 +109,7 @@ export const THEME_PRESETS: Record<string, ThemeConfig> = {
     textColor: '#7f1d1d',
     mutedTextColor: '#b91c1c',
   },
-  
+
   dark: {
     ...DEFAULT_THEME,
     primaryColor: '#22c55e',
@@ -120,7 +120,7 @@ export const THEME_PRESETS: Record<string, ThemeConfig> = {
     textColor: '#f8fafc',
     mutedTextColor: '#94a3b8',
   },
-  
+
   minimal: {
     ...DEFAULT_THEME,
     primaryColor: '#18181b',
@@ -161,22 +161,23 @@ export const GRID_CONFIGS = {
 // DEFAULT BLOCK POSITIONS (Desktop)
 // ============================================================================
 
-export const DEFAULT_BLOCK_POSITIONS: Record<BlockType, GridPosition> = {
-  logo:         { column: '1 / 2', row: '1 / 2' },
-  hero:         { column: '2 / 4', row: '1 / 2' },
-  hours:        { column: '4 / 5', row: '1 / 2' },
-  contact:      { column: '1 / 2', row: '2 / 3' },
-  map:          { column: '2 / 3', row: '2 / 3' },
-  menu:         { column: '3 / 5', row: '2 / 4' },
-  about:        { column: '1 / 3', row: '3 / 4' },
-  gallery:      { column: '3 / 4', row: '4 / 5' },
-  social:       { column: '4 / 5', row: '4 / 5' },
-  order:        { column: '1 / 2', row: '4 / 5' },
-  reservation:  { column: '2 / 3', row: '4 / 5' },
+// Note: Using Partial because 'map' block is temporarily disabled
+export const DEFAULT_BLOCK_POSITIONS: Partial<Record<BlockType, GridPosition>> = {
+  logo: { column: '1 / 2', row: '1 / 2' },
+  hero: { column: '2 / 4', row: '1 / 2' },
+  hours: { column: '4 / 5', row: '1 / 2' },
+  contact: { column: '1 / 2', row: '2 / 3' },
+  // map:          { column: '2 / 3', row: '2 / 3' }, // DISABLED: Map feature
+  menu: { column: '3 / 5', row: '2 / 4' },
+  about: { column: '1 / 3', row: '3 / 4' },
+  gallery: { column: '3 / 4', row: '4 / 5' },
+  social: { column: '4 / 5', row: '4 / 5' },
+  order: { column: '1 / 2', row: '4 / 5' },
+  reservation: { column: '2 / 3', row: '4 / 5' },
   testimonials: { column: '1 / 3', row: '5 / 6' },
-  specials:     { column: '3 / 5', row: '5 / 6' },
-  video:        { column: '1 / 3', row: '6 / 7' },
-  custom:       { column: '3 / 5', row: '6 / 7' },
+  specials: { column: '3 / 5', row: '5 / 6' },
+  video: { column: '1 / 3', row: '6 / 7' },
+  custom: { column: '3 / 5', row: '6 / 7' },
 }
 
 // ============================================================================
@@ -211,7 +212,8 @@ export interface BlockTypeMeta {
   maxInstances?: number // Maximum number of this block type allowed
 }
 
-export const BLOCK_TYPE_META: Record<BlockType, BlockTypeMeta> = {
+// Note: Using Partial because 'map' block is temporarily disabled
+export const BLOCK_TYPE_META: Partial<Record<BlockType, BlockTypeMeta>> = {
   logo: {
     type: 'logo',
     label: 'Logo & Branding',
@@ -252,16 +254,17 @@ export const BLOCK_TYPE_META: Record<BlockType, BlockTypeMeta> = {
     minSize: { cols: 1, rows: 1 },
     maxSize: { cols: 2, rows: 2 },
   },
-  map: {
-    type: 'map',
-    label: 'Location Map',
-    description: 'Interactive Google Maps embed',
-    icon: 'map-pin',
-    category: 'content',
-    defaultScrollable: false,
-    minSize: { cols: 1, rows: 1 },
-    maxSize: { cols: 3, rows: 2 },
-  },
+  // DISABLED: Map block - re-enable when Google Maps API is configured
+  // map: {
+  //   type: 'map',
+  //   label: 'Location Map',
+  //   description: 'Interactive Google Maps embed',
+  //   icon: 'map-pin',
+  //   category: 'content',
+  //   defaultScrollable: false,
+  //   minSize: { cols: 1, rows: 1 },
+  //   maxSize: { cols: 3, rows: 2 },
+  // },
   menu: {
     type: 'menu',
     label: 'Menu Preview',
@@ -419,16 +422,17 @@ export function getDefaultBlockContent(blockType: BlockType): any {
         layout: 'vertical',
       } as ContactBlockContent
 
-    case 'map':
-      return {
-        type: 'map',
-        latitude: 27.7172,  // Default to Kathmandu
-        longitude: 85.3240,
-        zoom: 15,
-        showMarker: true,
-        mapStyle: 'standard',
-        address: '',
-      } as MapBlockContent
+    // DISABLED: Map block - re-enable when Google Maps API is configured
+    // case 'map':
+    //   return {
+    //     type: 'map',
+    //     latitude: 27.7172,  // Default to Kathmandu
+    //     longitude: 85.3240,
+    //     zoom: 15,
+    //     showMarker: true,
+    //     mapStyle: 'standard',
+    //     address: '',
+    //   } as MapBlockContent
 
     case 'menu':
       return {

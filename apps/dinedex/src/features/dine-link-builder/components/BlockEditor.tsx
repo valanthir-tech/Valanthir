@@ -6,7 +6,8 @@ import React, { useState, useCallback, useEffect } from 'react'
 import type { DineLinkBlock, BlockType, ThemeConfig, BlockContent } from '../types'
 import { BLOCK_TYPE_META, getDefaultBlockContent } from '../constants'
 import ImageUpload from './ImageUpload'
-import { geocodeAddress } from '../utils/geocoding'
+// DISABLED: Map feature
+// import { geocodeAddress } from '../utils/geocoding'
 import { toast } from '../../../lib/toast'
 
 interface BlockEditorProps {
@@ -560,49 +561,50 @@ const BlockEditorForm = ({
         </div>
       )
 
-    case 'map':
-      return (
-        <div className="space-y-4">
-          <Input label="Address" value={c.address as string || ''} onChange={(v) => update('address', v)} type="textarea" helpText="Full address for map display" />
-          
-          <div className="flex gap-4">
-            <Input label="Latitude" value={c.latitude as number || ''} onChange={(v) => update('latitude', parseFloat(v) || 0)} type="number" />
-            <Input label="Longitude" value={c.longitude as number || ''} onChange={(v) => update('longitude', parseFloat(v) || 0)} type="number" />
-          </div>
-          
-          {c.address ? (
-            <button
-              onClick={async () => {
-                try {
-                  const result = await geocodeAddress(c.address as string)
-                  if (result) {
-                    update('latitude', result.latitude)
-                    update('longitude', result.longitude)
-                    toast.success('Coordinates found!')
-                  }
-                } catch (error) {
-                  toast.error('Failed to find coordinates for this address')
-                  console.error('Geocoding error:', error)
-                }
-              }}
-              className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-            >
-              📍 Find Coordinates from Address
-            </button>
-          ) : null}
-          
-          <Select
-            label="Map Provider"
-            value={c.mapProvider as string || 'openstreetmap'}
-            options={[
-              { value: 'openstreetmap', label: 'OpenStreetMap' },
-              { value: 'google', label: 'Google Maps' },
-            ]}
-            onChange={(v) => update('mapProvider', v)}
-          />
-          <Input label="Zoom Level" value={c.zoom as number || 15} onChange={(v) => update('zoom', parseInt(v) || 15)} type="number" />
-        </div>
-      )
+    // DISABLED: Map block - re-enable when Google Maps API is configured
+    // case 'map':
+    //   return (
+    //     <div className="space-y-4">
+    //       <Input label="Address" value={c.address as string || ''} onChange={(v) => update('address', v)} type="textarea" helpText="Full address for map display" />
+    //       
+    //       <div className="flex gap-4">
+    //         <Input label="Latitude" value={c.latitude as number || ''} onChange={(v) => update('latitude', parseFloat(v) || 0)} type="number" />
+    //         <Input label="Longitude" value={c.longitude as number || ''} onChange={(v) => update('longitude', parseFloat(v) || 0)} type="number" />
+    //       </div>
+    //       
+    //       {c.address ? (
+    //         <button
+    //           onClick={async () => {
+    //             try {
+    //               const result = await geocodeAddress(c.address as string)
+    //               if (result) {
+    //                 update('latitude', result.latitude)
+    //                 update('longitude', result.longitude)
+    //                 toast.success('Coordinates found!')
+    //               }
+    //             } catch (error) {
+    //               toast.error('Failed to find coordinates for this address')
+    //               console.error('Geocoding error:', error)
+    //             }
+    //           }}
+    //           className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+    //         >
+    //           📍 Find Coordinates from Address
+    //         </button>
+    //       ) : null}
+    //       
+    //       <Select
+    //         label="Map Provider"
+    //         value={c.mapProvider as string || 'openstreetmap'}
+    //         options={[
+    //           { value: 'openstreetmap', label: 'OpenStreetMap' },
+    //           { value: 'google', label: 'Google Maps' },
+    //         ]}
+    //         onChange={(v) => update('mapProvider', v)}
+    //       />
+    //       <Input label="Zoom Level" value={c.zoom as number || 15} onChange={(v) => update('zoom', parseInt(v) || 15)} type="number" />
+    //     </div>
+    //   )
 
     case 'menu':
       return (

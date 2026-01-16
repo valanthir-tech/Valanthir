@@ -3,14 +3,14 @@
 // ============================================================================
 
 import React from 'react'
-import type { 
-  DineLinkBlock, 
+import type {
+  DineLinkBlock,
   ThemeConfig,
   LogoBlockContent,
   HeroBlockContent,
   HoursBlockContent,
   ContactBlockContent,
-  MapBlockContent,
+  // MapBlockContent, // DISABLED: Map feature
   MenuBlockContent,
   AboutBlockContent,
   GalleryBlockContent,
@@ -27,7 +27,7 @@ import {
   HeroBlock,
   HoursBlock,
   ContactBlock,
-  MapBlock,
+  // MapBlock, // DISABLED: Map feature
   MenuBlock,
   AboutBlock,
   GalleryBlock,
@@ -96,14 +96,15 @@ export default function BlockRenderer({
         />
       )
 
-    case 'map':
-      return (
-        <MapBlock
-          content={content as MapBlockContent}
-          theme={theme}
-          isEditing={isEditing}
-        />
-      )
+    // DISABLED: Map block - re-enable when Google Maps API is configured
+    // case 'map':
+    //   return (
+    //     <MapBlock
+    //       content={content as MapBlockContent}
+    //       theme={theme}
+    //       isEditing={isEditing}
+    //     />
+    //   )
 
     case 'menu':
       return (

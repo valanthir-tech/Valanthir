@@ -6,7 +6,7 @@ export { default as LogoBlock } from './LogoBlock'
 export { default as HeroBlock } from './HeroBlock'
 export { default as HoursBlock } from './HoursBlock'
 export { default as ContactBlock } from './ContactBlock'
-export { default as MapBlock } from './MapBlock'
+// export { default as MapBlock } from './MapBlock' // DISABLED: Map feature
 export { default as MenuBlock } from './MenuBlock'
 export { default as AboutBlock } from './AboutBlock'
 export { default as GalleryBlock } from './GalleryBlock'

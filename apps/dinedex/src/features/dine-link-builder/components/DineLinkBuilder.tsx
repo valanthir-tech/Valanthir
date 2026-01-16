@@ -398,7 +398,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
   const blockCategories = [
     {
       title: 'Essential',
-      types: ['logo', 'hero', 'hours', 'contact', 'map'] as BlockType[],
+      types: ['logo', 'hero', 'hours', 'contact'] as BlockType[], // 'map' disabled
     },
     {
       title: 'Content',

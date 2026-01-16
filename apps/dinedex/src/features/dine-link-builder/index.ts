@@ -45,7 +45,7 @@ export {
   HeroBlock,
   HoursBlock,
   ContactBlock,
-  MapBlock,
+  // MapBlock, // DISABLED: Map feature - re-enable when Google Maps API is configured
   MenuBlock,
   AboutBlock,
   GalleryBlock,

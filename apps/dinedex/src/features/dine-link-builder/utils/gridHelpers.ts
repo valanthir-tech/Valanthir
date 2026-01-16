@@ -107,6 +107,11 @@ export function getPositionForBlockType(
 ): GridPosition {
   const defaultPos = DEFAULT_BLOCK_POSITIONS[blockType]
 
+  // If no default position (e.g., disabled block type), find available position
+  if (!defaultPos) {
+    return findNextAvailablePosition(existingBlocks)
+  }
+
   // Check if default position is available
   const isOccupied = existingBlocks.some(block => {
     const blockCol = parseGridPosition(block.grid_column)
