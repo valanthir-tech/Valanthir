@@ -48,7 +48,7 @@ const ErrorPage = ({ message }: { message: string }) => (
       <p className="text-gray-600 mb-6">{message}</p>
       <a
         href="/"
-        className="inline-block px-6 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors"
+        className="inline-block px-6 py-3 bg-primary-500 text-white rounded-lg font-medium hover:bg-primary-600 transition-colors"
       >
         Go Home
       </a>
@@ -71,7 +71,7 @@ const NotFoundPage = () => (
       </p>
       <a
         href="/"
-        className="inline-block px-6 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors"
+        className="inline-block px-6 py-3 bg-primary-500 text-white rounded-lg font-medium hover:bg-primary-600 transition-colors"
       >
         Go Home
       </a>

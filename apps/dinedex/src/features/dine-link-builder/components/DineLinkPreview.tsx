@@ -92,8 +92,8 @@ export default function DineLinkPreview({
         <div className="flex flex-col items-center justify-center min-h-[500px] text-center p-8">
           {/* Animated Icon Container */}
           <div className="relative mb-6">
-            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-green-100 to-emerald-100 flex items-center justify-center shadow-lg">
-              <svg className="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-100 to-orange-100 flex items-center justify-center shadow-lg">
+              <svg className="w-10 h-10 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -103,7 +103,7 @@ export default function DineLinkPreview({
               </svg>
             </div>
             {/* Decorative elements */}
-            <div className="absolute -top-2 -right-2 w-4 h-4 bg-green-400 rounded-full animate-pulse" />
+            <div className="absolute -top-2 -right-2 w-4 h-4 bg-primary-400 rounded-full animate-pulse" />
             <div className="absolute -bottom-1 -left-1 w-3 h-3 bg-emerald-300 rounded-full animate-pulse" style={{ animationDelay: '0.5s' }} />
           </div>
 

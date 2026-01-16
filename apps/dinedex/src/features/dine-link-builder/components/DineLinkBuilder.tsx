@@ -120,25 +120,23 @@ const BlockTypeButton = ({
   const meta = BLOCK_TYPE_META[type]
   if (!meta) return null
 
+  const Icon = ICON_MAP[meta.icon]
+
   return (
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`flex items-center gap-3 w-full p-3 rounded-lg text-left transition-all ${disabled
-        ? 'opacity-50 cursor-not-allowed bg-gray-50'
-        : 'hover:bg-gray-100 active:bg-gray-200'
+      className={`flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-left transition-all group ${disabled
+        ? 'opacity-40 cursor-not-allowed'
+        : 'hover:bg-primary-50 active:bg-primary-100'
         }`}
     >
-      <span className="text-gray-600">
-        {(() => {
-          const Icon = ICON_MAP[meta.icon]
-          return Icon ? <Icon className="w-5 h-5" /> : null
-        })()}
+      <span className={`flex-shrink-0 ${disabled ? 'text-gray-400' : 'text-primary-500 group-hover:text-primary-600'}`}>
+        {Icon ? <Icon className="w-4 h-4" /> : null}
       </span>
-      <div className="flex-1 min-w-0">
-        <div className="font-medium text-gray-900 text-sm">{meta.label}</div>
-        <div className="text-xs text-gray-500 truncate">{meta.description}</div>
-      </div>
+      <span className={`font-medium text-sm truncate ${disabled ? 'text-gray-400' : 'text-gray-700 group-hover:text-gray-900'}`}>
+        {meta.label}
+      </span>
     </button>
   )
 }
@@ -147,7 +145,7 @@ const BlockTypeButton = ({
 const SidebarSection = ({
   title,
   children,
-  defaultOpen = true,
+  defaultOpen = false,
 }: {
   title: string
   children: React.ReactNode
@@ -156,14 +154,14 @@ const SidebarSection = ({
   const [isOpen, setIsOpen] = useState(defaultOpen)
 
   return (
-    <div className="border-b border-gray-200">
+    <div className="border-b border-gray-100">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center justify-between w-full px-4 py-3 text-left"
+        className="flex items-center justify-between w-full px-3 py-2.5 text-left hover:bg-gray-50 transition-colors"
       >
-        <span className="font-medium text-gray-700">{title}</span>
+        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{title}</span>
         <svg
-          className={`w-4 h-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -171,7 +169,7 @@ const SidebarSection = ({
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </button>
-      {isOpen && <div className="px-4 pb-4">{children}</div>}
+      {isOpen && <div className="px-2 pb-3">{children}</div>}
     </div>
   )
 }
@@ -191,19 +189,18 @@ const PreviewModeSelector = ({
   ] as const
 
   return (
-    <div className="flex items-center bg-gray-100 rounded-lg p-1">
+    <div className="flex items-center bg-gray-100 rounded-full p-0.5">
       {modes.map((m) => (
         <button
           key={m.id}
           onClick={() => onChange(m.id)}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm transition-colors ${mode === m.id
-            ? 'bg-white text-gray-900 shadow-sm'
-            : 'text-gray-500 hover:text-gray-700'
+          className={`flex items-center justify-center w-8 h-8 rounded-full text-sm transition-all ${mode === m.id
+            ? 'bg-white text-primary-600 shadow-sm'
+            : 'text-gray-400 hover:text-gray-600'
             }`}
           title={m.label}
         >
           {m.icon}
-          <span className="hidden md:inline">{m.label}</span>
         </button>
       ))}
     </div>
@@ -418,8 +415,8 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-50">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-green-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-gray-600">Loading website builder...</p>
+          <div className="w-10 h-10 border-3 border-primary-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-gray-500 text-sm">Loading website builder...</p>
         </div>
       </div>
     )
@@ -438,7 +435,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
           <p className="text-gray-600 mb-4">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+            className="px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 text-sm font-medium"
           >
             Retry
           </button>
@@ -475,37 +472,37 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
   }
 
   return (
-    <div className="flex h-screen bg-gray-100 overflow-hidden">
+    <div className="flex h-screen bg-gray-50 overflow-hidden">
       {/* Sidebar */}
-      <aside className="w-80 bg-white border-r border-gray-200 flex flex-col flex-shrink-0">
+      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col flex-shrink-0 shadow-sm">
         {/* Sidebar Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b">
+        <div className="flex items-center gap-3 px-3 py-2.5 border-b border-gray-100">
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
+            className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            title="Go back"
           >
             <ChevronLeftIcon />
-            <span>Back</span>
           </button>
-          <h1 className="font-semibold text-gray-900">Website Builder</h1>
+          <h1 className="font-semibold text-gray-900 text-sm">Website Builder</h1>
         </div>
 
         {/* Sidebar Tabs */}
-        <div className="flex border-b">
+        <div className="flex border-b border-gray-100">
           <button
             onClick={() => setSidebarTab('blocks')}
-            className={`flex-1 px-4 py-2 text-sm font-medium transition-colors ${sidebarTab === 'blocks'
-              ? 'text-green-600 border-b-2 border-green-600'
-              : 'text-gray-500 hover:text-gray-700'
+            className={`flex-1 px-3 py-2 text-xs font-semibold uppercase tracking-wide transition-colors ${sidebarTab === 'blocks'
+              ? 'text-primary-600 border-b-2 border-primary-500 bg-primary-50/50'
+              : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
               }`}
           >
             Blocks
           </button>
           <button
             onClick={() => setSidebarTab('settings')}
-            className={`flex-1 px-4 py-2 text-sm font-medium transition-colors ${sidebarTab === 'settings'
-              ? 'text-green-600 border-b-2 border-green-600'
-              : 'text-gray-500 hover:text-gray-700'
+            className={`flex-1 px-3 py-2 text-xs font-semibold uppercase tracking-wide transition-colors ${sidebarTab === 'settings'
+              ? 'text-primary-600 border-b-2 border-primary-500 bg-primary-50/50'
+              : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
               }`}
           >
             Settings
@@ -513,12 +510,12 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
         </div>
 
         {/* Sidebar Content */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto scrollbar-thin">
           {sidebarTab === 'blocks' && (
             <>
-              {blockCategories.map((category) => (
-                <SidebarSection key={category.title} title={category.title}>
-                  <div className="space-y-1">
+              {blockCategories.map((category, index) => (
+                <SidebarSection key={category.title} title={category.title} defaultOpen={index === 0}>
+                  <div className="space-y-0.5">
                     {category.types.map((type) => (
                       <BlockTypeButton
                         key={type}
@@ -546,7 +543,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
                       type="text"
                       value={website?.restaurant_name || ''}
                       onChange={(e) => updateWebsite({ restaurant_name: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
                       placeholder="Your Restaurant Name"
                     />
                   </div>
@@ -560,7 +557,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
                         type="text"
                         value={website?.slug || ''}
                         onChange={(e) => updateWebsite({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })}
-                        className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                        className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
                         placeholder="your-restaurant"
                       />
                     </div>
@@ -579,7 +576,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
                       type="text"
                       value={website?.seo_title || ''}
                       onChange={(e) => updateWebsite({ seo_title: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
                       placeholder="Restaurant Name | Location"
                     />
                   </div>
@@ -591,7 +588,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
                       value={website?.seo_description || ''}
                       onChange={(e) => updateWebsite({ seo_description: e.target.value })}
                       rows={3}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 resize-none"
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
                       placeholder="Brief description for search engines..."
                     />
                   </div>
@@ -603,7 +600,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
                       type="url"
                       value={website?.favicon_url || ''}
                       onChange={(e) => updateWebsite({ favicon_url: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
                       placeholder="https://example.com/favicon.ico"
                     />
                   </div>
@@ -611,37 +608,37 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
               </SidebarSection>
 
               {/* Theme Button */}
-              <SidebarSection title="Appearance">
+              <SidebarSection title="Appearance" defaultOpen={true}>
                 <button
                   onClick={() => setShowThemeCustomizer(true)}
-                  className="flex items-center gap-3 w-full p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition-colors"
+                  className="flex items-center gap-2.5 w-full p-2.5 rounded-lg border border-gray-200 hover:border-primary-300 hover:bg-primary-50 transition-colors"
                 >
-                  <Palette className="w-5 h-5 text-gray-600" />
+                  <Palette className="w-4 h-4 text-primary-500" />
                   <div className="flex-1 text-left">
-                    <div className="font-medium text-gray-900">Customize Theme</div>
-                    <div className="text-xs text-gray-500">Colors, fonts, layout</div>
+                    <div className="font-medium text-gray-900 text-sm">Customize Theme</div>
                   </div>
                   <div className="flex gap-1">
-                    <div className="w-4 h-4 rounded-full" style={{ backgroundColor: theme.primaryColor }} />
-                    <div className="w-4 h-4 rounded-full" style={{ backgroundColor: theme.secondaryColor }} />
+                    <div className="w-3.5 h-3.5 rounded-full border border-gray-200" style={{ backgroundColor: theme.primaryColor }} />
+                    <div className="w-3.5 h-3.5 rounded-full border border-gray-200" style={{ backgroundColor: theme.secondaryColor }} />
                   </div>
                 </button>
               </SidebarSection>
 
               {/* Branding */}
               <SidebarSection title="Branding">
-                <label className="flex items-center justify-between">
-                  <span className="text-sm text-gray-700">Show "Powered by DineDex"</span>
+                <label className="flex items-center justify-between p-2">
+                  <span className="text-xs text-gray-600">Show "Powered by DineDex"</span>
                   <button
                     role="switch"
                     aria-checked={website?.show_branding}
                     onClick={() => updateWebsite({ show_branding: !website?.show_branding })}
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${website?.show_branding ? 'bg-green-600' : 'bg-gray-200'
+                    className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${website?.show_branding ? 'bg-primary-500' : 'bg-gray-200'
                       }`}
                   >
                     <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${website?.show_branding ? 'translate-x-6' : 'translate-x-1'
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform shadow-sm ${website?.show_branding ? 'translate-x-4.5' : 'translate-x-0.5'
                         }`}
+                      style={{ transform: website?.show_branding ? 'translateX(18px)' : 'translateX(2px)' }}
                     />
                   </button>
                 </label>
@@ -652,15 +649,15 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
 
         {/* Sidebar Footer - Save/Discard */}
         {hasUnsavedChanges && (
-          <div className="p-4 border-t bg-yellow-50">
-            <p className="text-sm text-yellow-800 mb-3 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-yellow-500" />
+          <div className="p-3 border-t bg-amber-50/80">
+            <p className="text-xs text-amber-700 mb-2 flex items-center gap-1.5 font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
               Unsaved changes
             </p>
             <div className="flex gap-2">
               <button
                 onClick={discardChanges}
-                className="flex-1 px-3 py-2 text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 text-sm flex items-center justify-center gap-1"
+                className="flex-1 px-2.5 py-1.5 text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 text-xs font-medium flex items-center justify-center gap-1"
               >
                 <UndoIcon />
                 Discard
@@ -668,10 +665,10 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
               <button
                 onClick={handleSave}
                 disabled={isSaving}
-                className="flex-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm flex items-center justify-center gap-1 disabled:opacity-50"
+                className="flex-1 px-2.5 py-1.5 bg-primary-500 text-white rounded-lg hover:bg-primary-600 text-xs font-medium flex items-center justify-center gap-1 disabled:opacity-50 shadow-sm"
               >
                 {isSaving ? (
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <SaveIcon />
                 )}
@@ -684,47 +681,42 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
 
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col overflow-hidden">
-        {/* Top Toolbar */}
-        <header className="flex items-center justify-between px-4 py-2.5 bg-white/95 backdrop-blur-sm border-b border-gray-200/80 shadow-sm">
+        {/* Top Toolbar - Simplified */}
+        <header className="flex items-center justify-between px-4 py-2 bg-white border-b border-gray-200">
           {/* Preview Mode Selector */}
           <PreviewModeSelector mode={previewMode} onChange={setPreviewMode} />
 
-          {/* Center - Website URL */}
+          {/* Center - Website URL (simplified) */}
           {previewUrl && (
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-gray-50 to-gray-100 border border-gray-200 rounded-full shadow-sm">
-              <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-              <span className="text-sm text-gray-600 font-medium hidden md:inline">{previewUrl}</span>
-              <span className="text-sm text-gray-600 font-medium md:hidden">Preview URL</span>
-              <a
-                href={previewUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1 px-2 py-0.5 bg-white border border-gray-200 rounded-full text-green-600 hover:text-green-700 hover:bg-green-50 transition-colors text-xs font-medium"
-              >
-                <EyeIcon />
-                <span className="hidden sm:inline">View</span>
-              </a>
-            </div>
+            <a
+              href={previewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden sm:flex items-center gap-2 px-3 py-1 text-xs text-gray-500 hover:text-primary-600 transition-colors"
+            >
+              <span className="truncate max-w-[200px]">{previewUrl}</span>
+              <EyeIcon />
+            </a>
           )}
 
           {/* Right - Publish Button */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             {website?.is_published && (
-              <span className="flex items-center gap-1.5 text-sm text-green-600 font-medium bg-green-50 px-3 py-1 rounded-full">
-                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+              <span className="flex items-center gap-1.5 text-xs text-primary-600 font-medium bg-primary-50 px-2.5 py-1 rounded-full">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary-500 animate-pulse" />
                 Live
               </span>
             )}
             <button
               onClick={handlePublishToggle}
               disabled={isPublishing || hasUnsavedChanges}
-              className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 flex items-center gap-2 shadow-sm ${website?.is_published
-                ? 'bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 hover:from-gray-200 hover:to-gray-300 border border-gray-300'
-                : 'bg-gradient-to-r from-green-600 to-emerald-600 text-white hover:from-green-700 hover:to-emerald-700 shadow-green-200'
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${website?.is_published
+                ? 'bg-gray-100 text-gray-600 hover:bg-gray-200 border border-gray-200'
+                : 'bg-primary-500 text-white hover:bg-primary-600 shadow-sm'
                 } disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               {isPublishing ? (
-                <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
               ) : (
                 <GlobeIcon />
               )}
@@ -736,7 +728,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
         {/* Preview Area */}
         <div className="flex-1 flex flex-col overflow-hidden bg-gradient-to-br from-slate-100 via-gray-100 to-slate-200" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #d1d5db 1px, transparent 0)', backgroundSize: '24px 24px' }}>
           {/* Preview Container */}
-          <div className="flex-1 overflow-auto p-3 md:p-4 lg:p-6">
+          <div className="flex-1 overflow-auto p-4 md:p-6">
             <div
               className={`mx-auto h-full transition-all duration-500 ease-out ${previewMode === 'tablet' ? 'max-w-[768px]' : previewMode === 'mobile' ? 'max-w-[375px]' : 'w-full'
                 }`}
@@ -763,13 +755,6 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
                     <span className="text-xs text-gray-500 truncate flex-1 font-medium">
                       {previewUrl || 'dinedex.com/r/your-restaurant'}
                     </span>
-                    <div className="flex items-center gap-1">
-                      <button className="p-1 hover:bg-gray-100 rounded transition-colors" title="Refresh">
-                        <svg className="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
-                      </button>
-                    </div>
                   </div>
 
                   {/* Device Indicator */}

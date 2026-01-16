@@ -25,7 +25,7 @@ const UploadIcon = () => (
 )
 
 const LoadingSpinner = () => (
-  <div className="w-5 h-5 border-2 border-green-600 border-t-transparent rounded-full animate-spin" />
+  <div className="w-5 h-5 border-2 border-primary-500 border-t-transparent rounded-full animate-spin" />
 )
 
 export default function ImageUpload({
@@ -124,7 +124,7 @@ export default function ImageUpload({
         {/* Preview */}
         {showPreview && value && (
           <div className="relative group">
-            <div 
+            <div
               className="relative rounded-lg overflow-hidden bg-gray-100 border border-gray-200"
               style={aspectRatio ? { aspectRatio } : {}}
             >
@@ -164,7 +164,7 @@ export default function ImageUpload({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={isUploading}
-            className="w-full flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-gray-300 rounded-lg hover:border-green-500 hover:bg-green-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-gray-300 rounded-lg hover:border-primary-500 hover:bg-primary-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isUploading ? (
               <>
@@ -206,7 +206,7 @@ export default function ImageUpload({
               value={value}
               onChange={(e) => onChange(e.target.value)}
               placeholder="Or paste image URL"
-              className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
             <button
               type="button"

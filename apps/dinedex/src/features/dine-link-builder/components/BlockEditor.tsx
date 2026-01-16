@@ -48,7 +48,7 @@ const Input = ({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         rows={4}
-        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 resize-none"
+        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
       />
     ) : (
       <input
@@ -56,7 +56,7 @@ const Input = ({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
       />
     )}
     {helpText && <p className="text-xs text-gray-500">{helpText}</p>}
@@ -80,7 +80,7 @@ const Toggle = ({
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${checked ? 'bg-green-600' : 'bg-gray-200'
+      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${checked ? 'bg-primary-500' : 'bg-gray-200'
         }`}
     >
       <span
@@ -108,7 +108,7 @@ const Select = ({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
     >
       {options.map((opt) => (
         <option key={opt.value} value={opt.value}>
@@ -185,7 +185,7 @@ const HoursEditor = ({
                       [day]: { ...dayHours, closed: e.target.checked },
                     })
                   }
-                  className="rounded border-gray-300 text-green-600 focus:ring-green-500"
+                  className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
                 />
                 <span className="text-xs text-gray-500">Closed</span>
               </label>
@@ -231,7 +231,7 @@ const SocialLinksEditor = ({
               })
             }
             placeholder={platform.placeholder}
-            className="flex-1 px-2 py-1.5 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+            className="flex-1 px-2 py-1.5 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
           />
         </div>
       ))}
@@ -268,7 +268,7 @@ const GalleryEditor = ({
         <button
           type="button"
           onClick={addImage}
-          className="text-sm text-green-600 hover:text-green-700"
+          className="text-sm text-primary-500 hover:text-primary-600"
         >
           + Add Image
         </button>
@@ -291,14 +291,14 @@ const GalleryEditor = ({
               value={img.url}
               onChange={(e) => updateImage(i, { url: e.target.value })}
               placeholder="Image URL"
-              className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
             <input
               type="text"
               value={img.caption || ''}
               onChange={(e) => updateImage(i, { caption: e.target.value })}
               placeholder="Caption (optional)"
-              className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
           </div>
         ))}
@@ -336,7 +336,7 @@ const TestimonialsEditor = ({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <label className="block text-sm font-medium text-gray-700">Testimonials</label>
-        <button type="button" onClick={addTestimonial} className="text-sm text-green-600 hover:text-green-700">
+        <button type="button" onClick={addTestimonial} className="text-sm text-primary-500 hover:text-primary-600">
           + Add Testimonial
         </button>
       </div>
@@ -412,7 +412,7 @@ const SpecialsEditor = ({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <label className="block text-sm font-medium text-gray-700">Special Items</label>
-        <button type="button" onClick={addSpecial} className="text-sm text-green-600 hover:text-green-700">
+        <button type="button" onClick={addSpecial} className="text-sm text-primary-500 hover:text-primary-600">
           + Add Special
         </button>
       </div>
@@ -951,7 +951,7 @@ export default function BlockEditor({
             <>
               <button
                 onClick={handleSave}
-                className="w-full px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors"
+                className="w-full px-4 py-2 bg-primary-500 text-white rounded-lg font-medium hover:bg-primary-600 transition-colors"
               >
                 Save Changes
               </button>

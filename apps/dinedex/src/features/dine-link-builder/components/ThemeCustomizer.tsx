@@ -41,7 +41,7 @@ const ColorInput = ({
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-24 px-2 py-1 text-xs border border-gray-200 rounded focus:outline-none focus:ring-2 focus:ring-green-500"
+        className="w-24 px-2 py-1 text-xs border border-gray-200 rounded focus:outline-none focus:ring-2 focus:ring-primary-500"
         placeholder="#000000"
       />
     </div>
@@ -79,7 +79,7 @@ const FontSelect = ({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-40 px-2 py-1.5 text-sm border border-gray-200 rounded focus:outline-none focus:ring-2 focus:ring-green-500"
+        className="w-40 px-2 py-1.5 text-sm border border-gray-200 rounded focus:outline-none focus:ring-2 focus:ring-primary-500"
         style={{ fontFamily: value }}
       >
         {fonts.map((font) => (
@@ -124,7 +124,7 @@ const Slider = ({
       step={step}
       value={value}
       onChange={(e) => onChange(Number(e.target.value))}
-      className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-green-600"
+      className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-500"
     />
   </div>
 )
@@ -146,7 +146,7 @@ const Select = ({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-32 px-2 py-1.5 text-sm border border-gray-200 rounded focus:outline-none focus:ring-2 focus:ring-green-500"
+      className="w-32 px-2 py-1.5 text-sm border border-gray-200 rounded focus:outline-none focus:ring-2 focus:ring-primary-500"
     >
       {options.map((opt) => (
         <option key={opt.value} value={opt.value}>
@@ -207,11 +207,10 @@ export default function ThemeCustomizer({
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`flex-1 px-2 py-2 text-sm font-medium capitalize transition-colors ${
-              activeTab === tab
-                ? 'text-green-600 border-b-2 border-green-600'
+            className={`flex-1 px-2 py-2 text-sm font-medium capitalize transition-colors ${activeTab === tab
+                ? 'text-primary-600 border-b-2 border-primary-500'
                 : 'text-gray-500 hover:text-gray-700'
-            }`}
+              }`}
           >
             {tab}
           </button>
@@ -231,12 +230,11 @@ export default function ThemeCustomizer({
                 <button
                   key={presetId}
                   onClick={() => applyPreset(presetId)}
-                  className={`p-3 rounded-lg border-2 transition-all text-left ${
-                    theme.primaryColor === presetTheme.primaryColor &&
-                    theme.backgroundColor === presetTheme.backgroundColor
-                      ? 'border-green-600 ring-2 ring-green-100'
+                  className={`p-3 rounded-lg border-2 transition-all text-left ${theme.primaryColor === presetTheme.primaryColor &&
+                      theme.backgroundColor === presetTheme.backgroundColor
+                      ? 'border-primary-500 ring-2 ring-primary-100'
                       : 'border-gray-200 hover:border-gray-300'
-                  }`}
+                    }`}
                 >
                   {/* Color Preview */}
                   <div className="flex gap-1 mb-2">
@@ -432,7 +430,7 @@ export default function ThemeCustomizer({
       <div className="p-4 border-t bg-gray-50">
         <button
           onClick={onClose}
-          className="w-full px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors"
+          className="w-full px-4 py-2 bg-primary-500 text-white rounded-lg font-medium hover:bg-primary-600 transition-colors"
         >
           Done
         </button>

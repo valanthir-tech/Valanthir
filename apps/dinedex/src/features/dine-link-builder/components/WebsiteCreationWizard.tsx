@@ -15,7 +15,7 @@ interface WebsiteCreationWizardProps {
 }
 
 const SparklesIcon = () => (
-  <svg className="w-16 h-16 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+  <svg className="w-16 h-16 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
   </svg>
 )
@@ -82,7 +82,7 @@ export default function WebsiteCreationWizard({
 
     setIsCreating(true)
     setStep('creating')
-    
+
     try {
       await onComplete(slug)
     } catch (error) {
@@ -95,7 +95,7 @@ export default function WebsiteCreationWizard({
 
   if (step === 'welcome') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-primary-50 to-orange-50 flex items-center justify-center p-4">
         <div className="max-w-2xl w-full">
           <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12">
             {/* Icon */}
@@ -121,8 +121,8 @@ export default function WebsiteCreationWizard({
                 'SEO optimized',
                 'Social media links',
               ].map((feature, i) => (
-                <div key={i} className="flex items-center gap-3 p-3 rounded-lg bg-green-50">
-                  <div className="flex-shrink-0 w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center">
+                <div key={i} className="flex items-center gap-3 p-3 rounded-lg bg-primary-50">
+                  <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary-500 text-white flex items-center justify-center">
                     <CheckIcon />
                   </div>
                   <span className="text-gray-700">{feature}</span>
@@ -134,7 +134,7 @@ export default function WebsiteCreationWizard({
             <div className="flex flex-col sm:flex-row gap-3">
               <button
                 onClick={() => setStep('slug')}
-                className="flex-1 px-6 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors shadow-lg shadow-green-500/30"
+                className="flex-1 px-6 py-3 bg-primary-500 text-white rounded-lg font-medium hover:bg-primary-600 transition-colors shadow-lg shadow-primary-500/30"
               >
                 Get Started
               </button>
@@ -155,7 +155,7 @@ export default function WebsiteCreationWizard({
 
   if (step === 'slug') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-primary-50 to-orange-50 flex items-center justify-center p-4">
         <div className="max-w-md w-full">
           <div className="bg-white rounded-2xl shadow-xl p-8">
             {/* Back button */}
@@ -179,7 +179,7 @@ export default function WebsiteCreationWizard({
             {/* Preview */}
             <div className="bg-gray-50 rounded-lg p-4 mb-6">
               <p className="text-sm text-gray-500 mb-2">Your website will be at:</p>
-              <div className="flex items-center gap-2 text-green-600 font-mono text-lg">
+              <div className="flex items-center gap-2 text-primary-600 font-mono text-lg">
                 <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
                 </svg>
@@ -200,11 +200,10 @@ export default function WebsiteCreationWizard({
                 onChange={(e) => handleSlugChange(e.target.value)}
                 onBlur={() => validateSlug(slug)}
                 placeholder="my-restaurant"
-                className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 transition-colors ${
-                  slugError
+                className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 transition-colors ${slugError
                     ? 'border-red-300 focus:ring-red-500'
-                    : 'border-gray-300 focus:ring-green-500'
-                }`}
+                    : 'border-gray-300 focus:ring-primary-500'
+                  }`}
               />
               {slugError && (
                 <p className="mt-2 text-sm text-red-600">{slugError}</p>
@@ -218,7 +217,7 @@ export default function WebsiteCreationWizard({
             <button
               onClick={handleCreate}
               disabled={!slug || !!slugError}
-              className="w-full px-6 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-green-500/30"
+              className="w-full px-6 py-3 bg-primary-500 text-white rounded-lg font-medium hover:bg-primary-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary-500/30"
             >
               Create Website
             </button>
@@ -230,9 +229,9 @@ export default function WebsiteCreationWizard({
 
   // Creating state
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-primary-50 to-orange-50 flex items-center justify-center p-4">
       <div className="text-center">
-        <div className="w-16 h-16 border-4 border-green-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <div className="w-16 h-16 border-4 border-primary-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
         <h2 className="text-xl font-semibold text-gray-900 mb-2">Creating Your Website</h2>
         <p className="text-gray-600">Setting up starter blocks...</p>
       </div>
