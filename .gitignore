@@ -8,6 +8,13 @@ node_modules/
 /coverage
 *.test.js.snap
 
+# Agent files
+/agent/
+/.agent
+/.cursor
+/.cursor edits
+/.Agent Reports
+
 # Production builds
 /dist
 /build
