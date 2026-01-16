@@ -1,4 +1,7 @@
 {
+  "buildCommand": "cd ../.. && pnpm install && pnpm build:dinedex",
+  "installCommand": "echo 'Skipping install, handled in buildCommand'",
+  "framework": "vite",
   "rewrites": [
     {
       "source": "/(.*)",
