@@ -77,7 +77,6 @@ export function useInventory({ restaurantId }: UseInventoryOptions) {
       // If RLS blocks the query for staff, return empty array gracefully
       if (fetchError) {
         if (currentStaff && !user && (fetchError.code === 'PGRST301' || fetchError.message.includes('permission'))) {
-          console.warn('[useInventory] Inventory query blocked by RLS for staff, returning empty array')
           setItems([])
           return []
         }

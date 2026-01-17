@@ -42,25 +42,28 @@ const TabGroup = ({
 
   return (
     <div className={`-mx-4 px-4 overflow-x-auto scrollbar-hide ${className}`}>
-      <div className="flex items-center gap-2 py-4">
+      <div className="flex items-center gap-2 py-3 sm:py-4" style={{ scrollSnapType: 'x mandatory' }}>
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => handleTabChange(tab.id)}
+            style={{ scrollSnapAlign: 'start' }}
             className={`
-              px-5 md:px-6 py-2.5 md:py-3 rounded-full font-semibold text-xs md:text-sm 
-              transition-all duration-200 whitespace-nowrap flex items-center gap-2
+              px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 rounded-full font-semibold text-xs sm:text-sm 
+              transition-all duration-200 whitespace-nowrap flex items-center gap-1.5 sm:gap-2
               active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500
+              touch-manipulation min-h-[40px] sm:min-h-[44px]
+              flex-shrink-0
               ${activeTab === tab.id ? colors.active : colors.inactive}
             `}
           >
             {tab.icon && (
               <span className="w-4 h-4">{tab.icon}</span>
             )}
-            {tab.label}
+            <span>{tab.label}</span>
             {tab.badge !== undefined && tab.badge !== null && tab.badge !== 0 && (
               <span className={`
-                px-1.5 py-0.5 rounded-full text-xs font-bold
+                px-1.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold min-w-[18px] text-center
                 ${activeTab === tab.id 
                   ? 'bg-white/20 text-white' 
                   : 'bg-orange-100 text-orange-700'}

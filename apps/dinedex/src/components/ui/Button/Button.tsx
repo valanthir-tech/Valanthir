@@ -67,9 +67,9 @@ const Button = ({
   }
 
   const sizes = {
-    sm: 'px-3 py-1.5 text-xs min-h-[32px] gap-1.5',
-    md: 'px-4 py-2 text-sm min-h-[40px] gap-2',
-    lg: 'px-6 py-3 text-base min-h-[48px] gap-2'
+    sm: 'px-3 py-1.5 text-xs min-h-[36px] min-w-[36px] gap-1.5',
+    md: 'px-4 py-2.5 text-sm min-h-[44px] min-w-[44px] gap-2',
+    lg: 'px-6 py-3 text-base min-h-[48px] min-w-[48px] gap-2.5'
   }
 
   const roundedStyles = {

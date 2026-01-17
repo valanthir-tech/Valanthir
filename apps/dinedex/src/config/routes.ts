@@ -37,7 +37,7 @@ export const ROUTES = {
   servicesTakeaway: route('/services/takeaway'),
   servicesDelivery: route('/services/delivery'),
   servicesReservation: route('/services/reservation'),
-  servicesLink: route('/services/restro-link'),
+  servicesLink: route('/services/dinelink'),
   servicesTablesSpaces: route('/services/tables-spaces'),
   
   // Tables

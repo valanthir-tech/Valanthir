@@ -339,10 +339,7 @@ export function useDeliveryTracking({
         .eq('status', 'ready')
 
       if (readyOrdersError) {
-        // Don't throw - just log and continue with tracking orders
-        if (import.meta.env.DEV) {
-          console.warn('Error fetching ready orders without tracking:', readyOrdersError)
-        }
+        // Don't throw - just continue with tracking orders
       } else if (allReadyOrders && allReadyOrders.length > 0) {
         // Filter out orders that already have tracking records
         readyOrdersWithoutTracking = allReadyOrders.filter(order =>

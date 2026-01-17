@@ -101,9 +101,6 @@ export function useMenu({ restaurantId, autoFetch = true }: UseMenuOptions) {
 
       // If staff is logged in without user session, use RPC function
       if (currentStaff?.id && !user) {
-        if (import.meta.env.DEV) {
-          console.log('[useMenu] Fetching items via RPC for staff:', currentStaff.id)
-        }
         const { data: rpcData, error: rpcError } = await supabase
           .rpc('get_staff_menu_items', { p_staff_id: currentStaff.id })
 
@@ -114,9 +111,6 @@ export function useMenu({ restaurantId, autoFetch = true }: UseMenuOptions) {
 
         // RPC returns array directly
         itemsData = Array.isArray(rpcData) ? rpcData : []
-        if (import.meta.env.DEV) {
-          console.log('[useMenu] Items fetched via RPC:', itemsData.length)
-        }
 
         // Filter by category if needed
         if (categoryId && itemsData.length > 0) {

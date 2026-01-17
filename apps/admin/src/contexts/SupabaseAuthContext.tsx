@@ -248,8 +248,8 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
                   setProfile(userProfile)
                 }
               })
-              .catch((profileError) => {
-                console.warn('Profile creation failed (non-blocking):', profileError)
+              .catch(() => {
+                // Profile creation failed - non-blocking
               })
 
             // Fetch restaurants and wait for completion
@@ -289,8 +289,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
                 setProfile(userProfile)
               }
             })
-            .catch((profileError) => {
-              console.warn('Profile creation failed (non-blocking):', profileError)
+            .catch(() => {
               // Profile creation failed, but don't block login
               // Profile can be created later or retried
             })
@@ -434,7 +433,6 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
   useEffect(() => {
     const timeout = setTimeout(() => {
       if (isLoading) {
-        console.warn('Auth loading timeout - forcing loading state to false')
         setIsLoading(false)
         setRestaurantsLoaded(true) // Also mark restaurants as loaded to prevent re-trigger
       }

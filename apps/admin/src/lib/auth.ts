@@ -170,8 +170,8 @@ export const ensureUserProfile = async (user: User): Promise<UserProfile | null>
     if (rpcResult && typeof rpcResult === 'object') {
       return rpcResult as UserProfile
     }
-  } catch (rpcError) {
-    console.warn('RPC profile creation failed, trying direct insert:', rpcError)
+  } catch {
+    // RPC profile creation failed - try direct insert
   }
   
   // Fallback: Direct insert (if RLS allows)
@@ -271,12 +271,8 @@ export const sendOTP = async (
       return { success: false, error: data.error || 'Failed to send OTP' }
     }
 
-    // Log OTP to browser console in development
-    if (data.otp_code && (import.meta.env.DEV || import.meta.env.VITE_DEBUG === 'true')) {
-      console.log('🔐 Development OTP:', data.otp_code)
-      console.log('📧 Email:', email)
-      console.log('⚠️  This OTP is only visible in development mode')
-    }
+    // In development, OTP might be returned for testing
+    // Note: OTP code is returned via API response, not logged to console
 
     return { 
       success: true, 

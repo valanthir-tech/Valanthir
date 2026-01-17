@@ -28,37 +28,37 @@ export default defineConfig({
     sourcemap: false, // Disable for production (faster builds, smaller files)
     minify: 'esbuild',
     target: 'es2020',
-    chunkSizeWarningLimit: 600,
+    chunkSizeWarningLimit: 1000,
+    // Reduce memory usage during build
+    reportCompressedSize: false,
     rollupOptions: {
       output: {
-        // Manual chunks for better caching
-        manualChunks(id) {
-          if (id.includes('node_modules')) {
-            // React core - rarely changes
-            if (id.includes('react-dom') || id.includes('react-router') || id.includes('scheduler')) {
-              return 'vendor-react'
-            }
-            // Supabase - separate chunk
-            if (id.includes('@supabase')) {
-              return 'vendor-supabase'
-            }
-            // Charts - lazy load these
-            if (id.includes('recharts') || id.includes('apexcharts') || id.includes('d3')) {
-              return 'vendor-charts'
-            }
-            // Radix UI components
-            if (id.includes('@radix-ui')) {
-              return 'vendor-radix'
-            }
-            // React Query
-            if (id.includes('@tanstack')) {
-              return 'vendor-query'
-            }
-            // Framer Motion - animations
-            if (id.includes('framer-motion')) {
-              return 'vendor-motion'
-            }
-          }
+        // Manual chunks for better caching and smaller main bundle
+        manualChunks: {
+          // React core
+          'vendor-react': ['react', 'react-dom', 'react-router-dom', 'scheduler'],
+          // Supabase
+          'vendor-supabase': ['@supabase/supabase-js'],
+          // Charts - heavy libraries
+          'vendor-charts': ['recharts', 'apexcharts', 'react-apexcharts'],
+          // Radix UI components
+          'vendor-radix': [
+            '@radix-ui/react-dialog',
+            '@radix-ui/react-dropdown-menu',
+            '@radix-ui/react-popover',
+            '@radix-ui/react-select',
+            '@radix-ui/react-tabs',
+            '@radix-ui/react-toast',
+            '@radix-ui/react-tooltip',
+          ],
+          // React Query
+          'vendor-query': ['@tanstack/react-query', '@tanstack/react-table'],
+          // Framer Motion - animations
+          'vendor-motion': ['framer-motion'],
+          // Forms
+          'vendor-forms': ['react-hook-form', '@hookform/resolvers', 'zod'],
+          // Utilities
+          'vendor-utils': ['date-fns', 'clsx', 'tailwind-merge', 'class-variance-authority'],
         },
       },
     },

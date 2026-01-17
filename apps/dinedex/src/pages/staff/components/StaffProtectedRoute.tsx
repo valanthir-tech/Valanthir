@@ -46,19 +46,9 @@ export default function StaffProtectedRoute({
 
   const hasStaffCredentials = !!(staffToken && restaurantId)
 
-  // Debug logging
-  console.log('[StaffProtectedRoute] Check:', {
-    contextLoading,
-    hasStaffCredentials,
-    hasCurrentStaff: !!currentStaff,
-    hasUser: !!user,
-    willShowLoading: contextLoading || (hasStaffCredentials && !currentStaff && !user)
-  })
-
   // Loading state - wait for auth context AND staff data to load if we have credentials
   // This is critical to prevent premature redirects
   if (contextLoading || (hasStaffCredentials && !currentStaff && !user)) {
-    console.log('[StaffProtectedRoute] Showing loading state')
     return (
       <Loader fullScreen text="Loading..." />
     )
@@ -70,7 +60,6 @@ export default function StaffProtectedRoute({
     try {
       const expiresAt = new Date(sessionExpires)
       if (Date.now() >= expiresAt.getTime()) {
-        console.log('[StaffProtectedRoute] Session expired, redirecting to login')
         // Session expired - clear credentials and redirect
         localStorage.removeItem('staff_token')
         localStorage.removeItem('staff_restaurant_id')
@@ -81,15 +70,13 @@ export default function StaffProtectedRoute({
         sessionStorage.removeItem('staff_data')
         return <Navigate to="/staff-login" replace />
       }
-    } catch (err) {
+    } catch {
       // Invalid expiry format - don't logout, let server-side validation handle it
-      console.warn('Invalid session expiry format:', err)
     }
   }
 
   // Not authenticated (no user session AND no JWT token AND no currentStaff)
   if (!user && !staffToken && !currentStaff) {
-    console.log('[StaffProtectedRoute] REDIRECTING TO LOGIN - no auth!')
     return <Navigate to="/staff-login" replace />
   }
 

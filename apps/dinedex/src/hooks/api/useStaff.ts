@@ -35,7 +35,6 @@ export function useStaff({ restaurantId }: UseStaffOptions) {
 
   const fetchStaff = useCallback(async () => {
     if (!restaurantId) {
-      console.warn('fetchStaff: No restaurantId provided')
       setStaff([])
       return []
     }

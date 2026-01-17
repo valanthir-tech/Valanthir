@@ -151,8 +151,8 @@ const Dashboard = () => {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50 overflow-x-hidden">
-      <div className="p-4 md:p-6 lg:p-8 max-w-full">
+    <div className="min-h-screen bg-gray-50 overflow-x-hidden pb-safe-nav">
+      <div className="p-3 sm:p-4 md:p-6 lg:p-8 max-w-full">
         {/* Header */}
         <PageHeader
           title="Dashboard"
@@ -172,32 +172,33 @@ const Dashboard = () => {
               </svg>
             }
           >
-            New Order
+            <span className="hidden sm:inline">New Order</span>
+            <span className="sm:hidden">New</span>
           </ActionButton>
         </PageHeader>
 
         {/* Pending Staff Notification - Redirect to Staff Page */}
         {pendingStaff.length > 0 && (
-          <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 mb-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center">
-                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl sm:rounded-2xl p-3 sm:p-4 mb-4 sm:mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2 sm:gap-3">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center flex-shrink-0">
+                  <svg className="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                   </svg>
                 </div>
-                <div>
-                  <h3 className="font-semibold text-amber-900">
+                <div className="min-w-0">
+                  <h3 className="font-semibold text-amber-900 text-sm sm:text-base">
                     {pendingStaff.length} New Staff Waiting
                   </h3>
-                  <p className="text-sm text-amber-700">
+                  <p className="text-xs sm:text-sm text-amber-700 truncate">
                     Assign roles to activate their accounts
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => window.location.href = '/staff?tab=pending'}
-                className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-500 to-red-500 text-white font-semibold rounded-lg hover:shadow-lg transition-all"
+                className="flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-500 to-red-500 text-white font-semibold rounded-lg hover:shadow-lg transition-all text-sm min-h-[44px] touch-manipulation w-full sm:w-auto"
               >
                 <span>Manage Staff</span>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -214,14 +215,14 @@ const Dashboard = () => {
           activeTab={activeTab}
           onTabChange={setActiveTab}
           theme="orange"
-          className="mb-6"
+          className="mb-4 sm:mb-6"
         />
 
         {/* Overview Tab */}
         {activeTab === 'overview' && (
           <>
-            {/* Stats Grid - TailAdmin Style */}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 mb-6">
+            {/* Stats Grid - TailAdmin Style - Mobile optimized */}
+            <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-3 lg:grid-cols-6 mb-4 sm:mb-6">
               <MetricCard
                 icon={
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

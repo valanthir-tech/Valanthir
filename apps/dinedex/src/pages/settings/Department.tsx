@@ -110,9 +110,8 @@ const DepartmentPage = () => {
         staffCount: staffCount || 0,
         printerCount: printerCount || 0
       })
-    } catch (err) {
+    } catch {
       // If we can't fetch warnings, continue anyway
-      console.warn('Failed to fetch deletion warnings:', err)
     }
 
     setShowDeleteModal(true)

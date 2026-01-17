@@ -517,7 +517,6 @@ export function useRecentActivity(limit: number = 10) {
 
       if (queryError) {
         // Table might not exist, use mock data
-        console.warn('admin_audit_logs table not found:', queryError.message)
         setData(MOCK_ACTIVITIES.slice(0, limit))
         return
       }

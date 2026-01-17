@@ -267,7 +267,6 @@ export function SuperAdminAuthProvider({ children }: SuperAdminAuthProviderProps
   useEffect(() => {
     const timeout = setTimeout(() => {
       if (isLoading) {
-        console.warn('Auth loading timeout - forcing loading state to false')
         setIsLoading(false)
       }
     }, 5000) // 5 second timeout (faster with caching)

@@ -113,8 +113,7 @@ export function useTables({ restaurantId, autoFetch = true }: UseTablesOptions) 
             const space = spacesData.find((s: Space) => s.id === table.space_id) || null
             return { ...table, space }
           })
-        } catch (err) {
-          console.warn('[useTables] Error fetching spaces for staff:', err)
+        } catch {
           // Continue without spaces - tables will still work
         }
       }
@@ -176,7 +175,6 @@ export function useTables({ restaurantId, autoFetch = true }: UseTablesOptions) 
         console.error('[useTables] Error fetching spaces:', fetchError)
         // If RLS blocks, return empty array (spaces are optional)
         if (fetchError.code === 'PGRST301' || fetchError.message.includes('permission')) {
-          console.warn('[useTables] Spaces query blocked by RLS, returning empty array')
           setSpaces([])
           return []
         }

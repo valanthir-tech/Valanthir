@@ -51,8 +51,6 @@ const SuperAdminLogin = () => {
           .eq('id', user.id)
           .single()
         
-        console.log('Profile data:', profileData, 'Error:', profileError)
-        
         if (!profileData?.is_super_admin) {
           await supabase.auth.signOut()
           setError('Access denied. This portal is for Super Admins only.')

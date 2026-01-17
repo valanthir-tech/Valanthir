@@ -41,7 +41,7 @@ const ROUTE_TO_MODULE_MAP: Record<string, string> = {
   '/services/takeaway': 'orders',
   '/services/delivery': 'delivery',
   '/services/reservation': 'tables',
-  '/services/restro-link': 'menu',
+  '/services/dinelink': 'menu',
   '/services/tables-spaces': 'tables',
   '/staff': 'staff',
   '/dashboard': 'dashboard',
@@ -91,24 +91,11 @@ const ProtectedRoute = ({
   // Check if Supabase session might exist (for main login)
   const hasSupabaseSessionKey = Object.keys(localStorage).concat(Object.keys(sessionStorage)).some(key => key.includes('-auth-token'))
 
-  // Debug logging
-  console.log('[ProtectedRoute] Check:', {
-    path: location.pathname,
-    isAuthenticated,
-    isLoading,
-    hasStaffCredentials,
-    hasSupabaseSessionKey,
-    hasCurrentStaff: !!currentStaff,
-    hasUser: !!user,
-    willShowLoading: isLoading || (hasStaffCredentials && !currentStaff && !user) || (hasSupabaseSessionKey && !user)
-  })
-
   // Keep showing loading if:
   // 1. Context is still loading, OR
   // 2. We have staff credentials but staff not loaded yet, OR
   // 3. We have a Supabase session key but user not loaded yet
   if (isLoading || (hasStaffCredentials && !currentStaff && !user) || (hasSupabaseSessionKey && !user)) {
-    console.log('[ProtectedRoute] Showing loading state')
     // Skeleton loading UI - matches DineDex light theme
     return (
       <div className="min-h-screen min-h-dvh flex bg-gray-50">
@@ -258,15 +245,6 @@ const ProtectedRoute = ({
   }
 
   // Not authenticated (no user session and no staff login) - redirect to login
-  console.log('[ProtectedRoute] REDIRECTING TO LOGIN - not authenticated!', {
-    path: location.pathname,
-    isAuthenticated,
-    isLoading,
-    hasUser: !!user,
-    hasCurrentStaff: !!currentStaff,
-    hasStaffCredentials,
-    redirectTo
-  })
   return <Navigate to={redirectTo} replace state={{ from: location }} />
 }
 

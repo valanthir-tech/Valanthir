@@ -30,6 +30,16 @@ export type { PaymentResult } from './usePayments'
 export { useTransactions } from './useTransactions'
 export { useInvoices } from './useInvoices'
 export { useDeliveryTracking } from './useDeliveryTracking'
+export { useInsights } from './useInsights'
+export type { 
+  PeakHourData, 
+  LowStockItem, 
+  MenuItemPerformance, 
+  RevenueForecast, 
+  CustomerRetentionData, 
+  PricingInsight,
+  InsightSummary 
+} from './useInsights'
 
 // Re-export types
 export type { default as UseOrdersReturn } from './useOrders'

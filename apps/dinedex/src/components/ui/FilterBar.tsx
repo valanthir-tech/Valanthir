@@ -25,8 +25,8 @@ interface FilterSearchProps {
 export const FilterBar = ({ children, className = '' }: FilterBarProps) => {
   return (
     <div className={`
-      bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-100/50 p-4 md:p-5
-      flex flex-wrap items-end gap-4 md:gap-5
+      bg-white/80 backdrop-blur-sm rounded-xl sm:rounded-2xl border border-gray-100/50 p-3 sm:p-4 md:p-5
+      flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-3 sm:gap-4 md:gap-5
       shadow-sm
       ${className}
     `}>
@@ -61,7 +61,7 @@ export const FilterSelect = ({
   }, [])
 
   return (
-    <div className={`relative z-10 ${className}`} ref={dropdownRef}>
+    <div className={`relative z-10 w-full sm:w-auto ${className}`} ref={dropdownRef}>
       {label && (
         <label className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1.5 block">
           {label}
@@ -73,24 +73,25 @@ export const FilterSelect = ({
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={`
-          group flex items-center justify-between gap-3 w-full min-w-[140px]
-          px-4 py-2.5 
+          group flex items-center justify-between gap-2 sm:gap-3 w-full sm:min-w-[140px]
+          px-3 sm:px-4 py-2.5 
           bg-white/80 backdrop-blur-sm
           border border-gray-200/80 rounded-xl
           text-sm font-medium text-gray-700
           hover:border-orange-300 hover:bg-white
           focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400
           transition-all duration-200
+          touch-manipulation min-h-[44px]
           ${isOpen ? 'border-orange-400 ring-2 ring-orange-500/20 bg-white' : ''}
         `}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           {icon && (
-            <span className="text-gray-400 group-hover:text-orange-500 transition-colors">
+            <span className="text-gray-400 group-hover:text-orange-500 transition-colors flex-shrink-0">
               {icon}
             </span>
           )}
-          <span className="text-gray-900">{selectedOption?.label || 'Select...'}</span>
+          <span className="text-gray-900 truncate">{selectedOption?.label || 'Select...'}</span>
         </div>
         
         {/* Chevron Icon */}
@@ -113,7 +114,7 @@ export const FilterSelect = ({
           overflow-hidden
           animate-in fade-in slide-in-from-top-2 duration-200
         ">
-          <div className="py-1 max-h-[240px] overflow-y-auto">
+          <div className="py-1 max-h-[280px] overflow-y-auto overscroll-contain">
             {options.map((option) => (
               <button
                 key={option.value}
@@ -123,12 +124,13 @@ export const FilterSelect = ({
                   setIsOpen(false)
                 }}
                 className={`
-                  w-full px-4 py-2.5 text-left text-sm
-                  flex items-center gap-3
+                  w-full px-3 sm:px-4 py-3 sm:py-2.5 text-left text-sm
+                  flex items-center gap-2 sm:gap-3
                   transition-all duration-150
+                  touch-manipulation min-h-[44px]
                   ${option.value === value 
                     ? 'bg-orange-50 text-orange-600 font-medium' 
-                    : 'text-gray-700 hover:bg-gray-50'
+                    : 'text-gray-700 hover:bg-gray-50 active:bg-gray-100'
                   }
                 `}
               >
@@ -158,7 +160,7 @@ export const FilterSearch = ({
   const [isFocused, setIsFocused] = useState(false)
   
   return (
-    <div className={`relative flex-1 min-w-[200px] ${className}`}>
+    <div className={`relative w-full sm:flex-1 sm:min-w-[180px] md:min-w-[200px] ${className}`}>
       <div className={`
         relative flex items-center
         bg-white/80 backdrop-blur-sm
@@ -171,7 +173,7 @@ export const FilterSearch = ({
       `}>
         {/* Search Icon */}
         <svg 
-          className={`w-5 h-5 absolute left-3.5 transition-colors duration-200 ${isFocused ? 'text-orange-500' : 'text-gray-400'}`}
+          className={`w-5 h-5 absolute left-3 sm:left-3.5 transition-colors duration-200 ${isFocused ? 'text-orange-500' : 'text-gray-400'}`}
           fill="none" 
           stroke="currentColor" 
           viewBox="0 0 24 24"
@@ -187,10 +189,11 @@ export const FilterSearch = ({
           onBlur={() => setIsFocused(false)}
           placeholder={placeholder}
           className="
-            w-full pl-11 pr-4 py-2.5
+            w-full pl-10 sm:pl-11 pr-10 sm:pr-4 py-2.5
             bg-transparent
             text-sm text-gray-900 placeholder:text-gray-400
             focus:outline-none
+            min-h-[44px]
           "
         />
         
@@ -199,7 +202,7 @@ export const FilterSearch = ({
           <button
             type="button"
             onClick={() => onChange('')}
-            className="absolute right-3 p-1 rounded-full hover:bg-gray-100 transition-colors"
+            className="absolute right-2 sm:right-3 p-1.5 rounded-full hover:bg-gray-100 active:bg-gray-200 transition-colors touch-manipulation"
           >
             <svg className="w-4 h-4 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -220,7 +223,7 @@ export const FilterResults = ({
   total: number 
 }) => {
   return (
-    <div className="text-sm text-gray-500 ml-auto whitespace-nowrap font-light">
+    <div className="text-xs sm:text-sm text-gray-500 w-full sm:w-auto sm:ml-auto whitespace-nowrap font-light text-center sm:text-right py-1">
       Showing <span className="font-medium text-gray-900">{shown}</span> of{' '}
       <span className="font-medium text-orange-500">{total}</span> results
     </div>

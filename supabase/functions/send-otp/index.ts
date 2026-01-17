@@ -95,7 +95,6 @@ Deno.serve(async (req) => {
 
       // Check if email service is configured
       if (!emailService.isConfigured()) {
-        console.warn('[send-otp] Email service not configured. Email not sent.')
         emailError = 'Email service not configured'
       } else {
         // Render email template
@@ -121,7 +120,6 @@ Deno.serve(async (req) => {
 
         if (result.success) {
           emailSent = true
-          console.log(`[send-otp] Email sent successfully via ${providerUsed}`)
         } else {
           emailError = result.error || 'Unknown error'
           console.error(`[send-otp] Email send failed via ${providerUsed}:`, emailError)

@@ -97,9 +97,7 @@ export const TableSessionModal = ({
               .order('created_at', { ascending: false })
 
             if (ordersError) {
-              if (import.meta.env.DEV) {
-                console.warn('Error fetching orders by table_id:', ordersError)
-              }
+              // Failed to fetch orders - continue with empty array
             } else {
               setOrders((ordersData as OrderWithItems[]) || [])
             }
@@ -129,9 +127,7 @@ export const TableSessionModal = ({
               .order('created_at', { ascending: false })
 
             if (ordersError) {
-              if (import.meta.env.DEV) {
-                console.warn('Error fetching orders by table_id:', ordersError)
-              }
+              // Failed to fetch orders - continue with empty array
             } else {
               setOrders((ordersData as OrderWithItems[]) || [])
             }

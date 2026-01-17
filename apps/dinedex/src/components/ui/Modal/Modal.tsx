@@ -64,18 +64,20 @@ const Modal = ({
 
   if (!isOpen) return null
 
+  // Mobile-first responsive sizes
   const sizes = {
     sm: 'max-w-sm',
     md: 'max-w-md',
     lg: 'max-w-lg',
     xl: 'max-w-xl',
-    full: 'max-w-full mx-4'
+    full: 'max-w-full mx-2 sm:mx-4'
   }
 
+  // Mobile-optimized positions with bottom sheet behavior on mobile
   const positions = {
-    center: 'items-center',
-    top: 'items-start pt-20',
-    bottom: 'items-end pb-20'
+    center: 'items-end sm:items-center',
+    top: 'items-start pt-16 sm:pt-20',
+    bottom: 'items-end'
   }
 
   const handleBackdropClick = (e: React.MouseEvent) => {
@@ -87,36 +89,51 @@ const Modal = ({
   return (
     <div
       className={`
-        fixed inset-0 z-[9999] flex justify-center p-4
+        fixed inset-0 z-[9999] flex justify-center p-0 sm:p-4
         bg-black/60 backdrop-blur-sm
         ${positions[position]}
         animate-in fade-in duration-200
+        touch-none
       `}
       onClick={handleBackdropClick}
     >
       <div
         ref={modalRef}
         className={`
-          bg-white rounded-2xl shadow-2xl w-full
+          bg-white w-full
           overflow-hidden
-          animate-in zoom-in-95 slide-in-from-bottom-4 duration-300
           ${sizes[size]}
           ${className}
+          
+          /* Mobile: bottom sheet with rounded top corners */
+          rounded-t-3xl sm:rounded-2xl
+          shadow-2xl
+          
+          /* Mobile: slide up from bottom, Desktop: zoom in */
+          animate-in slide-in-from-bottom-8 sm:slide-in-from-bottom-4 sm:zoom-in-95 duration-300
+          
+          /* Safe area for bottom sheet on mobile */
+          pb-safe sm:pb-0
         `}
-        style={{ maxHeight }}
+        style={{ 
+          maxHeight: typeof window !== 'undefined' && window.innerWidth < 640 ? '95dvh' : maxHeight 
+        }}
       >
+        {/* Mobile drag handle indicator */}
+        <div className="sm:hidden w-10 h-1 bg-gray-300 rounded-full mx-auto mt-3 mb-1" />
+        
         {/* Header */}
         {(header || title || showCloseButton) && (
-          <div className="relative p-5 border-b border-gray-100 flex items-start justify-between sticky top-0 bg-white z-10">
+          <div className="relative px-4 py-4 sm:p-5 border-b border-gray-100 flex items-start justify-between sticky top-0 bg-white z-10">
             {header || (
-              <div className="flex-1 pr-4">
+              <div className="flex-1 pr-4 min-w-0">
                 {title && (
-                  <h2 className="text-xl font-bold text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-900 truncate">
                     {title}
                   </h2>
                 )}
                 {subtitle && (
-                  <p className="text-sm text-gray-600 mt-1">
+                  <p className="text-sm text-gray-600 mt-0.5 truncate">
                     {subtitle}
                   </p>
                 )}
@@ -127,11 +144,12 @@ const Modal = ({
               <button
                 onClick={onClose}
                 className="
-                  flex-shrink-0 w-10 h-10 rounded-full
-                  bg-gray-100 hover:bg-gray-200
+                  flex-shrink-0 w-10 h-10 sm:w-10 sm:h-10 rounded-full
+                  bg-gray-100 hover:bg-gray-200 active:bg-gray-300
                   flex items-center justify-center
                   transition-colors
                   group
+                  touch-manipulation
                 "
                 aria-label="Close modal"
               >
@@ -153,14 +171,14 @@ const Modal = ({
           </div>
         )}
 
-        {/* Body */}
-        <div className="p-5 overflow-y-auto">
+        {/* Body - with mobile-optimized padding */}
+        <div className="px-4 py-4 sm:p-5 overflow-y-auto overscroll-contain">
           {children}
         </div>
 
-        {/* Footer */}
+        {/* Footer - sticky on mobile with safe area */}
         {footer && (
-          <div className="p-5 border-t border-gray-100 bg-gray-50/50 sticky bottom-0">
+          <div className="px-4 py-4 sm:p-5 border-t border-gray-100 bg-gray-50/50 sticky bottom-0 pb-safe">
             {footer}
           </div>
         )}

@@ -106,11 +106,8 @@ const DineDex = () => {
   // Check if it's a public restaurant link page (bento.me style)
   const isPublicLinkPage = location.pathname.startsWith('/r/')
 
-  // Website builder pages - Full screen mode, hide sidebar
-  const isWebsiteBuilderPage = location.pathname.includes('/services/website-builder')
-
-  // Dashboard pages should use sidebar layout (except POS, staff pages, staff join, website builder which have their own layouts)
-  const isDashboardPage = !isPublicPage && !isCustomerOrderingPage && !isPOSPage && !isStaffPage && !isStaffLoginPage && !isStaffJoinPage && !isPublicLinkPage && !isWebsiteBuilderPage
+  // Dashboard pages should use sidebar layout (except POS, staff pages, staff join which have their own layouts)
+  const isDashboardPage = !isPublicPage && !isCustomerOrderingPage && !isPOSPage && !isStaffPage && !isStaffLoginPage && !isStaffJoinPage && !isPublicLinkPage
 
   return (
     <RestaurantDataProvider>
@@ -176,8 +173,7 @@ const DineDex = () => {
             <Route path="/services/takeaway" element={<ProtectedRoute requiredModule="orders"><ServiceTakeaway /></ProtectedRoute>} />
             <Route path="/services/delivery" element={<ProtectedRoute requiredModule="delivery"><ServiceDelivery /></ProtectedRoute>} />
             <Route path="/services/reservation" element={<ProtectedRoute requiredModule="tables"><ServiceReservation /></ProtectedRoute>} />
-            <Route path="/services/restro-link" element={<ProtectedRoute requiredModule="menu"><DineLink /></ProtectedRoute>} />
-            <Route path="/services/website-builder" element={<ProtectedRoute requiredModule="menu"><DineLinkBuilder /></ProtectedRoute>} />
+            <Route path="/services/dinelink" element={<ProtectedRoute requiredModule="menu"><DineLink /></ProtectedRoute>} />
             <Route path="/services/tables-spaces" element={<ProtectedRoute requiredModule="tables"><ServiceTablesSpaces /></ProtectedRoute>} />
 
             {/* Orders Routes */}

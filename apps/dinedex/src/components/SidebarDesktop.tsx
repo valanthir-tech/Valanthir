@@ -118,7 +118,7 @@ const SidebarDesktop = () => {
         { label: 'Takeaway', path: '/services/takeaway' },
         { label: 'Delivery', path: '/services/delivery' },
         { label: 'Reservation', path: '/services/reservation' },
-        { label: 'Link', path: '/services/restro-link' },
+        { label: 'DineLink', path: '/services/dinelink' },
       ]
     },
     {

@@ -72,22 +72,6 @@ const StaffDashboard = () => {
   const [isServingOrder, setIsServingOrder] = useState(false)
   const [servingOrderId, setServingOrderId] = useState<string | null>(null)
 
-  // Debug: Log connection status (only in development)
-  useEffect(() => {
-    if (import.meta.env.DEV) {
-      console.log('[StaffDashboard] Connection Status:', {
-        hasStaff: !!currentStaff,
-        hasRestaurant: !!currentRestaurant,
-        restaurantId: currentRestaurant?.id,
-        staffId: currentStaff?.id,
-        ordersCount: orders?.length || 0,
-        tablesCount: tables?.length || 0,
-        kotsCount: kots?.length || 0,
-        isLoading,
-      })
-    }
-  }, [currentStaff, currentRestaurant, orders, tables, kots, isLoading])
-
   // Get staff role from current staff (from Supabase)
   // Try multiple sources: currentStaff role, sessionStorage, or fetch from database
   const [staffRole, setStaffRole] = useState<string>(() => {
@@ -105,10 +89,8 @@ const StaffDashboard = () => {
             return parsed.role_name
           }
         }
-      } catch (err) {
-        if (import.meta.env.DEV) {
-          console.warn('Failed to read role_name from sessionStorage:', err)
-        }
+      } catch {
+        // Failed to read role - use default
       }
     }
     return 'Staff' // Default fallback
@@ -152,10 +134,8 @@ const StaffDashboard = () => {
               setStaffRole(roleData.name)
             }
           }
-        } catch (err) {
-          if (import.meta.env.DEV) {
-            console.warn('Failed to fetch role name:', err)
-          }
+        } catch {
+          // Failed to fetch role name - use default
         }
       } else {
         // Try to get staff ID from sessionStorage (populated from JWT login)
@@ -178,10 +158,8 @@ const StaffDashboard = () => {
                 setStaffRole(roleName)
               }
             }
-          } catch (err) {
-            if (import.meta.env.DEV) {
-              console.warn('Failed to fetch role name from localStorage staff_id:', err)
-            }
+          } catch {
+            // Failed to fetch role name - use default
           }
         }
       }
@@ -205,10 +183,8 @@ const StaffDashboard = () => {
           staffName = parsed.email.split('@')[0]
         }
       }
-    } catch (err) {
-      if (import.meta.env.DEV) {
-        console.warn('Failed to read staff_data from sessionStorage:', err)
-      }
+    } catch {
+      // Failed to read staff data - use default
     }
   }
 
@@ -219,10 +195,8 @@ const StaffDashboard = () => {
       localStorage.removeItem('staff_restaurant_id')
       localStorage.removeItem('staff_session_expires')
       sessionStorage.removeItem('staff_data')
-    } catch (err) {
-      if (import.meta.env.DEV) {
-        console.warn('Error clearing staff storage on logout:', err)
-      }
+    } catch {
+      // Error clearing storage - continue with redirect
     } finally {
       // Use full reload to reset all staff context and routes
       window.location.href = '/staff-login'
@@ -526,10 +500,6 @@ const StaffDashboard = () => {
 
     try {
       // Use RPC to fetch order items (bypasses RLS for staff)
-      if (import.meta.env.DEV) {
-        console.log(`[StaffDashboard] handleServeOrder: Fetching items for order ${orderId} via RPC`)
-      }
-
       const { data: orderItemsData, error: itemsError } = await supabase
         .rpc('get_staff_order_with_items', {
           p_staff_id: currentStaff.id,
@@ -544,21 +514,10 @@ const StaffDashboard = () => {
       // Filter to get items (rows with item_id) and exclude cancelled
       const orderItems = (orderItemsData || []).filter((row: any) => row.item_id && row.item_status !== 'cancelled')
 
-      if (import.meta.env.DEV) {
-        console.log(`[StaffDashboard] Fetched ${orderItems.length} items for order ${orderId}`)
-        if (orderItems.length > 0) {
-          console.log(`[StaffDashboard] Items:`, orderItems.map((i: any) => ({ id: i.item_id, name: i.item_name, qty: i.quantity })))
-        }
-      }
-
       if (orderItems.length === 0) {
         // Also check if order has items in the orders array from context
         const orderFromContext = orders.find((o: any) => o.id === orderId) as any
         const contextItemsCount = orderFromContext?.order_items?.length || 0
-
-        if (import.meta.env.DEV) {
-          console.warn(`[StaffDashboard] Order ${orderId} has no items from RPC. Context shows ${contextItemsCount} items.`)
-        }
 
         toast.error('Error', `Order has no items to serve${contextItemsCount > 0 ? ' (items may not be loaded yet)' : ''}`)
         return
@@ -669,63 +628,13 @@ const StaffDashboard = () => {
   }, [tables])
 
   const orderItems = useMemo<OrderItem[]>(() => {
-    if (import.meta.env.DEV) {
-      console.log('[StaffDashboard] ========== ORDER ITEMS DEBUG ==========')
-      console.log('[StaffDashboard] Total orders from context:', orders.length)
-      console.log('[StaffDashboard] Active orders from context:', activeOrders?.length || 0)
-      console.log('[StaffDashboard] All order statuses:', orders.map((o: any) => ({
-        id: o.id,
-        order_number: o.order_number,
-        status: o.status,
-        has_items: !!(o.order_items || o.items),
-        items_count: Array.isArray(o.order_items || o.items) ? (o.order_items || o.items).length : 0,
-        total_amount: o.total_amount || o.total
-      })))
-
-      // Group orders by status
-      const statusGroups: Record<string, number> = {}
-      orders.forEach((o: any) => {
-        const status = o.status || 'unknown'
-        statusGroups[status] = (statusGroups[status] || 0) + 1
-      })
-      console.log('[StaffDashboard] Orders by status:', statusGroups)
-
-      orders.forEach((order: any) => {
-        const itemsArray = order.order_items || order.items || []
-        const itemsCount = Array.isArray(itemsArray) ? itemsArray.length : 0
-        console.log(`[StaffDashboard] Order ${order.id} (${order.order_number || 'N/A'}): status=${order.status}, items=${itemsCount}, has order_items=${!!order.order_items}, has items=${!!order.items}, total=${order.total_amount || order.total}`)
-        if (itemsCount === 0 && (order.total_amount || order.total) > 0) {
-          console.warn(`[StaffDashboard] WARNING: Order ${order.id} has total ${order.total_amount || order.total} but 0 items!`)
-        }
-      })
-
-      // Check what orders are being filtered out
-      const filteredOut = orders.filter((o: any) => !['pending', 'preparing', 'ready'].includes(o.status))
-      if (filteredOut.length > 0) {
-        console.log(`[StaffDashboard] Filtered out ${filteredOut.length} orders with statuses:`, filteredOut.map((o: any) => ({ id: o.id, status: o.status, order_number: o.order_number })))
-      }
-    }
-
     // Filter orders: show pending, preparing, ready (active orders)
     // Exclude: completed, cancelled
     const filtered = orders.filter((o: any) => {
       const status = o.status
       const isActive = ['pending', 'preparing', 'ready'].includes(status)
-      if (import.meta.env.DEV && !isActive && status) {
-        // Log why orders are being filtered out (only in dev)
-      }
       return isActive
     })
-
-    if (import.meta.env.DEV) {
-      console.log(`[StaffDashboard] After filtering: ${filtered.length} orders match ['pending', 'preparing', 'ready']`)
-      if (filtered.length === 0 && orders.length > 0) {
-        console.warn(`[StaffDashboard] ⚠️ WARNING: ${orders.length} orders exist but NONE match active status filter!`)
-        console.warn(`[StaffDashboard] All orders have statuses:`, [...new Set(orders.map((o: any) => o.status))])
-        console.warn(`[StaffDashboard] Consider: Showing all non-cancelled orders or adjusting filter to include more statuses`)
-      }
-      console.log('[StaffDashboard] ========================================')
-    }
 
     return filtered
       .slice(0, 10)

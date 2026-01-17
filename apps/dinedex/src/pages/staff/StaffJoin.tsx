@@ -95,10 +95,8 @@ const StaffJoin = () => {
               resolvedRestaurantName = rest.name
             }
           }
-        } catch (err) {
-          if (import.meta.env.DEV) {
-            console.warn('Failed to resolve restaurant name for invitation:', err)
-          }
+        } catch {
+          // Failed to resolve restaurant name - use default
         }
 
         // Override with URL param if present (generated at invite creation time)
@@ -133,10 +131,8 @@ const StaffJoin = () => {
             // Fallback when verifyInvitation already joined role
             resolvedRoleLabel = (invitation as any).role.name
           }
-        } catch (err) {
-          if (import.meta.env.DEV) {
-            console.warn('Failed to resolve role name for invitation:', err)
-          }
+        } catch {
+          // Failed to resolve role name - use default
         }
 
         // Override role label with URL param if provided

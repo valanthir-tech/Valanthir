@@ -443,7 +443,7 @@ const Orders = () => {
   ]
 
   return (
-    <div className="p-4 md:p-6 lg:p-8">
+    <div className="p-3 sm:p-4 md:p-6 lg:p-8 pb-safe-nav">
       {/* Header */}
       <PageHeader
         title="Orders"
@@ -459,12 +459,13 @@ const Orders = () => {
             </svg>
           }
         >
-          New Order
+          <span className="hidden sm:inline">New Order</span>
+          <span className="sm:hidden">New</span>
         </ActionButton>
       </PageHeader>
 
       {/* Tabs */}
-      <div className="mb-6">
+      <div className="mb-4 sm:mb-6">
         <TabGroup
           tabs={tabs}
           activeTab={activeTab}
@@ -474,8 +475,8 @@ const Orders = () => {
         />
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4 mb-6">
+      {/* Stats Cards - Mobile optimized */}
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-6 md:gap-4 mb-4 sm:mb-6">
         <MetricCard
           icon={
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -546,79 +547,89 @@ const Orders = () => {
         />
       </div>
 
-      {/* Filter Bar */}
-      <FilterBar className="mb-6 relative z-20">
+      {/* Filter Bar - Mobile optimized */}
+      <FilterBar className="mb-4 sm:mb-6 relative z-20">
         <FilterSearch
           value={searchQuery}
           onChange={setSearchQuery}
           placeholder="Search orders..."
           className="md:max-w-xs"
         />
-        <FilterSelect
-          label="Status:"
-          value={filterStatus}
-          onChange={setFilterStatus}
-          options={statusOptions}
-        />
-        <FilterSelect
-          label="Type:"
-          value={filterType}
-          onChange={setFilterType}
-          options={typeOptions}
-        />
+        <div className="flex gap-2 sm:gap-3 w-full sm:w-auto">
+          <FilterSelect
+            label="Status:"
+            value={filterStatus}
+            onChange={setFilterStatus}
+            options={statusOptions}
+            className="flex-1 sm:flex-none"
+          />
+          <FilterSelect
+            label="Type:"
+            value={filterType}
+            onChange={setFilterType}
+            options={typeOptions}
+            className="flex-1 sm:flex-none"
+          />
+        </div>
         <FilterResults shown={filteredOrders.length} total={contextOrders.length} />
-        <ActionButton
-          variant={isBulkMode ? "primary" : "outline"}
-          size="sm"
-          onClick={() => {
-            setIsBulkMode(!isBulkMode)
-            if (!isBulkMode) {
-              setSelectedOrders(new Set())
-            } else {
-              setIsItemMode(false)
-              setSelectedItems(new Set())
+        <div className="flex gap-2 w-full sm:w-auto">
+          <ActionButton
+            variant={isBulkMode ? "primary" : "outline"}
+            size="sm"
+            onClick={() => {
+              setIsBulkMode(!isBulkMode)
+              if (!isBulkMode) {
+                setSelectedOrders(new Set())
+              } else {
+                setIsItemMode(false)
+                setSelectedItems(new Set())
+              }
+            }}
+            icon={
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
             }
-          }}
-          icon={
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-            </svg>
-          }
-        >
-          {isBulkMode ? 'Cancel' : 'Bulk Select Orders'}
-        </ActionButton>
-        <ActionButton
-          variant={isItemMode ? "primary" : "outline"}
-          size="sm"
-          onClick={() => {
-            setIsItemMode(!isItemMode)
-            if (!isItemMode) {
-              setSelectedItems(new Set())
-            } else {
-              setIsBulkMode(false)
-              setSelectedOrders(new Set())
+            className="flex-1 sm:flex-none"
+          >
+            <span className="hidden sm:inline">{isBulkMode ? 'Cancel' : 'Bulk Select'}</span>
+            <span className="sm:hidden">{isBulkMode ? 'Cancel' : 'Bulk'}</span>
+          </ActionButton>
+          <ActionButton
+            variant={isItemMode ? "primary" : "outline"}
+            size="sm"
+            onClick={() => {
+              setIsItemMode(!isItemMode)
+              if (!isItemMode) {
+                setSelectedItems(new Set())
+              } else {
+                setIsBulkMode(false)
+                setSelectedOrders(new Set())
+              }
+            }}
+            icon={
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+              </svg>
             }
-          }}
-          icon={
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-            </svg>
-          }
-        >
-          {isItemMode ? 'Cancel' : 'Select Items'}
-        </ActionButton>
+            className="flex-1 sm:flex-none"
+          >
+            <span className="hidden sm:inline">{isItemMode ? 'Cancel' : 'Select Items'}</span>
+            <span className="sm:hidden">{isItemMode ? 'Cancel' : 'Items'}</span>
+          </ActionButton>
+        </div>
       </FilterBar>
 
-      {/* Bulk Actions Bar - Orders */}
+      {/* Bulk Actions Bar - Orders - Mobile optimized */}
       {isBulkMode && selectedOrders.size > 0 && (
-        <div className="bg-white border border-gray-200 rounded-xl p-4 mb-6 shadow-sm flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="bg-white border border-gray-200 rounded-xl p-3 sm:p-4 mb-4 sm:mb-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <span className="text-sm font-medium text-gray-700">
-              {selectedOrders.size} order(s) selected
+              {selectedOrders.size} selected
             </span>
             <button
               onClick={selectAllOrders}
-              className="text-sm text-orange-600 hover:text-orange-700 font-medium"
+              className="text-sm text-orange-600 hover:text-orange-700 font-medium touch-manipulation"
             >
               Select All
             </button>
@@ -629,15 +640,17 @@ const Orders = () => {
               size="sm"
               onClick={() => setShowBulkStatusModal(true)}
               disabled={ordersLoading}
+              className="flex-1 sm:flex-none"
             >
-              Update Status
+              <span className="hidden sm:inline">Update Status</span>
+              <span className="sm:hidden">Status</span>
             </ActionButton>
             <ActionButton
               variant="outline"
               size="sm"
               onClick={() => setShowBulkDeleteModal(true)}
               disabled={ordersLoading}
-              className="hover:!border-red-500 hover:!text-red-600"
+              className="hover:!border-red-500 hover:!text-red-600 flex-1 sm:flex-none"
             >
               Delete
             </ActionButton>

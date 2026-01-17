@@ -30,6 +30,8 @@ import {
   Play,
   Code,
   Palette,
+  X,
+  PanelLeftOpen,
 } from 'lucide-react'
 
 // Icon Mapping
@@ -126,13 +128,13 @@ const BlockTypeButton = ({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-left transition-all group ${disabled
+      className={`flex items-center gap-2.5 w-full px-3 py-3 min-h-[48px] rounded-lg text-left transition-all group ${disabled
         ? 'opacity-40 cursor-not-allowed'
         : 'hover:bg-primary-50 active:bg-primary-100'
         }`}
     >
       <span className={`flex-shrink-0 ${disabled ? 'text-gray-400' : 'text-primary-500 group-hover:text-primary-600'}`}>
-        {Icon ? <Icon className="w-4 h-4" /> : null}
+        {Icon ? <Icon className="w-5 h-5" /> : null}
       </span>
       <span className={`font-medium text-sm truncate ${disabled ? 'text-gray-400' : 'text-gray-700 group-hover:text-gray-900'}`}>
         {meta.label}
@@ -251,6 +253,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
   const [isSaving, setIsSaving] = useState(false)
   const [isPublishing, setIsPublishing] = useState(false)
   const [showWizard, setShowWizard] = useState(false)
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
 
   // Selected block for editing
   const selectedBlock = blocks.find((b) => b.id === selectedBlockId) || null
@@ -473,25 +476,47 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
 
   return (
     <div className="flex h-screen bg-gray-50 overflow-hidden">
+      {/* Mobile Sidebar Overlay */}
+      {isMobileSidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setIsMobileSidebarOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col flex-shrink-0 shadow-sm">
+      <aside className={`
+        fixed lg:relative inset-y-0 left-0 z-50
+        w-72 lg:w-64 bg-white border-r border-gray-200 flex flex-col flex-shrink-0 shadow-sm
+        transform transition-transform duration-300 ease-in-out
+        ${isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+      `}>
         {/* Sidebar Header */}
-        <div className="flex items-center gap-3 px-3 py-2.5 border-b border-gray-100">
+        <div className="flex items-center gap-3 px-3 py-3 border-b border-gray-100">
           <button
-            onClick={() => navigate(-1)}
-            className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            onClick={() => {
+              setIsMobileSidebarOpen(false)
+              navigate(-1)
+            }}
+            className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
             title="Go back"
           >
             <ChevronLeftIcon />
           </button>
-          <h1 className="font-semibold text-gray-900 text-sm">Website Builder</h1>
+          <h1 className="font-semibold text-gray-900 text-sm flex-1">DineLink Builder</h1>
+          <button
+            onClick={() => setIsMobileSidebarOpen(false)}
+            className="lg:hidden p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
         {/* Sidebar Tabs */}
         <div className="flex border-b border-gray-100">
           <button
             onClick={() => setSidebarTab('blocks')}
-            className={`flex-1 px-3 py-2 text-xs font-semibold uppercase tracking-wide transition-colors ${sidebarTab === 'blocks'
+            className={`flex-1 px-3 py-3 min-h-[48px] text-xs font-semibold uppercase tracking-wide transition-colors ${sidebarTab === 'blocks'
               ? 'text-primary-600 border-b-2 border-primary-500 bg-primary-50/50'
               : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
               }`}
@@ -500,7 +525,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
           </button>
           <button
             onClick={() => setSidebarTab('settings')}
-            className={`flex-1 px-3 py-2 text-xs font-semibold uppercase tracking-wide transition-colors ${sidebarTab === 'settings'
+            className={`flex-1 px-3 py-3 min-h-[48px] text-xs font-semibold uppercase tracking-wide transition-colors ${sidebarTab === 'settings'
               ? 'text-primary-600 border-b-2 border-primary-500 bg-primary-50/50'
               : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
               }`}
@@ -682,9 +707,19 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col overflow-hidden">
         {/* Top Toolbar - Simplified */}
-        <header className="flex items-center justify-between px-4 py-2 bg-white border-b border-gray-200">
+        <header className="flex items-center justify-between px-3 sm:px-4 py-2 bg-white border-b border-gray-200 gap-2">
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setIsMobileSidebarOpen(true)}
+            className="lg:hidden p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+          >
+            <PanelLeftOpen className="w-5 h-5" />
+          </button>
+
           {/* Preview Mode Selector */}
-          <PreviewModeSelector mode={previewMode} onChange={setPreviewMode} />
+          <div className="hidden sm:block">
+            <PreviewModeSelector mode={previewMode} onChange={setPreviewMode} />
+          </div>
 
           {/* Center - Website URL (simplified) */}
           {previewUrl && (
@@ -692,7 +727,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
               href={previewUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:flex items-center gap-2 px-3 py-1 text-xs text-gray-500 hover:text-primary-600 transition-colors"
+              className="hidden md:flex items-center gap-2 px-3 py-1 text-xs text-gray-500 hover:text-primary-600 transition-colors"
             >
               <span className="truncate max-w-[200px]">{previewUrl}</span>
               <EyeIcon />
@@ -700,9 +735,9 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
           )}
 
           {/* Right - Publish Button */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 ml-auto">
             {website?.is_published && (
-              <span className="flex items-center gap-1.5 text-xs text-primary-600 font-medium bg-primary-50 px-2.5 py-1 rounded-full">
+              <span className="hidden sm:flex items-center gap-1.5 text-xs text-primary-600 font-medium bg-primary-50 px-2.5 py-1 rounded-full">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary-500 animate-pulse" />
                 Live
               </span>
@@ -710,7 +745,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
             <button
               onClick={handlePublishToggle}
               disabled={isPublishing || hasUnsavedChanges}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${website?.is_published
+              className={`px-3 py-2 min-h-[44px] rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${website?.is_published
                 ? 'bg-gray-100 text-gray-600 hover:bg-gray-200 border border-gray-200'
                 : 'bg-primary-500 text-white hover:bg-primary-600 shadow-sm'
                 } disabled:opacity-50 disabled:cursor-not-allowed`}
@@ -720,7 +755,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
               ) : (
                 <GlobeIcon />
               )}
-              {website?.is_published ? 'Unpublish' : 'Publish'}
+              <span className="hidden sm:inline">{website?.is_published ? 'Unpublish' : 'Publish'}</span>
             </button>
           </div>
         </header>
@@ -728,7 +763,7 @@ export default function DineLinkBuilder({ restaurantId: propRestaurantId }: Dine
         {/* Preview Area */}
         <div className="flex-1 flex flex-col overflow-hidden bg-gradient-to-br from-slate-100 via-gray-100 to-slate-200" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, #d1d5db 1px, transparent 0)', backgroundSize: '24px 24px' }}>
           {/* Preview Container */}
-          <div className="flex-1 overflow-auto p-4 md:p-6">
+          <div className="flex-1 overflow-auto p-2 sm:p-4 md:p-6">
             <div
               className={`mx-auto h-full transition-all duration-500 ease-out ${previewMode === 'tablet' ? 'max-w-[768px]' : previewMode === 'mobile' ? 'max-w-[375px]' : 'w-full'
                 }`}

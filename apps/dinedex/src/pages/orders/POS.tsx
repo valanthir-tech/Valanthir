@@ -889,7 +889,6 @@ const POS = () => {
         .eq('id', kotData.id)
 
       if (updateError) {
-        console.warn('Failed to update KOT printed_at:', updateError)
         // Don't fail the print operation if update fails
       }
 

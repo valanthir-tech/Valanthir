@@ -35,12 +35,10 @@ export function useStaffSession() {
                         // Only clear session after multiple failed attempts
                         // This prevents logout on transient network issues
                         if (refreshAttempts.current >= maxRefreshAttempts) {
-                            console.error('Session refresh failed after multiple attempts, clearing session');
                             clearSession();
                             setIsAuthenticated(false);
                             refreshAttempts.current = 0;
                         } else {
-                            console.warn(`Session refresh failed (attempt ${refreshAttempts.current}/${maxRefreshAttempts}), will retry`);
                             // Keep session valid for now - user can continue using app
                             // The token may still work for some operations
                             setIsAuthenticated(true);

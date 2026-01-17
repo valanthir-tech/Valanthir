@@ -63,30 +63,30 @@ export const MetricCard = ({
   return (
     <div
       className={`
-        rounded-2xl border p-4 hover:shadow-md transition-shadow
+        rounded-xl sm:rounded-2xl border p-3 sm:p-4 hover:shadow-md transition-shadow
         ${dark ? 'bg-neutral-900 border-neutral-800' : 'bg-white border-gray-200'}
         ${className}
       `}
     >
       <div
-        className={`flex items-center justify-center w-10 h-10 rounded-lg mb-3 ${dark ? `${iconBg} shadow-[0_0_0_1px_rgba(255,255,255,0.08)]` : iconBg
+        className={`flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-lg mb-2 sm:mb-3 ${dark ? `${iconBg} shadow-[0_0_0_1px_rgba(255,255,255,0.08)]` : iconBg
           }`}
       >
-        <span className={dark ? 'text-white' : 'text-white'}>{icon}</span>
+        <span className={`${dark ? 'text-white' : 'text-white'} [&>svg]:w-4 [&>svg]:h-4 sm:[&>svg]:w-5 sm:[&>svg]:h-5`}>{icon}</span>
       </div>
 
-      <span className={`text-xs font-medium ${dark ? 'text-gray-300' : 'text-gray-500'}`}>{label}</span>
-      <h4 className={`mt-1 font-bold text-xl ${dark ? 'text-gray-50' : 'text-gray-800'}`}>{value}</h4>
+      <span className={`text-[10px] sm:text-xs font-medium ${dark ? 'text-gray-300' : 'text-gray-500'} line-clamp-1`}>{label}</span>
+      <h4 className={`mt-0.5 sm:mt-1 font-bold text-lg sm:text-xl ${dark ? 'text-gray-50' : 'text-gray-800'} truncate`}>{value}</h4>
 
       {showBadge && trend && (
-        <div className="mt-2">
+        <div className="mt-1.5 sm:mt-2">
           <Badge
             color={trendType === 'up' ? 'success' : trendType === 'down' ? 'error' : 'neutral'}
             dark={dark}
           >
             {trendType === 'up' && <ArrowUpIcon />}
             {trendType === 'down' && <ArrowDownIcon />}
-            {trend}
+            <span className="truncate max-w-[80px] sm:max-w-none">{trend}</span>
           </Badge>
         </div>
       )}
