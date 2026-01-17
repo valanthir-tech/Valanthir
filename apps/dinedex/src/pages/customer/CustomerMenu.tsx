@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { useRestaurantData } from '@/contexts/RestaurantDataContext'
+import { usePublicMenu } from '@/hooks/usePublicMenu'
 import { Loader } from '@/components/ui'
 import { usePublicRestaurantTheme, generateThemeCSSVariables } from '@/features/dine-link-builder'
 
@@ -19,7 +19,11 @@ const CustomerMenu = () => {
   const tableNumber = searchParams.get('tableNo') || 'N/A'
   const restaurantSlug = searchParams.get('restaurant') || ''
 
-  const { menuItems, menuCategories, isLoading } = useRestaurantData()
+  // Use public menu hook - works WITHOUT authentication for QR code scanning customers
+  const { menuItems, menuCategories, isLoading, error: menuError } = usePublicMenu({
+    tableId,
+    restaurantSlug
+  })
   
   // Fetch restaurant theme - try by slug first, fallback to table ID
   const { theme, isLoading: themeLoading } = usePublicRestaurantTheme({
@@ -55,20 +59,16 @@ const CustomerMenu = () => {
   const [showItemModal, setShowItemModal] = useState<string | null>(null)
   const [itemNotes, setItemNotes] = useState('')
 
-  // Filter available items only
-  const availableItems = useMemo(() => {
-    return menuItems.filter(item => item.is_available)
-  }, [menuItems])
-
+  // Menu items are already filtered to available items from the hook
   // Filter by category and search
   const filteredItems = useMemo(() => {
-    return availableItems.filter(item => {
+    return menuItems.filter(item => {
       const matchesCategory = selectedCategory === 'all' || item.category_id === selectedCategory
       const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false)
       return matchesCategory && matchesSearch
     })
-  }, [availableItems, selectedCategory, searchQuery])
+  }, [menuItems, selectedCategory, searchQuery])
 
   // Group items by category for display
   const itemsByCategory = useMemo(() => {
@@ -141,6 +141,27 @@ const CustomerMenu = () => {
     return (
       <div className="min-h-screen min-h-[100dvh] bg-gray-50 flex items-center justify-center">
         <Loader text="Loading menu..." size="lg" />
+      </div>
+    )
+  }
+
+  // Show error state if menu failed to load
+  if (menuError) {
+    return (
+      <div className="min-h-screen min-h-[100dvh] bg-gray-50 flex flex-col items-center justify-center p-4">
+        <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mb-4">
+          <svg className="w-10 h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h2 className="text-xl font-bold text-gray-900 mb-2">Unable to Load Menu</h2>
+        <p className="text-gray-500 text-center mb-4">{menuError}</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 transition-colors"
+        >
+          Try Again
+        </button>
       </div>
     )
   }

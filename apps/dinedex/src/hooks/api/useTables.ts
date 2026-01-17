@@ -507,22 +507,39 @@ export function useTables({ restaurantId, autoFetch = true }: UseTablesOptions) 
       // Create file path: qr-codes/{restaurantId}/{tableId}.png
       const filePath = `${restaurantId}/${tableId}.png`
 
-      // Upload to storage
+      // IMPORTANT: Delete old file first to ensure clean replacement
+      // This prevents caching issues where old file persists
+      await supabase.storage
+        .from('qr-codes')
+        .remove([filePath])
+      
+      // Small delay to ensure deletion is processed
+      await new Promise(resolve => setTimeout(resolve, 100))
+
+      // Upload new file to storage
       const { error: uploadError } = await supabase.storage
         .from('qr-codes')
         .upload(filePath, blob, {
           contentType: 'image/png',
+          cacheControl: '0', // Disable caching
           upsert: true // Replace if exists
         })
 
-      if (uploadError) throw uploadError
+      if (uploadError) {
+        console.error('[QR Upload] Upload error:', uploadError)
+        throw uploadError
+      }
 
       // Get public URL
       const { data: urlData } = supabase.storage
         .from('qr-codes')
         .getPublicUrl(filePath)
 
-      const publicUrl = urlData.publicUrl
+      // Add cache-busting timestamp to force browsers to load new image
+      const timestamp = Date.now()
+      const publicUrl = `${urlData.publicUrl}?t=${timestamp}`
+      
+      console.log('[QR Upload] New QR code URL:', publicUrl)
 
       // Update table with QR code URL and generated timestamp
       const { error: updateError } = await supabase
@@ -566,7 +583,20 @@ export function useTables({ restaurantId, autoFetch = true }: UseTablesOptions) 
 
   const incrementQRScanCount = useCallback(async (tableId: string): Promise<boolean> => {
     try {
-      const { error } = await supabase.rpc('increment_qr_scan_count', { p_table_id: tableId })
+      // Direct update instead of RPC - more reliable and properly typed
+      const { data: currentTable } = await supabase
+        .from('tables')
+        .select('qr_scan_count')
+        .eq('id', tableId)
+        .single()
+      
+      const currentCount = (currentTable as any)?.qr_scan_count || 0
+      
+      const { error } = await supabase
+        .from('tables')
+        .update({ qr_scan_count: currentCount + 1 } as any)
+        .eq('id', tableId)
+        
       if (error) throw error
       return true
     } catch (err) {

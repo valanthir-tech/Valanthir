@@ -63,6 +63,10 @@ const TablesQRCodes = () => {
   const generateQRCode = async (tableQR: TableQR) => {
     setIsGenerating(tableQR.id)
     try {
+      // Debug: Log the URL being encoded into the QR code
+      console.log('[QR Generation] URL being encoded:', tableQR.menuUrl)
+      console.log('[QR Generation] Base URL from getAppBaseUrl():', getAppBaseUrl())
+      
       const tempCanvas = document.createElement('canvas')
       await QRCode.toCanvas(tempCanvas, tableQR.menuUrl, {
         width: 320,
@@ -251,6 +255,10 @@ const TablesQRCodes = () => {
 
   const totalScans = qrCodes.reduce((sum, qr) => sum + qr.scans, 0)
   const avgScans = qrCodes.length > 0 ? Math.round(totalScans / qrCodes.length) : 0
+  
+  // Get the current base URL for display
+  const currentBaseUrl = getAppBaseUrl()
+  const isUsingProductionUrl = currentBaseUrl.includes('valanthir.com') || currentBaseUrl.includes('vercel.app')
 
   // Show loading state
   if (!restaurantId) {
@@ -279,6 +287,32 @@ const TablesQRCodes = () => {
             {isGeneratingAll ? 'Generating...' : 'Generate All'}
           </ActionButton>
         </PageHeader>
+
+        {/* URL Warning Banner */}
+        {!isUsingProductionUrl && (
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <h4 className="font-semibold text-amber-800">Development Mode Detected</h4>
+                <p className="text-sm text-amber-700 mt-1">
+                  QR codes are using: <code className="bg-amber-100 px-1 rounded">{currentBaseUrl}</code>
+                </p>
+                <p className="text-sm text-amber-700 mt-1">
+                  For production, set <code className="bg-amber-100 px-1 rounded">VITE_APP_URL</code> environment variable to your production domain.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Current Base URL Info */}
+        <div className="bg-gray-100 rounded-lg px-4 py-2 mb-4 text-sm">
+          <span className="text-gray-600">QR codes will link to: </span>
+          <code className={`font-mono ${isUsingProductionUrl ? 'text-green-600' : 'text-amber-600'}`}>
+            {currentBaseUrl}
+          </code>
+        </div>
 
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
