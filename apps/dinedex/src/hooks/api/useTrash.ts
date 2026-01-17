@@ -110,13 +110,34 @@ export function useTrash({ restaurantId }: UseTrashProps) {
       if (fetchError) throw fetchError
       if (!trashItem) throw new Error('Item not found in trash')
 
-      // Restore the record to its original table
       const tableName = trashItem.table_name as keyof Database['public']['Tables']
-      const { error: insertError } = await supabase
-        .from(tableName)
-        .insert(trashItem.record_data as any)
+      const recordIds = trashItem.record_ids || []
+      
+      // For tables with soft-delete (is_active), we just reactivate them
+      // instead of inserting, since the record still exists
+      const softDeleteTables = ['tables', 'spaces', 'menu_items', 'menu_categories', 'staff', 'customers', 'departments']
+      
+      if (softDeleteTables.includes(tableName)) {
+        // Reactivate the existing record(s)
+        for (const recordId of recordIds) {
+          const { error: updateError } = await supabase
+            .from(tableName)
+            .update({ is_active: true })
+            .eq('id', recordId)
 
-      if (insertError) throw insertError
+          if (updateError) {
+            console.error(`Failed to reactivate ${tableName} record ${recordId}:`, updateError)
+            throw updateError
+          }
+        }
+      } else {
+        // For non-soft-delete tables, insert the record back
+        const { error: insertError } = await supabase
+          .from(tableName)
+          .insert(trashItem.record_data as any)
+
+        if (insertError) throw insertError
+      }
 
       // Remove from trash
       const { error: deleteError } = await supabase
@@ -174,6 +195,110 @@ export function useTrash({ restaurantId }: UseTrashProps) {
     return items.filter(item => calculateDaysRemaining(item.expires_at) <= 3).length
   }
 
+  // Fetch orphaned soft-deleted records (is_active = false but not in trash)
+  const fetchOrphanedRecords = useCallback(async () => {
+    if (!restaurantId) return []
+    
+    try {
+      // Check for soft-deleted tables not in trash
+      const { data: inactiveTables, error: tablesError } = await supabase
+        .from('tables')
+        .select('*')
+        .eq('restaurant_id', restaurantId)
+        .eq('is_active', false)
+
+      if (tablesError) throw tablesError
+
+      // Get all table IDs that are in trash
+      const { data: trashItems, error: trashError } = await supabase
+        .from('trash')
+        .select('record_ids')
+        .eq('restaurant_id', restaurantId)
+        .eq('table_name', 'tables')
+
+      if (trashError) throw trashError
+
+      // Extract all table IDs from trash
+      const trashTableIds = new Set(
+        (trashItems || []).flatMap(item => item.record_ids || [])
+      )
+
+      // Find orphaned tables (inactive but not in trash)
+      const orphanedTables = (inactiveTables || []).filter(
+        table => !trashTableIds.has(table.id)
+      )
+
+      return orphanedTables
+    } catch (err) {
+      console.error('Failed to fetch orphaned records:', err)
+      return []
+    }
+  }, [restaurantId])
+
+  // Add orphaned record to trash (so it can be restored or permanently deleted)
+  const addOrphanedToTrash = useCallback(async (tableName: string, recordId: string, recordData: any) => {
+    if (!restaurantId) return false
+    
+    try {
+      const { error: trashError } = await supabase
+        .from('trash')
+        .insert({
+          restaurant_id: restaurantId,
+          table_name: tableName,
+          record_ids: [recordId],
+          record_data: recordData,
+          deleted_by: (await supabase.auth.getUser()).data.user?.id
+        })
+
+      if (trashError) throw trashError
+      
+      // Refresh items
+      await fetchItems()
+      return true
+    } catch (err) {
+      console.error('Failed to add orphaned record to trash:', err)
+      return false
+    }
+  }, [restaurantId, fetchItems])
+
+  // Restore orphaned record directly (reactivate it)
+  const restoreOrphanedRecord = useCallback(async (tableName: string, recordId: string) => {
+    if (!restaurantId) return false
+    
+    try {
+      const { error: updateError } = await supabase
+        .from(tableName as any)
+        .update({ is_active: true })
+        .eq('id', recordId)
+
+      if (updateError) throw updateError
+      
+      return true
+    } catch (err) {
+      console.error('Failed to restore orphaned record:', err)
+      return false
+    }
+  }, [restaurantId])
+
+  // Permanently delete orphaned record
+  const deleteOrphanedRecord = useCallback(async (tableName: string, recordId: string) => {
+    if (!restaurantId) return false
+    
+    try {
+      const { error: deleteError } = await supabase
+        .from(tableName as any)
+        .delete()
+        .eq('id', recordId)
+
+      if (deleteError) throw deleteError
+      
+      return true
+    } catch (err) {
+      console.error('Failed to delete orphaned record:', err)
+      return false
+    }
+  }, [restaurantId])
+
   return {
     items,
     isLoading,
@@ -184,6 +309,10 @@ export function useTrash({ restaurantId }: UseTrashProps) {
     permanentlyDelete,
     getCountByTable,
     getExpiringSoon,
-    calculateDaysRemaining
+    calculateDaysRemaining,
+    fetchOrphanedRecords,
+    addOrphanedToTrash,
+    restoreOrphanedRecord,
+    deleteOrphanedRecord
   }
 }

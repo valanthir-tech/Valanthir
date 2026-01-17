@@ -6,6 +6,14 @@ import { FilterBar, FilterSearch } from '@/components/ui/FilterBar'
 import { useToast } from '@/contexts/ToastContext'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useTrash } from '@/hooks/api'
+import { Loader2, AlertTriangle, RotateCcw, Trash2 } from 'lucide-react'
+
+interface OrphanedRecord {
+  id: string
+  table_number?: number
+  name?: string
+  [key: string]: any
+}
 
 const Trash = () => {
   const navigate = useNavigate()
@@ -18,18 +26,37 @@ const Trash = () => {
     permanentlyDelete,
     getCountByTable,
     getExpiringSoon,
-    calculateDaysRemaining
+    calculateDaysRemaining,
+    fetchOrphanedRecords,
+    restoreOrphanedRecord,
+    deleteOrphanedRecord
   } = useTrash({ restaurantId: currentRestaurant?.id || '' })
 
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedFilter, setSelectedFilter] = useState('All')
   const [tableNames, setTableNames] = useState<string[]>([])
+  const [orphanedRecords, setOrphanedRecords] = useState<OrphanedRecord[]>([])
+  const [loadingOrphaned, setLoadingOrphaned] = useState(false)
+  const [processingOrphan, setProcessingOrphan] = useState<string | null>(null)
 
   // Get unique table names for filtering
   useEffect(() => {
     const uniqueNames = [...new Set(items.map(item => item.table_name))]
     setTableNames(uniqueNames)
   }, [items])
+
+  // Fetch orphaned records on mount
+  useEffect(() => {
+    const loadOrphaned = async () => {
+      setLoadingOrphaned(true)
+      const records = await fetchOrphanedRecords()
+      setOrphanedRecords(records)
+      setLoadingOrphaned(false)
+    }
+    if (currentRestaurant?.id) {
+      loadOrphaned()
+    }
+  }, [currentRestaurant?.id, fetchOrphanedRecords])
 
   const filters = ['All', ...tableNames]
 
@@ -83,6 +110,46 @@ const Trash = () => {
         toast.success('Item Deleted', 'Item has been permanently deleted')
       } else {
         toast.error('Delete Failed', 'Failed to delete item')
+      }
+    }
+  }
+
+  // Handle restore orphaned record
+  const handleRestoreOrphaned = async (record: OrphanedRecord) => {
+    setProcessingOrphan(record.id)
+    try {
+      const success = await restoreOrphanedRecord('tables', record.id)
+      if (success) {
+        toast.success('Table Restored', `Table ${record.table_number || record.id.slice(0, 8)} has been restored`)
+        // Remove from local state
+        setOrphanedRecords(prev => prev.filter(r => r.id !== record.id))
+      } else {
+        toast.error('Restore Failed', 'Failed to restore table')
+      }
+    } catch (err) {
+      toast.error('Restore Failed', 'Failed to restore table')
+    } finally {
+      setProcessingOrphan(null)
+    }
+  }
+
+  // Handle permanently delete orphaned record
+  const handleDeleteOrphaned = async (record: OrphanedRecord) => {
+    if (confirm(`Permanently delete Table ${record.table_number || record.id.slice(0, 8)}? This action cannot be undone.`)) {
+      setProcessingOrphan(record.id)
+      try {
+        const success = await deleteOrphanedRecord('tables', record.id)
+        if (success) {
+          toast.success('Table Deleted', `Table ${record.table_number || record.id.slice(0, 8)} has been permanently deleted`)
+          // Remove from local state
+          setOrphanedRecords(prev => prev.filter(r => r.id !== record.id))
+        } else {
+          toast.error('Delete Failed', 'Failed to delete table')
+        }
+      } catch (err) {
+        toast.error('Delete Failed', 'Failed to delete table')
+      } finally {
+        setProcessingOrphan(null)
       }
     }
   }
@@ -237,6 +304,73 @@ const Trash = () => {
                   })}
                 </tbody>
               </table>
+            </div>
+          </div>
+        )}
+
+        {/* Orphaned Records Section */}
+        {orphanedRecords.length > 0 && (
+          <div className="mt-8">
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 mb-4">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                  <AlertTriangle className="w-5 h-5 text-amber-600" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-amber-900 mb-1">Orphaned Records Found</h3>
+                  <p className="text-sm text-amber-800">
+                    These records were soft-deleted but not properly moved to trash. This can happen with older deletions.
+                    You can restore them to make them active again, or permanently delete them.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+              <div className="px-6 py-4 border-b border-gray-100 bg-amber-50">
+                <h3 className="font-bold text-gray-900">Orphaned Tables ({orphanedRecords.length})</h3>
+              </div>
+              <div className="divide-y divide-gray-100">
+                {orphanedRecords.map((record) => (
+                  <div key={record.id} className="px-6 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
+                    <div>
+                      <span className="font-bold text-gray-900">
+                        Table {record.table_number || 'Unknown'}
+                      </span>
+                      <p className="text-xs text-gray-500 mt-0.5">ID: {record.id.slice(0, 8)}...</p>
+                      {record.capacity && (
+                        <p className="text-xs text-gray-500">Capacity: {record.capacity} seats</p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleRestoreOrphaned(record)}
+                        disabled={processingOrphan === record.id}
+                        className="px-3 py-1.5 bg-green-100 text-green-700 rounded-lg text-sm font-semibold hover:bg-green-200 transition-all flex items-center gap-1 disabled:opacity-50"
+                      >
+                        {processingOrphan === record.id ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <RotateCcw className="w-4 h-4" />
+                        )}
+                        Restore
+                      </button>
+                      <button
+                        onClick={() => handleDeleteOrphaned(record)}
+                        disabled={processingOrphan === record.id}
+                        className="px-3 py-1.5 bg-red-100 text-red-700 rounded-lg text-sm font-semibold hover:bg-red-200 transition-all flex items-center gap-1 disabled:opacity-50"
+                      >
+                        {processingOrphan === record.id ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-4 h-4" />
+                        )}
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}
