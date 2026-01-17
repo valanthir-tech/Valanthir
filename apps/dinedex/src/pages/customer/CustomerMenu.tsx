@@ -1,7 +1,8 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useRestaurantData } from '@/contexts/RestaurantDataContext'
 import { Loader } from '@/components/ui'
+import { usePublicRestaurantTheme, generateThemeCSSVariables } from '@/features/dine-link-builder'
 
 interface CartItem {
   id: string
@@ -16,8 +17,36 @@ const CustomerMenu = () => {
   const [searchParams] = useSearchParams()
   const tableId = searchParams.get('table') || ''
   const tableNumber = searchParams.get('tableNo') || 'N/A'
+  const restaurantSlug = searchParams.get('restaurant') || ''
 
   const { menuItems, menuCategories, isLoading } = useRestaurantData()
+  
+  // Fetch restaurant theme - try by slug first, fallback to table ID
+  const { theme, isLoading: themeLoading } = usePublicRestaurantTheme({
+    restaurantSlug: restaurantSlug,
+    tableId: tableId
+  })
+  
+  // Generate CSS variables from theme
+  const cssVariables = useMemo(() => generateThemeCSSVariables(theme), [theme])
+
+  // Apply theme CSS variables to document
+  useEffect(() => {
+    if (cssVariables) {
+      Object.entries(cssVariables).forEach(([key, value]) => {
+        document.documentElement.style.setProperty(key, value)
+      })
+    }
+    
+    return () => {
+      // Cleanup CSS variables on unmount
+      if (cssVariables) {
+        Object.keys(cssVariables).forEach(key => {
+          document.documentElement.style.removeProperty(key)
+        })
+      }
+    }
+  }, [cssVariables])
 
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [searchQuery, setSearchQuery] = useState('')
@@ -108,7 +137,7 @@ const CustomerMenu = () => {
     }
   }
 
-  if (isLoading) {
+  if (isLoading || themeLoading) {
     return (
       <div className="min-h-screen min-h-[100dvh] bg-gray-50 flex items-center justify-center">
         <Loader text="Loading menu..." size="lg" />
@@ -116,47 +145,84 @@ const CustomerMenu = () => {
     )
   }
 
+  // Theme-based styles
+  const primaryGradient = `linear-gradient(to right, var(--theme-primary), var(--theme-secondary))`
+  const primaryBg = 'var(--theme-primary)'
+  const secondaryBg = 'var(--theme-secondary)'
+
   return (
-    <div className="min-h-screen min-h-[100dvh] bg-gray-50 pb-28 overflow-x-hidden">
-      {/* Header - Compact and sticky */}
-      <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-lg border-b border-gray-100 shadow-sm safe-area-top">
-        <div className="px-4 pt-3 pb-2">
-          {/* Restaurant Info & Cart */}
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-3">
-              {/* Restaurant Logo */}
-              <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/20">
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div className="min-h-screen min-h-[100dvh] bg-gray-50 pb-8 overflow-x-hidden">
+      {/* Restaurant Header Banner */}
+      <div 
+        className="relative pt-6 pb-4 px-4 safe-area-top"
+        style={{ background: primaryGradient }}
+      >
+        {/* Background Pattern */}
+        <div className="absolute inset-0 opacity-10">
+          <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <defs>
+              <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+                <circle cx="1" cy="1" r="1" fill="white" />
+              </pattern>
+            </defs>
+            <rect width="100" height="100" fill="url(#grid)" />
+          </svg>
+        </div>
+        
+        <div className="relative flex items-center justify-between">
+          {/* Restaurant Logo & Name */}
+          <div className="flex items-center gap-3">
+            {theme.logoUrl ? (
+              <img 
+                src={theme.logoUrl} 
+                alt={theme.brandName}
+                className="w-14 h-14 rounded-2xl object-cover bg-white shadow-lg border-2 border-white/30"
+              />
+            ) : (
+              <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center shadow-lg border-2 border-white/30">
+                <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                 </svg>
               </div>
-              <div>
-                <h1 className="text-lg font-bold text-gray-900 leading-tight">Menu</h1>
-                {tableNumber !== 'N/A' && (
-                  <div className="flex items-center gap-1">
-                    <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                    <span className="text-xs text-orange-600 font-semibold">Table {tableNumber}</span>
-                  </div>
-                )}
-              </div>
-            </div>
-            <button
-              onClick={() => setShowCart(true)}
-              className="relative p-3 bg-gradient-to-br from-orange-500 to-red-500 text-white rounded-2xl shadow-lg shadow-orange-500/30 active:scale-95 transition-transform touch-manipulation"
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-              {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[22px] h-[22px] bg-white text-orange-600 rounded-full text-xs font-bold flex items-center justify-center shadow-md px-1">
-                  {cartCount}
-                </span>
+            )}
+            <div>
+              <h1 className="text-xl font-bold text-white leading-tight drop-shadow-sm">
+                {theme.brandName || 'Restaurant'}
+              </h1>
+              {tableNumber !== 'N/A' && (
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse shadow-sm"></span>
+                  <span className="text-sm text-white/90 font-medium">Table {tableNumber}</span>
+                </div>
               )}
-            </button>
+            </div>
           </div>
+          
+          {/* Cart Button */}
+          <button
+            onClick={() => setShowCart(true)}
+            className="relative p-3.5 bg-white/20 backdrop-blur text-white rounded-2xl shadow-lg active:scale-95 transition-transform touch-manipulation border border-white/30"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            {cartCount > 0 && (
+              <span 
+                className="absolute -top-1 -right-1 min-w-[22px] h-[22px] rounded-full text-xs font-bold flex items-center justify-center shadow-md px-1"
+                style={{ background: 'white', color: primaryBg }}
+              >
+                {cartCount}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
 
+      {/* Search & Categories - Sticky */}
+      <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-lg border-b border-gray-100 shadow-sm">
+        <div className="px-4 pt-3 pb-2">
           {/* Search - Clean POS style */}
-          <div className="relative mb-4">
+          <div className="relative mb-3">
             <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
@@ -165,7 +231,18 @@ const CustomerMenu = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search menu items..."
-              className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
+              className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 outline-none transition-all bg-gray-50 focus:bg-white"
+              style={{ 
+                '--tw-ring-color': `color-mix(in srgb, var(--theme-primary) 20%, transparent)`,
+              } as React.CSSProperties}
+              onFocus={(e) => {
+                e.target.style.borderColor = 'var(--theme-primary)'
+                e.target.style.boxShadow = '0 0 0 3px color-mix(in srgb, var(--theme-primary) 20%, transparent)'
+              }}
+              onBlur={(e) => {
+                e.target.style.borderColor = '#e5e7eb'
+                e.target.style.boxShadow = 'none'
+              }}
             />
           </div>
 
@@ -173,10 +250,12 @@ const CustomerMenu = () => {
           <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
             <button
               onClick={() => setSelectedCategory('all')}
-              className={`px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${selectedCategory === 'all'
-                  ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-sm'
+              className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
+                selectedCategory === 'all'
+                  ? 'text-white shadow-md'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
+              }`}
+              style={selectedCategory === 'all' ? { background: primaryGradient } : {}}
             >
               All Items
             </button>
@@ -184,16 +263,18 @@ const CustomerMenu = () => {
               <button
                 key={category.id}
                 onClick={() => setSelectedCategory(category.id)}
-                className={`px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${selectedCategory === category.id
-                    ? 'bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-sm'
+                className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
+                  selectedCategory === category.id
+                    ? 'text-white shadow-md'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  }`}
+                }`}
+                style={selectedCategory === category.id ? { background: primaryGradient } : {}}
               >
                 {category.image_url && (
                   <img
                     src={category.image_url}
                     alt={category.name}
-                    className="w-5 h-5 md:w-6 md:h-6 rounded-full object-cover"
+                    className="w-5 h-5 rounded-full object-cover"
                   />
                 )}
                 {category.name}
@@ -214,11 +295,15 @@ const CustomerMenu = () => {
               <button
                 key={item.id}
                 onClick={() => !cartItem && addToCart(item)}
-                className="bg-white rounded-xl p-3 md:p-4 text-left hover:shadow-md hover:border-orange-200 transition-all border border-gray-100 group relative active:scale-[0.98] touch-manipulation"
+                className="bg-white rounded-xl p-3 md:p-4 text-left hover:shadow-md transition-all border border-gray-100 group relative active:scale-[0.98] touch-manipulation"
+                style={{ '--hover-border': 'var(--theme-primary-light)' } as React.CSSProperties}
               >
                 {/* Quantity Badge */}
                 {cartItem && (
-                  <div className="absolute -top-2 -right-2 w-7 h-7 bg-gradient-to-r from-orange-500 to-red-600 text-white rounded-full flex items-center justify-center text-xs font-bold shadow-md z-10">
+                  <div 
+                    className="absolute -top-2 -right-2 w-7 h-7 text-white rounded-full flex items-center justify-center text-xs font-bold shadow-md z-10"
+                    style={{ background: primaryGradient }}
+                  >
                     {cartItem.quantity}
                   </div>
                 )}
@@ -226,7 +311,7 @@ const CustomerMenu = () => {
                 {/* Item Info */}
                 <div className="space-y-2">
                   <div className="flex items-start justify-between mb-2">
-                    <h3 className="font-semibold text-gray-900 text-xs md:text-sm group-hover:bg-gradient-to-r group-hover:from-orange-600 group-hover:to-red-600 group-hover:bg-clip-text group-hover:text-transparent transition-all line-clamp-2">
+                    <h3 className="font-semibold text-gray-900 text-xs md:text-sm transition-all line-clamp-2 group-hover:text-[var(--theme-primary)]">
                       {item.name}
                     </h3>
                     {item.is_veg !== undefined && (
@@ -254,7 +339,10 @@ const CustomerMenu = () => {
                   </div>
 
                   <div className="flex items-center justify-between pt-1">
-                    <span className="bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent font-bold text-sm md:text-base">
+                    <span 
+                      className="font-bold text-sm md:text-base"
+                      style={{ color: 'var(--theme-primary)' }}
+                    >
                       Rs. {item.price}
                     </span>
                     {item.prep_time_minutes && (
@@ -287,7 +375,8 @@ const CustomerMenu = () => {
                           e.stopPropagation()
                           updateQuantity(item.id, 1)
                         }}
-                        className="w-7 h-7 rounded-lg bg-gradient-to-r from-orange-500 to-red-600 text-white flex items-center justify-center hover:from-orange-600 hover:to-red-700 transition-all shadow-sm"
+                        className="w-7 h-7 rounded-lg text-white flex items-center justify-center transition-all shadow-sm"
+                        style={{ background: primaryGradient }}
                       >
                         <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
@@ -304,7 +393,7 @@ const CustomerMenu = () => {
                         setShowItemModal(item.id)
                         setItemNotes(cartItem.notes || '')
                       }}
-                      className="w-full pt-2 text-[10px] text-gray-400 hover:text-orange-600 flex items-center justify-center gap-1 border-t border-gray-100"
+                      className="w-full pt-2 text-[10px] text-gray-400 flex items-center justify-center gap-1 border-t border-gray-100 hover:text-[var(--theme-primary)]"
                     >
                       <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -327,36 +416,17 @@ const CustomerMenu = () => {
             <p className="text-sm text-gray-400 mb-4">Try adjusting your search or category</p>
             <button
               onClick={() => { setSearchQuery(''); setSelectedCategory('all') }}
-              className="px-6 py-2.5 bg-orange-100 text-orange-600 rounded-xl font-medium text-sm hover:bg-orange-200 transition-colors"
+              className="px-6 py-2.5 rounded-xl font-medium text-sm transition-colors"
+              style={{ 
+                backgroundColor: 'color-mix(in srgb, var(--theme-primary) 15%, transparent)',
+                color: 'var(--theme-primary)'
+              }}
             >
               Clear filters
             </button>
           </div>
         )}
       </div>
-
-      {/* Floating Cart Button - Fixed at bottom */}
-      {cartCount > 0 && !showCart && (
-        <div className="fixed bottom-0 left-0 right-0 z-50 p-4 pb-6 safe-area-bottom bg-gradient-to-t from-gray-50 via-gray-50 to-transparent pt-8">
-          <button
-            onClick={() => setShowCart(true)}
-            className="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-2xl p-4 shadow-2xl shadow-orange-500/40 flex items-center justify-between active:scale-[0.98] transition-all touch-manipulation"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                <span className="text-xl font-black">{cartCount}</span>
-              </div>
-              <div className="text-left">
-                <div className="font-bold text-base">View Cart</div>
-                <div className="text-sm text-orange-100">{cartCount} item{cartCount > 1 ? 's' : ''} added</div>
-              </div>
-            </div>
-            <div className="text-right">
-              <div className="text-xl font-black">Rs. {cartTotal.toLocaleString()}</div>
-            </div>
-          </button>
-        </div>
-      )}
 
       {/* Cart Drawer */}
       {showCart && (
@@ -407,20 +477,20 @@ const CustomerMenu = () => {
                         <h3 className="font-semibold text-gray-900">{item.name}</h3>
                         <p className="text-sm text-gray-500">{item.category}</p>
                         {item.notes && (
-                          <p className="text-xs text-orange-600 mt-1">Note: {item.notes}</p>
+                          <p className="text-xs mt-1" style={{ color: 'var(--theme-primary)' }}>Note: {item.notes}</p>
                         )}
                         <div className="flex items-center gap-3 mt-2">
                           <div className="flex items-center bg-white rounded-lg border border-gray-200">
                             <button
                               onClick={() => updateQuantity(item.id, -1)}
-                              className="px-3 py-1.5 text-gray-600 hover:text-orange-600 transition-colors"
+                              className="px-3 py-1.5 text-gray-600 hover:text-[var(--theme-primary)] transition-colors"
                             >
                               -
                             </button>
                             <span className="px-2 font-medium">{item.quantity}</span>
                             <button
                               onClick={() => updateQuantity(item.id, 1)}
-                              className="px-3 py-1.5 text-gray-600 hover:text-orange-600 transition-colors"
+                              className="px-3 py-1.5 text-gray-600 hover:text-[var(--theme-primary)] transition-colors"
                             >
                               +
                             </button>
@@ -464,15 +534,19 @@ const CustomerMenu = () => {
                   </div>
                   <div className="flex justify-between font-bold text-lg pt-2 border-t border-gray-200">
                     <span className="text-gray-900">Total</span>
-                    <span className="text-orange-600">Rs. {Math.round(cartTotal * 1.23).toLocaleString()}</span>
+                    <span style={{ color: 'var(--theme-primary)' }}>Rs. {Math.round(cartTotal * 1.23).toLocaleString()}</span>
                   </div>
                 </div>
 
                 {/* Place Order Button */}
                 <Link
-                  to={`/customer/checkout?table=${tableId}&tableNo=${tableNumber}`}
+                  to={`/customer/checkout?table=${tableId}&tableNo=${tableNumber}&restaurant=${restaurantSlug}`}
                   state={{ cart, total: Math.round(cartTotal * 1.23) }}
-                  className="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-xl py-4 font-bold text-center block hover:shadow-lg hover:shadow-orange-500/30 transition-all active:scale-[0.98]"
+                  className="w-full text-white rounded-xl py-4 font-bold text-center block hover:shadow-lg transition-all active:scale-[0.98]"
+                  style={{ 
+                    background: primaryGradient,
+                    boxShadow: `0 10px 15px -3px color-mix(in srgb, var(--theme-primary) 30%, transparent)`
+                  }}
                 >
                   Place Order - Rs. {Math.round(cartTotal * 1.23).toLocaleString()}
                 </Link>
@@ -493,7 +567,19 @@ const CustomerMenu = () => {
               onChange={(e) => setItemNotes(e.target.value)}
               placeholder="e.g., No onions, extra spicy..."
               rows={3}
-              className="w-full px-4 py-3 bg-gray-50 text-gray-900 placeholder:text-gray-400 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 resize-none"
+              className="w-full px-4 py-3 bg-gray-50 text-gray-900 placeholder:text-gray-400 rounded-xl border border-gray-200 outline-none resize-none"
+              style={{
+                '--focus-border': 'var(--theme-primary)',
+                '--focus-ring': 'color-mix(in srgb, var(--theme-primary) 20%, transparent)'
+              } as React.CSSProperties}
+              onFocus={(e) => {
+                e.target.style.borderColor = 'var(--theme-primary)'
+                e.target.style.boxShadow = '0 0 0 3px color-mix(in srgb, var(--theme-primary) 20%, transparent)'
+              }}
+              onBlur={(e) => {
+                e.target.style.borderColor = '#e5e7eb'
+                e.target.style.boxShadow = 'none'
+              }}
             />
             <div className="flex gap-3 mt-4">
               <button
@@ -502,7 +588,8 @@ const CustomerMenu = () => {
                   setShowItemModal(null)
                   setItemNotes('')
                 }}
-                className="flex-1 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-xl py-3 font-medium"
+                className="flex-1 text-white rounded-xl py-3 font-medium"
+                style={{ background: primaryGradient }}
               >
                 Save
               </button>

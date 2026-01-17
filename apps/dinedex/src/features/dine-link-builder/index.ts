@@ -21,15 +21,19 @@
 
 // Types
 export * from './types'
+export * from './types/shared-theme'
 
 // Constants
 export * from './constants'
+export * from './constants/theme-presets'
 
 // Hooks
-export { useDineLinkBuilder, useDineLinkPublic } from './hooks'
+export { useDineLinkBuilder, useDineLinkPublic, useRestaurantTheme, usePublicRestaurantTheme } from './hooks'
 
 // Utility Functions
 export * from './utils'
+// Re-export themeGenerator functions explicitly to avoid conflicts
+export { generateThemeCSSVariables, hexToRgb, loadThemeFonts } from './utils/themeGenerator'
 
 // Components
 export {
@@ -66,3 +70,18 @@ export {
   // Public Components
   DineLinkPublicPage,
 } from './components'
+
+// Theme Components
+export { ThemeProvider, useTheme, ThemeEditor, ThemeSettingsPage } from './components/theme'
+
+// Shared Themed Components
+export {
+  ThemedButton,
+  ThemedCard,
+  ThemedBadge,
+  ThemedInput,
+  ThemedHeader,
+  ThemedCategoryPill,
+  ThemedPriceTag,
+  ThemedMenuItem
+} from './components/shared'

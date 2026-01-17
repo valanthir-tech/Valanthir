@@ -487,6 +487,95 @@ export function useTables({ restaurantId, autoFetch = true }: UseTablesOptions) 
   }, [generateQRToken])
 
   // ============================================================================
+  // UPLOAD QR CODE IMAGE TO STORAGE
+  // ============================================================================
+
+  const uploadQRCodeImage = useCallback(async (
+    tableId: string,
+    qrCodeDataUrl: string
+  ): Promise<string | null> => {
+    if (!restaurantId) {
+      setError('Restaurant ID is required')
+      return null
+    }
+
+    try {
+      // Convert data URL to blob
+      const response = await fetch(qrCodeDataUrl)
+      const blob = await response.blob()
+
+      // Create file path: qr-codes/{restaurantId}/{tableId}.png
+      const filePath = `${restaurantId}/${tableId}.png`
+
+      // Upload to storage
+      const { error: uploadError } = await supabase.storage
+        .from('qr-codes')
+        .upload(filePath, blob, {
+          contentType: 'image/png',
+          upsert: true // Replace if exists
+        })
+
+      if (uploadError) throw uploadError
+
+      // Get public URL
+      const { data: urlData } = supabase.storage
+        .from('qr-codes')
+        .getPublicUrl(filePath)
+
+      const publicUrl = urlData.publicUrl
+
+      // Update table with QR code URL and generated timestamp
+      const { error: updateError } = await supabase
+        .from('tables')
+        .update({
+          qr_code_url: publicUrl,
+          qr_code_generated_at: new Date().toISOString()
+        })
+        .eq('id', tableId)
+
+      if (updateError) throw updateError
+
+      // Update local state
+      setTables(prev => prev.map(t =>
+        t.id === tableId 
+          ? { ...t, qr_code_url: publicUrl, qr_code_generated_at: new Date().toISOString() } 
+          : t
+      ))
+
+      return publicUrl
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to upload QR code'
+      setError(message)
+      console.error('Error uploading QR code:', err)
+      return null
+    }
+  }, [restaurantId])
+
+  // ============================================================================
+  // GET QR CODE URL FOR A TABLE
+  // ============================================================================
+
+  const getQRCodeUrl = useCallback((tableId: string): string | null => {
+    const table = tables.find(t => t.id === tableId)
+    return table?.qr_code_url || null
+  }, [tables])
+
+  // ============================================================================
+  // INCREMENT QR SCAN COUNT
+  // ============================================================================
+
+  const incrementQRScanCount = useCallback(async (tableId: string): Promise<boolean> => {
+    try {
+      const { error } = await supabase.rpc('increment_qr_scan_count', { p_table_id: tableId })
+      if (error) throw error
+      return true
+    } catch (err) {
+      console.error('Error incrementing QR scan count:', err)
+      return false
+    }
+  }, [])
+
+  // ============================================================================
   // BULK UPDATE TABLE STATUS
   // ============================================================================
 
@@ -589,6 +678,9 @@ export function useTables({ restaurantId, autoFetch = true }: UseTablesOptions) 
     regenerateQRToken,
     bulkUpdateTableStatus,
     bulkDeleteTables,
+    uploadQRCodeImage,
+    getQRCodeUrl,
+    incrementQRScanCount,
   }
 }
 

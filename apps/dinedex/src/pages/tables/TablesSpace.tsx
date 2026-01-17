@@ -5,6 +5,7 @@ import { useSpaces } from '@/hooks/api/useSpaces'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useToast } from '@/contexts/ToastContext'
 import type { Space } from '@/lib/database.types'
+import { getAppBaseUrl } from '@/config/routes'
 
 // Extended space type with display properties
 type DisplaySpace = Space & {
@@ -769,12 +770,12 @@ const TablesSpace = () => {
                     <input
                       type="text"
                       readOnly
-                      value={`${window.location.origin}/customer/entry?space=${selectedSpaceForQR.id}&spaceName=${encodeURIComponent(selectedSpaceForQR.name)}`}
+                      value={`${getAppBaseUrl()}/customer/entry?space=${selectedSpaceForQR.id}&spaceName=${encodeURIComponent(selectedSpaceForQR.name)}`}
                       className="flex-1 px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-gray-700 truncate"
                     />
                     <button
                       onClick={() => {
-                        const link = `${window.location.origin}/customer/entry?space=${selectedSpaceForQR.id}&spaceName=${encodeURIComponent(selectedSpaceForQR.name)}`
+                        const link = `${getAppBaseUrl()}/customer/entry?space=${selectedSpaceForQR.id}&spaceName=${encodeURIComponent(selectedSpaceForQR.name)}`
                         navigator.clipboard.writeText(link)
                         success('Link copied to clipboard!')
                       }}

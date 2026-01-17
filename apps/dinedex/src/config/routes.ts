@@ -120,8 +120,19 @@ export const buildRoute = {
     `${ROUTES.customerEntry}?space=${spaceId}&spaceName=${encodeURIComponent(spaceName)}`,
 }
 
-// For external URLs (QR codes, invite links) - uses full origin
-export const externalUrl = (path: string) => `${window.location.origin}${path}`
+// Get the app base URL - uses VITE_APP_URL in production, fallback to window.location.origin
+export const getAppBaseUrl = () => {
+  // Use environment variable if set (for production)
+  const envUrl = import.meta.env.VITE_APP_URL
+  if (envUrl) {
+    return envUrl.replace(/\/$/, '') // Remove trailing slash
+  }
+  // Fallback to current origin (works in development)
+  return window.location.origin
+}
+
+// For external URLs (QR codes, invite links) - uses production URL
+export const externalUrl = (path: string) => `${getAppBaseUrl()}${path}`
 
 // Helper to check if current path matches a route (for active state)
 export const isActiveRoute = (currentPath: string, routePath: string) => {

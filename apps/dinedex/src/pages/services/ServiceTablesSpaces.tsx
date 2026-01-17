@@ -34,6 +34,7 @@ const ServiceTablesSpaces = () => {
     regenerateQRToken,
     bulkUpdateTableStatus,
     bulkDeleteTables,
+    uploadQRCodeImage,
   } = useTables({ restaurantId, autoFetch: false })
 
   // Spaces hook
@@ -216,29 +217,29 @@ const ServiceTablesSpaces = () => {
   }
 
   // QR Codes state
-  const [qrCodeData, setQrCodeData] = useState<Record<string, { qrCode: string; lastGenerated: string }>>({})
   const [selectedQR, setSelectedQR] = useState<any>(null)
   const [showQRPreview, setShowQRPreview] = useState(false)
+  const [isGeneratingQR, setIsGeneratingQR] = useState<string | null>(null)
 
   const qrCodes = useMemo(() => {
     return tables.map(table => {
       const space = tableSpaces.find(s => s.id === table.space_id)
-      const qrData = qrCodeData[table.id] || { qrCode: '', lastGenerated: '' }
-      const menuUrl = `${window.location.origin}/customer/entry?table=${table.id}&tableNo=${table.table_number}`
+      const menuUrl = `${getAppBaseUrl()}/customer/entry?table=${table.id}&tableNo=${table.table_number}`
       return {
         id: table.id,
         tableNo: table.table_number,
         floor: space?.name || 'Unassigned',
-        qrCode: qrData.qrCode,
+        qrCode: (table as any).qr_code_url || '', // Use database URL
         menuUrl,
-        lastGenerated: qrData.lastGenerated || (table as any).qr_code_generated_at?.split('T')[0] || '',
+        lastGenerated: (table as any).qr_code_generated_at?.split('T')[0] || '',
         scans: (table as any).qr_scan_count || 0,
         token: table.qr_code_token
       }
     })
-  }, [tables, tableSpaces, qrCodeData])
+  }, [tables, tableSpaces])
 
   const generateQRCode = async (table: any) => {
+    setIsGeneratingQR(table.id)
     try {
       // Generate or regenerate token
       let token = table.token
@@ -246,11 +247,12 @@ const ServiceTablesSpaces = () => {
         token = await generateQRToken(table.id)
         if (!token) {
           toast.error('Failed to generate QR token')
+          setIsGeneratingQR(null)
           return
         }
       }
 
-      const menuUrl = `${window.location.origin}/customer/entry?table=${table.id}&tableNo=${table.table_number}`
+      const menuUrl = `${getAppBaseUrl()}/customer/entry?table=${table.id}&tableNo=${table.table_number}`
 
       const tempCanvas = document.createElement('canvas')
       await QRCode.toCanvas(tempCanvas, menuUrl, {
@@ -261,7 +263,10 @@ const ServiceTablesSpaces = () => {
 
       const canvas = document.createElement('canvas')
       const ctx = canvas.getContext('2d')
-      if (!ctx) return
+      if (!ctx) {
+        setIsGeneratingQR(null)
+        return
+      }
 
       // Minimal layout: light background with a white card so edges are visible on white paper
       canvas.width = 480
@@ -289,18 +294,27 @@ const ServiceTablesSpaces = () => {
       ctx.fillStyle = '#111827' // neutral dark
       ctx.font = 'bold 28px Arial, sans-serif'
       ctx.textAlign = 'center'
+      ctx.fillText(`Table ${table.tableNo}`, canvas.width / 2, qrY + qrSize + 40)
 
-      const qrDataUrl = canvas.toDataURL()
-      setQrCodeData(prev => ({
-        ...prev,
-        [table.id]: { qrCode: qrDataUrl, lastGenerated: new Date().toISOString().split('T')[0] }
-      }))
-      setSelectedQR({ ...table, qrCode: qrDataUrl })
-      setShowQRPreview(true)
-      toast.success('QR code generated successfully')
+      const qrDataUrl = canvas.toDataURL('image/png')
+      
+      // Upload to Supabase storage and update database
+      const publicUrl = await uploadQRCodeImage(table.id, qrDataUrl)
+      
+      if (publicUrl) {
+        // Refresh tables to get updated data
+        await fetchTables()
+        setSelectedQR({ ...table, qrCode: publicUrl })
+        setShowQRPreview(true)
+        toast.success('QR code generated and saved!')
+      } else {
+        toast.error('Failed to save QR code')
+      }
     } catch (error) {
       console.error('Error generating QR code:', error)
       toast.error('Failed to generate QR code')
+    } finally {
+      setIsGeneratingQR(null)
     }
   }
 
@@ -308,7 +322,6 @@ const ServiceTablesSpaces = () => {
     const token = await regenerateQRToken(table.id)
     if (token) {
       await generateQRCode({ ...table, token })
-      toast.success('QR code regenerated successfully')
     }
   }
 

@@ -40,6 +40,7 @@ const CustomerEntry = () => {
   const [searchParams] = useSearchParams()
   const tableId = searchParams.get('table') || ''
   const tableNo = searchParams.get('tableNo') || 'Table'
+  const restaurantSlug = searchParams.get('restaurant') || ''
 
   const [method, setMethod] = useState<EntryMethod>('select')
   const [email, setEmail] = useState('')
@@ -99,8 +100,9 @@ const CustomerEntry = () => {
     // Small delay for UX
     await new Promise(resolve => setTimeout(resolve, 300))
 
-    // Navigate to menu with table params
-    navigate(`/customer/menu?table=${tableId}&tableNo=${tableNo}`)
+    // Navigate to menu with table params and restaurant slug for theming
+    const menuUrl = `/customer/menu?table=${tableId}&tableNo=${tableNo}${restaurantSlug ? `&restaurant=${restaurantSlug}` : ''}`
+    navigate(menuUrl)
   }
 
   const handleGuestContinue = () => {
@@ -115,7 +117,8 @@ const CustomerEntry = () => {
     }
 
     sessionStorage.setItem('customerInfo', JSON.stringify(customerInfo))
-    navigate(`/customer/menu?table=${tableId}&tableNo=${tableNo}`)
+    const menuUrl = `/customer/menu?table=${tableId}&tableNo=${tableNo}${restaurantSlug ? `&restaurant=${restaurantSlug}` : ''}`
+    navigate(menuUrl)
   }
 
   return (

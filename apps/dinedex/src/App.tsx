@@ -59,6 +59,7 @@ import Invoices from './pages/settings/Invoices'
 import KOTSetting from './pages/settings/KOTSetting'
 import Printer from './pages/settings/Printer'
 import SupportFeedback from './pages/settings/SupportFeedback'
+import ThemeSettings from './pages/settings/ThemeSettings'
 import KOT from './pages/KOT'
 import Customer from './pages/customer/Customer'
 import CustomerEntry from './pages/customer/CustomerEntry'
@@ -219,6 +220,7 @@ const DineDex = () => {
             {/* Settings Routes */}
             <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
             <Route path="/settings/restaurant-details" element={<ProtectedRoute><RestaurantDetails /></ProtectedRoute>} />
+            <Route path="/settings/theme" element={<ProtectedRoute><ThemeSettings /></ProtectedRoute>} />
             <Route path="/settings/tax-rates" element={<ProtectedRoute><TaxRates /></ProtectedRoute>} />
             <Route path="/settings/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
             <Route path="/settings/activity-log" element={<ProtectedRoute><ActivityLog /></ProtectedRoute>} />
