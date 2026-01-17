@@ -3,6 +3,7 @@
 // ============================================================================
 
 import React, { useMemo } from 'react'
+import DOMPurify from 'dompurify'
 import type { CustomBlockContent, ThemeConfig } from '../../types'
 
 interface CustomBlockProps {
@@ -19,10 +20,10 @@ const CodeIcon = ({ className = "w-8 h-8", style }: { className?: string; style?
 )
 
 // Text Content Renderer
-const TextContent = ({ 
-  text, 
-  theme 
-}: { 
+const TextContent = ({
+  text,
+  theme
+}: {
   text: string
   theme: ThemeConfig
 }) => {
@@ -30,12 +31,12 @@ const TextContent = ({
   const renderFormattedText = useMemo(() => {
     // Split by line breaks
     const lines = text.split('\n')
-    
+
     return lines.map((line, i) => {
       // Heading 2 (## text)
       if (line.startsWith('## ')) {
         return (
-          <h2 
+          <h2
             key={i}
             className="text-xl font-bold mb-2"
             style={{ color: theme.textColor }}
@@ -44,11 +45,11 @@ const TextContent = ({
           </h2>
         )
       }
-      
+
       // Heading 3 (### text)
       if (line.startsWith('### ')) {
         return (
-          <h3 
+          <h3
             key={i}
             className="text-lg font-semibold mb-2"
             style={{ color: theme.textColor }}
@@ -61,7 +62,7 @@ const TextContent = ({
       // Bullet points (- text or * text)
       if (line.match(/^[-*] /)) {
         return (
-          <li 
+          <li
             key={i}
             className="ml-4 list-disc"
             style={{ color: theme.textColor }}
@@ -78,7 +79,7 @@ const TextContent = ({
 
       // Regular paragraph
       return (
-        <p 
+        <p
           key={i}
           className="mb-2"
           style={{ color: theme.textColor }}
@@ -93,11 +94,11 @@ const TextContent = ({
 }
 
 // HTML Content Renderer (sanitized)
-const HtmlContent = ({ 
-  html, 
+const HtmlContent = ({
+  html,
   theme,
-  isEditing 
-}: { 
+  isEditing
+}: {
   html: string
   theme: ThemeConfig
   isEditing?: boolean
@@ -106,9 +107,9 @@ const HtmlContent = ({
   if (isEditing) {
     return (
       <div className="space-y-4">
-        <div 
+        <div
           className="p-3 rounded-lg border-2 border-dashed flex items-center gap-2"
-          style={{ 
+          style={{
             borderColor: theme.mutedTextColor + '40',
             backgroundColor: theme.mutedTextColor + '10'
           }}
@@ -118,7 +119,7 @@ const HtmlContent = ({
             Custom HTML Block
           </span>
         </div>
-        <div 
+        <div
           className="text-sm"
           style={{ color: theme.mutedTextColor }}
         >
@@ -128,14 +129,11 @@ const HtmlContent = ({
     )
   }
 
-  // Basic XSS protection - remove script tags
-  const sanitizedHtml = html
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-    .replace(/on\w+="[^"]*"/gi, '')
-    .replace(/on\w+='[^']*'/gi, '')
+  // Sanitize HTML using DOMPurify to prevent XSS attacks
+  const sanitizedHtml = DOMPurify.sanitize(html)
 
   return (
-    <div 
+    <div
       className="custom-html-content"
       dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
       style={{
@@ -150,10 +148,10 @@ const HtmlContent = ({
   )
 }
 
-export default function CustomBlock({ 
-  content, 
-  theme, 
-  isEditing 
+export default function CustomBlock({
+  content,
+  theme,
+  isEditing
 }: CustomBlockProps) {
   const contentType = content.contentType || 'text'
 
@@ -161,7 +159,7 @@ export default function CustomBlock({
   if (!content.content && !content.htmlContent) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-center p-4">
-        <CodeIcon 
+        <CodeIcon
           className="w-12 h-12 mb-4"
           style={{ color: theme.mutedTextColor }}
         />
@@ -185,7 +183,7 @@ export default function CustomBlock({
   const alignment = alignmentClasses[content.textAlign || 'left']
 
   return (
-    <div 
+    <div
       className={`h-full p-4 overflow-auto ${alignment}`}
       style={{
         backgroundColor: content.backgroundColor || 'transparent'
@@ -193,7 +191,7 @@ export default function CustomBlock({
     >
       {/* Title */}
       {content.title && (
-        <h3 
+        <h3
           className="font-bold text-xl mb-4"
           style={{ color: theme.textColor }}
         >
@@ -207,10 +205,10 @@ export default function CustomBlock({
       )}
 
       {contentType === 'html' && content.htmlContent && (
-        <HtmlContent 
-          html={content.htmlContent} 
-          theme={theme} 
-          isEditing={isEditing} 
+        <HtmlContent
+          html={content.htmlContent}
+          theme={theme}
+          isEditing={isEditing}
         />
       )}
     </div>

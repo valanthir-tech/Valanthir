@@ -41,21 +41,35 @@
     }
   ],
   "screenshots": [],
-  "categories": ["business", "productivity", "utilities"],
+  "categories": [
+    "business",
+    "productivity",
+    "utilities"
+  ],
   "shortcuts": [
     {
       "name": "Products",
       "short_name": "Products",
       "description": "View all products",
       "url": "/#products",
-      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+      "icons": [
+        {
+          "src": "/favicon.svg",
+          "sizes": "any"
+        }
+      ]
     },
     {
       "name": "Features",
       "short_name": "Features",
       "description": "Explore features",
       "url": "/#features",
-      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+      "icons": [
+        {
+          "src": "/favicon.svg",
+          "sizes": "any"
+        }
+      ]
     }
   ],
   "prefer_related_applications": false

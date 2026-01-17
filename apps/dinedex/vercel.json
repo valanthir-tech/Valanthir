@@ -1,7 +1,7 @@
 {
   "framework": "vite",
-  "installCommand": "npm install -g pnpm && cd ../.. && pnpm install --no-frozen-lockfile --ignore-scripts",
-  "buildCommand": "pnpm build",
+  "installCommand": "npm install",
+  "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
     {

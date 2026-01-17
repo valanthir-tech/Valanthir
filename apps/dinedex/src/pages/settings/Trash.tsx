@@ -11,7 +11,7 @@ import { Loader2, AlertTriangle, RotateCcw, Trash2 } from 'lucide-react'
 interface OrphanedRecord {
   id: string
   table_number?: number
-  name?: string
+  name?: string | null
   [key: string]: any
 }
 

@@ -3,6 +3,7 @@
 // ============================================================================
 
 import React from 'react'
+import DOMPurify from 'dompurify'
 import type { AboutBlockContent, ThemeConfig } from '../../types'
 
 interface AboutBlockProps {
@@ -32,18 +33,18 @@ export default function AboutBlock({ content, theme, isEditing }: AboutBlockProp
           alt=""
           className="absolute inset-0 w-full h-full object-cover"
         />
-        
+
         {/* Overlay */}
         <div className="absolute inset-0 bg-black/50" />
-        
+
         {/* Content */}
         <div className="relative z-10 h-full flex flex-col justify-center p-6 text-white">
           <h3 className="font-bold text-xl mb-3">
             {content.title || 'About Us'}
           </h3>
-          <div 
+          <div
             className="text-sm opacity-90"
-            dangerouslySetInnerHTML={{ __html: content.content || '' }}
+            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content.content || '') }}
           />
         </div>
       </div>
@@ -54,9 +55,8 @@ export default function AboutBlock({ content, theme, isEditing }: AboutBlockProp
     <div className={`flex ${layoutClass} gap-4 h-full`}>
       {/* Image */}
       {content.imageUrl && (
-        <div className={`${
-          position === 'top' ? 'w-full h-32' : 'w-1/3 min-h-full'
-        } flex-shrink-0`}>
+        <div className={`${position === 'top' ? 'w-full h-32' : 'w-1/3 min-h-full'
+          } flex-shrink-0`}>
           <img
             src={content.imageUrl}
             alt=""
@@ -68,12 +68,12 @@ export default function AboutBlock({ content, theme, isEditing }: AboutBlockProp
       {/* Content */}
       <div className="flex-1 flex flex-col">
         {/* Title */}
-        <h3 
+        <h3
           className="font-semibold text-lg mb-3"
-          style={{ 
+          style={{
             color: theme.textColor,
-            fontFamily: theme.headingFont 
-              ? `'${theme.headingFont}', serif` 
+            fontFamily: theme.headingFont
+              ? `'${theme.headingFont}', serif`
               : 'inherit'
           }}
         >
@@ -82,18 +82,18 @@ export default function AboutBlock({ content, theme, isEditing }: AboutBlockProp
 
         {/* Text Content */}
         {content.content ? (
-          <div 
+          <div
             className="text-sm leading-relaxed prose prose-sm max-w-none"
             style={{ color: theme.textColor }}
-            dangerouslySetInnerHTML={{ __html: content.content }}
+            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content.content) }}
           />
         ) : (
-          <p 
+          <p
             className="text-sm"
             style={{ color: theme.mutedTextColor }}
           >
-            {isEditing 
-              ? 'Click to add your story...' 
+            {isEditing
+              ? 'Click to add your story...'
               : 'No description available.'
             }
           </p>

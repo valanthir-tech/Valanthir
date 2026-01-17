@@ -10,6 +10,13 @@ import Checkbox from '@/components/shared/Checkbox'
 import QRCode from 'qrcode'
 import type { TableStatus } from '@/lib/database.types'
 
+const getAppBaseUrl = () => {
+  if (typeof window !== 'undefined') {
+    return window.location.origin
+  }
+  return ''
+}
+
 const ServiceTablesSpaces = () => {
   const toast = useToast()
   const { currentRestaurant } = useSupabaseAuth()
@@ -297,10 +304,10 @@ const ServiceTablesSpaces = () => {
       ctx.fillText(`Table ${table.tableNo}`, canvas.width / 2, qrY + qrSize + 40)
 
       const qrDataUrl = canvas.toDataURL('image/png')
-      
+
       // Upload to Supabase storage and update database
       const publicUrl = await uploadQRCodeImage(table.id, qrDataUrl)
-      
+
       if (publicUrl) {
         // Refresh tables to get updated data
         await fetchTables()
@@ -325,13 +332,31 @@ const ServiceTablesSpaces = () => {
     }
   }
 
-  const downloadQRCode = (table: any) => {
+  const downloadQRCode = async (table: any) => {
     if (!table.qrCode) return
-    const link = document.createElement('a')
-    link.download = `QR-Table-${table.tableNo}.png`
-    link.href = table.qrCode
-    link.click()
-    toast.success('QR code downloaded')
+
+    try {
+      const response = await fetch(table.qrCode, {
+        method: 'GET',
+        mode: 'cors',
+      })
+
+      if (!response.ok) throw new Error('Network response was not ok')
+
+      const blob = await response.blob()
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `QR-Table-${table.tableNo}.png`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+      toast.success('QR code downloaded successfully')
+    } catch (error) {
+      console.error('Error downloading QR code:', error)
+      toast.error('Failed to download QR code')
+    }
   }
 
   const printQRCode = (table: any) => {

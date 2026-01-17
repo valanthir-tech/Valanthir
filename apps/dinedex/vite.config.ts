@@ -15,8 +15,9 @@ export default defineConfig({
       '@lib': path.resolve(__dirname, './src/lib'),
       '@types': path.resolve(__dirname, './src/types'),
       '@contexts': path.resolve(__dirname, './src/contexts'),
-      '@ui': path.resolve(__dirname, '../../packages/ui/src'),
-      '@utils': path.resolve(__dirname, '../../packages/utils/src'),
+      '@ui': path.resolve(__dirname, './src/components/ui'),
+      '@utils': path.resolve(__dirname, './src/utils'),
+      '@valanthir/utils': path.resolve(__dirname, './src/utils'),
     },
   },
   server: {

@@ -66,7 +66,7 @@ const TablesQRCodes = () => {
       // Debug: Log the URL being encoded into the QR code
       console.log('[QR Generation] URL being encoded:', tableQR.menuUrl)
       console.log('[QR Generation] Base URL from getAppBaseUrl():', getAppBaseUrl())
-      
+
       const tempCanvas = document.createElement('canvas')
       await QRCode.toCanvas(tempCanvas, tableQR.menuUrl, {
         width: 320,
@@ -105,10 +105,10 @@ const TablesQRCodes = () => {
       ctx.fillText(`Table ${tableQR.tableNo}`, canvas.width / 2, qrY + qrSize + 40)
 
       const qrDataUrl = canvas.toDataURL('image/png')
-      
+
       // Upload to Supabase storage and update database
       const publicUrl = await uploadQRCodeImage(tableQR.id, qrDataUrl)
-      
+
       if (publicUrl) {
         // Refresh tables to get updated data
         await fetchTables()
@@ -175,7 +175,7 @@ const TablesQRCodes = () => {
 
         const qrDataUrl = canvas.toDataURL('image/png')
         const publicUrl = await uploadQRCodeImage(qr.id, qrDataUrl)
-        
+
         if (publicUrl) {
           successCount++
         } else {
@@ -202,12 +202,31 @@ const TablesQRCodes = () => {
     await generateQRCode(tableQR)
   }
 
-  const downloadQRCode = (tableQR: TableQR) => {
+  const downloadQRCode = async (tableQR: TableQR) => {
     if (!tableQR.qrCode) return
-    const link = document.createElement('a')
-    link.download = `QR-${tableQR.tableNo}.png`
-    link.href = tableQR.qrCode
-    link.click()
+
+    try {
+      const response = await fetch(tableQR.qrCode, {
+        method: 'GET',
+        mode: 'cors',
+      })
+
+      if (!response.ok) throw new Error('Network response was not ok')
+
+      const blob = await response.blob()
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `QR-Table-${tableQR.tableNo}.png`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+      toast.success('QR code downloaded successfully')
+    } catch (error) {
+      console.error('Error downloading QR code:', error)
+      toast.error('Failed to download QR code')
+    }
   }
 
   const printQRCode = (tableQR: TableQR) => {
@@ -228,7 +247,7 @@ const TablesQRCodes = () => {
 
   const confirmDelete = async () => {
     if (!tableToDelete) return
-    
+
     setIsDeleting(tableToDelete.id)
     try {
       const success = await deleteTable(tableToDelete.id)
@@ -255,7 +274,7 @@ const TablesQRCodes = () => {
 
   const totalScans = qrCodes.reduce((sum, qr) => sum + qr.scans, 0)
   const avgScans = qrCodes.length > 0 ? Math.round(totalScans / qrCodes.length) : 0
-  
+
   // Get the current base URL for display
   const currentBaseUrl = getAppBaseUrl()
   const isUsingProductionUrl = currentBaseUrl.includes('valanthir.com') || currentBaseUrl.includes('vercel.app')
@@ -277,9 +296,9 @@ const TablesQRCodes = () => {
       <div className="p-4 md:p-6 lg:p-8">
         {/* Header */}
         <PageHeader title="QR Code Management" subtitle="Generate and manage table QR codes for digital menus">
-          <ActionButton 
-            variant="primary" 
-            size="md" 
+          <ActionButton
+            variant="primary"
+            size="md"
             onClick={generateAllQRCodes}
             disabled={isGeneratingAll}
             icon={isGeneratingAll ? <Loader2 className="w-5 h-5 animate-spin" /> : <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>}
@@ -568,7 +587,7 @@ const TablesQRCodes = () => {
                 <div className="w-16 h-16 mx-auto mb-4 bg-red-100 rounded-full flex items-center justify-center">
                   <Trash2 className="w-8 h-8 text-red-600" />
                 </div>
-                
+
                 {/* Title & Description */}
                 <h3 className="text-xl font-bold text-gray-900 text-center mb-2">
                   Delete Table {tableToDelete.tableNo}?

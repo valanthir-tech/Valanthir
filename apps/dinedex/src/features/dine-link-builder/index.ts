@@ -25,7 +25,7 @@ export * from './types/shared-theme'
 
 // Constants
 export * from './constants'
-export * from './constants/theme-presets'
+// export * from './constants/theme-presets' // Commented out to avoid duplicate export of THEME_PRESETS
 
 // Hooks
 export { useDineLinkBuilder, useDineLinkPublic, useRestaurantTheme, usePublicRestaurantTheme } from './hooks'

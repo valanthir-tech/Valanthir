@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -43,7 +44,7 @@
       justify-content: center;
       font-size: 48px;
       margin: 0 auto 20px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
     }
 
     h1 {
@@ -58,7 +59,7 @@
     }
 
     .device-check {
-      background: rgba(255,255,255,0.15);
+      background: rgba(255, 255, 255, 0.15);
       border-radius: 16px;
       padding: 20px;
       margin-bottom: 30px;
@@ -91,7 +92,7 @@
       align-items: center;
       gap: 12px;
       padding: 12px 0;
-      border-top: 1px solid rgba(255,255,255,0.2);
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
     }
 
     .check-item .check-icon {
@@ -110,7 +111,7 @@
       padding: 30px;
       color: #1f2937;
       margin-bottom: 30px;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
     }
 
     .steps h2 {
@@ -211,7 +212,7 @@
     .btn-primary {
       background: white;
       color: #059669;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     }
 
     .btn-primary:active {
@@ -219,13 +220,13 @@
     }
 
     .btn-secondary {
-      background: rgba(255,255,255,0.2);
+      background: rgba(255, 255, 255, 0.2);
       color: white;
-      border: 2px solid rgba(255,255,255,0.5);
+      border: 2px solid rgba(255, 255, 255, 0.5);
     }
 
     .troubleshooting {
-      background: rgba(255,255,255,0.1);
+      background: rgba(255, 255, 255, 0.1);
       border-radius: 16px;
       padding: 20px;
       margin-top: 30px;
@@ -255,7 +256,7 @@
     }
 
     .highlight {
-      background: rgba(255,255,255,0.2);
+      background: rgba(255, 255, 255, 0.2);
       padding: 2px 6px;
       border-radius: 4px;
       font-weight: 600;
@@ -280,6 +281,7 @@
     }
   </style>
 </head>
+
 <body>
   <div class="container">
     <div class="header">
@@ -310,12 +312,14 @@
           <span>Open in Safari</span>
         </div>
         <p class="step-description">
-          Make sure you're viewing this page in <strong>Safari browser</strong> (not Chrome, Firefox, or in-app browser).
+          Make sure you're viewing this page in <strong>Safari browser</strong> (not Chrome, Firefox, or in-app
+          browser).
         </p>
         <div class="step-visual">🧭</div>
         <div class="step-example">
           <div class="example-title">⚠️ Important:</div>
-          <div class="example-text">iOS only allows installing PWAs from Safari browser. If you're in another browser, copy this URL and open in Safari.</div>
+          <div class="example-text">iOS only allows installing PWAs from Safari browser. If you're in another browser,
+            copy this URL and open in Safari.</div>
         </div>
       </div>
 
@@ -365,7 +369,8 @@
         <div class="step-visual">➕ 🏠</div>
         <div class="step-example">
           <div class="example-title">💡 Tip:</div>
-          <div class="example-text">If you don't see this option, make sure you're in Safari (not another browser).</div>
+          <div class="example-text">If you don't see this option, make sure you're in Safari (not another browser).
+          </div>
         </div>
       </div>
 
@@ -397,7 +402,8 @@
       <div class="warning-title">
         ⚠️ Common Mistake!
       </div>
-      <p>If you install from the main page (http://....:5173/), you'll only get the landing page. You MUST navigate to <strong>/products/dinedex</strong> BEFORE installing!</p>
+      <p>If you install from the main page (http://....:5173/), you'll only get the landing page. You MUST navigate to
+        <strong>/products/dinedex</strong> BEFORE installing!</p>
     </div>
 
     <!-- Action Buttons -->
@@ -429,8 +435,8 @@
       const ua = navigator.userAgent;
       const isIOS = /iPad|iPhone|iPod/.test(ua);
       const isSafari = /Safari/.test(ua) && !/Chrome|CriOS|FxiOS/.test(ua);
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || 
-                          (window.navigator as any).standalone;
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone;
 
       const deviceIcon = document.getElementById('deviceIcon');
       const deviceName = document.getElementById('deviceName');
@@ -440,7 +446,7 @@
       if (isIOS) {
         deviceIcon.textContent = '📱';
         deviceName.textContent = 'iOS Device Detected';
-        
+
         if (isSafari) {
           deviceBrowser.innerHTML = '✅ Safari Browser - Ready to install!';
         } else {
@@ -511,4 +517,5 @@
     }
   </script>
 </body>
+
 </html>
