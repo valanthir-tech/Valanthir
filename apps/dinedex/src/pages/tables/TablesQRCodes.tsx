@@ -3,7 +3,7 @@ import QRCode from 'qrcode'
 import { PageHeader, StatsCard, ActionButton, EmptyState, Loader } from '@/components/ui'
 import { useTables } from '@/hooks/api/useTables'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
-import { Loader2, AlertCircle, RefreshCw } from 'lucide-react'
+import { Loader2, AlertCircle, RefreshCw, Trash2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { getAppBaseUrl } from '@/config/routes'
 
@@ -21,13 +21,16 @@ const TablesQRCodes = () => {
   const { currentRestaurant } = useSupabaseAuth()
   const restaurantId = currentRestaurant?.id || ''
 
-  const { tables, spaces, isLoading, error, fetchTables, fetchSpaces, uploadQRCodeImage } = useTables({
+  const { tables, spaces, isLoading, error, fetchTables, fetchSpaces, uploadQRCodeImage, deleteTable } = useTables({
     restaurantId,
     autoFetch: false
   })
 
   const [isGenerating, setIsGenerating] = useState<string | null>(null)
   const [isGeneratingAll, setIsGeneratingAll] = useState(false)
+  const [isDeleting, setIsDeleting] = useState<string | null>(null)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [tableToDelete, setTableToDelete] = useState<TableQR | null>(null)
 
   // Fetch data on mount
   useEffect(() => {
@@ -213,6 +216,39 @@ const TablesQRCodes = () => {
     }
   }
 
+  // Delete table (moves to trash)
+  const handleDeleteClick = (tableQR: TableQR) => {
+    setTableToDelete(tableQR)
+    setShowDeleteConfirm(true)
+  }
+
+  const confirmDelete = async () => {
+    if (!tableToDelete) return
+    
+    setIsDeleting(tableToDelete.id)
+    try {
+      const success = await deleteTable(tableToDelete.id)
+      if (success) {
+        toast.success(`Table ${tableToDelete.tableNo} moved to trash`)
+        setShowDeleteConfirm(false)
+        setTableToDelete(null)
+        // Refresh tables list
+        await fetchTables()
+      } else {
+        toast.error('Failed to delete table')
+      }
+    } catch (err) {
+      toast.error('Failed to delete table')
+    } finally {
+      setIsDeleting(null)
+    }
+  }
+
+  const cancelDelete = () => {
+    setShowDeleteConfirm(false)
+    setTableToDelete(null)
+  }
+
   const totalScans = qrCodes.reduce((sum, qr) => sum + qr.scans, 0)
   const avgScans = qrCodes.length > 0 ? Math.round(totalScans / qrCodes.length) : 0
 
@@ -340,20 +376,42 @@ const TablesQRCodes = () => {
                   {/* Actions */}
                   <div className="space-y-2">
                     {!tableQR.qrCode ? (
-                      <ActionButton
-                        variant="primary"
-                        size="sm"
-                        fullWidth
-                        onClick={() => generateQRCode(tableQR)}
-                        disabled={isGenerating === tableQR.id}
-                      >
-                        {isGenerating === tableQR.id ? (
-                          <span className="flex items-center justify-center gap-2">
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                            Generating...
-                          </span>
-                        ) : 'Generate QR'}
-                      </ActionButton>
+                      <>
+                        <ActionButton
+                          variant="primary"
+                          size="sm"
+                          fullWidth
+                          onClick={() => generateQRCode(tableQR)}
+                          disabled={isGenerating === tableQR.id}
+                        >
+                          {isGenerating === tableQR.id ? (
+                            <span className="flex items-center justify-center gap-2">
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                              Generating...
+                            </span>
+                          ) : 'Generate QR'}
+                        </ActionButton>
+                        <ActionButton
+                          variant="outline"
+                          size="sm"
+                          fullWidth
+                          onClick={() => handleDeleteClick(tableQR)}
+                          disabled={isDeleting === tableQR.id}
+                          className="!text-red-600 hover:!bg-red-50 !border-red-200"
+                        >
+                          {isDeleting === tableQR.id ? (
+                            <span className="flex items-center justify-center gap-2">
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                              Deleting...
+                            </span>
+                          ) : (
+                            <span className="flex items-center justify-center gap-2">
+                              <Trash2 className="w-4 h-4" />
+                              Delete Table
+                            </span>
+                          )}
+                        </ActionButton>
+                      </>
                     ) : (
                       <>
                         <ActionButton
@@ -364,7 +422,7 @@ const TablesQRCodes = () => {
                         >
                           Download
                         </ActionButton>
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-3 gap-2">
                           <ActionButton
                             variant="outline"
                             size="sm"
@@ -384,6 +442,20 @@ const TablesQRCodes = () => {
                               <Loader2 className="w-4 h-4 animate-spin" />
                             ) : (
                               <RefreshCw className="w-4 h-4" />
+                            )}
+                          </ActionButton>
+                          <ActionButton
+                            variant="outline"
+                            size="sm"
+                            fullWidth
+                            onClick={() => handleDeleteClick(tableQR)}
+                            disabled={isDeleting === tableQR.id}
+                            className="!text-red-600 hover:!bg-red-50 !border-red-200"
+                          >
+                            {isDeleting === tableQR.id ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              <Trash2 className="w-4 h-4" />
                             )}
                           </ActionButton>
                         </div>
@@ -447,6 +519,76 @@ const TablesQRCodes = () => {
                   >
                     Print
                   </ActionButton>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Delete Confirmation Modal */}
+        {showDeleteConfirm && tableToDelete && (
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+              <div className="p-6">
+                {/* Icon */}
+                <div className="w-16 h-16 mx-auto mb-4 bg-red-100 rounded-full flex items-center justify-center">
+                  <Trash2 className="w-8 h-8 text-red-600" />
+                </div>
+                
+                {/* Title & Description */}
+                <h3 className="text-xl font-bold text-gray-900 text-center mb-2">
+                  Delete Table {tableToDelete.tableNo}?
+                </h3>
+                <p className="text-gray-600 text-center mb-6">
+                  This table and its QR code will be moved to trash. You can restore it from Settings → Trash within 30 days.
+                </p>
+
+                {/* Table Info */}
+                <div className="bg-gray-50 rounded-xl p-4 mb-6">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-gray-500">Table Number</span>
+                    <span className="font-medium text-gray-900">{tableToDelete.tableNo}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-sm mt-2">
+                    <span className="text-gray-500">Floor/Space</span>
+                    <span className="font-medium text-gray-900">{tableToDelete.floor}</span>
+                  </div>
+                  {tableToDelete.qrCode && (
+                    <div className="flex items-center justify-between text-sm mt-2">
+                      <span className="text-gray-500">QR Code</span>
+                      <span className="font-medium text-green-600">Generated</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Actions */}
+                <div className="flex gap-3">
+                  <ActionButton
+                    variant="outline"
+                    size="lg"
+                    fullWidth
+                    onClick={cancelDelete}
+                    disabled={isDeleting === tableToDelete.id}
+                  >
+                    Cancel
+                  </ActionButton>
+                  <button
+                    onClick={confirmDelete}
+                    disabled={isDeleting === tableToDelete.id}
+                    className="flex-1 px-6 py-3 bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white font-medium rounded-xl transition-colors flex items-center justify-center gap-2"
+                  >
+                    {isDeleting === tableToDelete.id ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        Deleting...
+                      </>
+                    ) : (
+                      <>
+                        <Trash2 className="w-5 h-5" />
+                        Delete
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
             </div>
