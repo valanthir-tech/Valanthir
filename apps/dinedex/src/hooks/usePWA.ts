@@ -23,8 +23,8 @@ const isSafari = () => {
 
 const isInStandaloneMode = () => {
   if (typeof window === 'undefined') return false
-  return window.matchMedia('(display-mode: standalone)').matches || 
-         (window.navigator as any).standalone === true
+  return window.matchMedia('(display-mode: standalone)').matches ||
+    (window.navigator as any).standalone === true
 }
 
 export type Platform = 'ios' | 'android' | 'desktop'
@@ -60,19 +60,18 @@ function usePWA() {
     }
 
     // For iOS Safari, mark as installable (manual process)
-    if (isIOS() && isSafari()) {
-      const dismissed = localStorage.getItem('pwa-install-dismissed')
-      if (!dismissed || Date.now() - parseInt(dismissed) > 7 * 24 * 60 * 60 * 1000) {
-        setIsInstallable(true)
-      }
-      return
+    // IMPORTANT: Verify strictly that it is iOS
+    if (isIOS() && !window.matchMedia('(display-mode: standalone)').matches) {
+      // Only if it's strictly iOS do we default to manual instructions
+      // On Desktop, we wait for 'beforeinstallprompt'
+      setIsInstallable(true)
     }
 
     // Listen for install prompt (Android/Desktop)
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault()
       setDeferredPrompt(e as BeforeInstallPromptEvent)
-      
+
       const dismissed = localStorage.getItem('pwa-install-dismissed')
       if (!dismissed || Date.now() - parseInt(dismissed) > 7 * 24 * 60 * 60 * 1000) {
         setIsInstallable(true)
@@ -98,6 +97,7 @@ function usePWA() {
 
   const installApp = useCallback(async () => {
     // For iOS, show instructions modal
+    // DOUBLE CHECK platform state to prevent showing this on Desktop
     if (platform === 'ios') {
       setShowIOSInstructions(true)
       return
@@ -108,11 +108,11 @@ function usePWA() {
 
     deferredPrompt.prompt()
     const { outcome } = await deferredPrompt.userChoice
-    
+
     if (outcome === 'accepted') {
       setIsInstalled(true)
     }
-    
+
     setDeferredPrompt(null)
     setIsInstallable(false)
   }, [deferredPrompt, platform])
@@ -128,10 +128,10 @@ function usePWA() {
     setShowIOSInstructions(false)
   }, [])
 
-  return { 
-    isInstallable: isInstallable && !isDismissed, 
-    isInstalled, 
-    installApp, 
+  return {
+    isInstallable: isInstallable && !isDismissed,
+    isInstalled,
+    installApp,
     dismissPrompt,
     platform,
     isIOS: platform === 'ios',

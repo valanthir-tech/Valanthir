@@ -26,61 +26,61 @@ export default function StaffLogin() {
     setError('')
 
     // Validate PIN
-    if (pin.length !== 6) {
-      setError('PIN must be exactly 6 digits')
+    if (pin.length < 6) {
+      setError('PIN must be at least 6 digits')
       return
     }
 
     setIsLoading(true)
 
     try {
-      // Call staff-auth Edge Function
-      const { data, error: funcError } = await supabase.functions.invoke('staff-auth', {
-        body: {
-          action: 'login',
-          email,
-          pin,
-          device_info: {
-            userAgent: navigator.userAgent
-          }
-        }
+      // 1. Authenticate with Supabase Auth
+      // We treat the PIN as the password
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+        email: email,
+        password: pin
       })
 
-      if (funcError || !data?.success) {
-        throw new Error(funcError?.message || data?.error || 'Login failed')
+      if (authError || !authData.user) {
+        throw new Error(authError?.message || 'Login failed')
       }
 
-      // Save full session with tokens
+      // 2. Fetch Staff Details
+      // We need to get the restaurant_id and role for the session
+      const { data: staffData, error: staffError } = await supabase
+        .from('staff')
+        .select('id, restaurant_id, role:roles(name)')
+        .eq('user_id', authData.user.id)
+        .eq('status', 'active')
+        .single()
+
+      if (staffError || !staffData) {
+        // Log out immediately if not a valid staff member
+        await supabase.auth.signOut()
+        throw new Error('Staff profile not found or inactive')
+      }
+
+      // 3. Save full session with tokens
+      // We save the session to maintain compatibility with existing context
       saveSession({
-        accessToken: data.access_token,
-        refreshToken: data.refresh_token,
-        expiresAt: data.expires_at,
-        staffId: data.staff_id,
-        restaurantId: data.restaurant_id,
-        roleName: data.role_name
+        accessToken: authData.session?.access_token || '',
+        refreshToken: authData.session?.refresh_token || '',
+        expiresAt: authData.session?.expires_at || 0,
+        staffId: staffData.id,
+        restaurantId: staffData.restaurant_id,
+        roleName: staffData.role?.name
       }, rememberMe)
-
-      // Store staff data in session storage specifically for context hydration if needed immediately
-      // (saveSession already handles this based on rememberMe, but context might check strictly)
-      // The useStaffSession hook will handle it from here mostly.
-
-      // Also set Supabase session if we wanted consistent RLS usage via passing JWT in every request?
-      // Currently, the app passes the staff token in headers or via RPC args manually in some places?
-      // SupabaseAuthContext.tsx uses `get_staff_session_from_jwt`.
-      // It reads `localStorage.getItem('staff_token')`. 
-      // `saveSession` saves 'staff_token' to the correct storage.
-      // So AuthContext should work fine.
 
       // Show success message
       setSuccess(true)
-      toast.success('Success', `Welcome back, ${data.role_name || 'Staff'}!`)
+      toast.success('Success', `Welcome back, ${staffData.role?.name || 'Staff'}!`)
 
       // Redirect immediately
       setTimeout(() => {
         window.location.href = '/staff-portal'
       }, 500)
     } catch (err) {
-      console.error('Login error:', err)
+      // console.error('Login error:', err)
       setError(err instanceof Error ? err.message : 'Login failed. Please try again.')
     } finally {
       setIsLoading(false)

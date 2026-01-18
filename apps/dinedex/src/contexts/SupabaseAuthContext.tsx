@@ -74,7 +74,7 @@ function isStaffTokenExpired(): boolean {
   try {
     const expiresStr = localStorage.getItem('staff_session_expires') || sessionStorage.getItem('staff_session_expires')
     if (!expiresStr) return false // No expiry set, assume valid
-    
+
     const expiresAt = new Date(expiresStr)
     return Date.now() >= expiresAt.getTime()
   } catch {
@@ -438,7 +438,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
           const { data: { session }, error: sessionError } = await supabase.auth.getSession()
 
           if (sessionError) {
-            console.error('Error getting session:', sessionError)
+            // console.error('Error getting session:', sessionError)
             if (attempts === maxAttempts - 1) {
               setIsLoading(false)
               setRestaurantLoaded(true)
@@ -483,7 +483,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
               initialSession.user.user_metadata?.full_name
             )
           } catch (profileError) {
-            console.error('Error loading profile/restaurant:', profileError)
+            // console.error('Error loading profile/restaurant:', profileError)
             // Don't block - allow user to proceed even if profile/restaurant fetch fails
             setRestaurantLoaded(true)
           }
@@ -586,7 +586,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
           setRestaurantLoaded(true)
         }
       } catch (error) {
-        console.error('Error initializing auth:', error)
+        // console.error('Error initializing auth:', error)
         setIsLoading(false)
         setRestaurantLoaded(true) // Always mark as loaded on error
       }
@@ -621,7 +621,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
             newSession.user.user_metadata?.full_name
           )
         } catch (error) {
-          console.error('Error during sign in flow:', error)
+          // console.error('Error during sign in flow:', error)
           // Don't block sign in on profile/restaurant fetch errors
           setIsLoading(false)
         }
@@ -717,7 +717,7 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
         let effectivePermissions: any = {}
         let staffId: string | null = null
         let validationFailed = false
-        
+
         try {
           // Use JWT to get verified staff session
           const { data: rawSessionData, error: sessionError } = await supabase
@@ -755,12 +755,12 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
             }
           } else {
             // Check if it's a real authentication failure vs transient error
-            const isAuthError = sessionError?.message?.includes('JWT') || 
-                               sessionError?.message?.includes('expired') || 
-                               sessionError?.message?.includes('invalid') ||
-                               sessionData?.error?.includes('invalid') ||
-                               sessionData?.error?.includes('expired')
-            
+            const isAuthError = sessionError?.message?.includes('JWT') ||
+              sessionError?.message?.includes('expired') ||
+              sessionError?.message?.includes('invalid') ||
+              sessionData?.error?.includes('invalid') ||
+              sessionData?.error?.includes('expired')
+
             if (isAuthError) {
               validationFailed = true
             } else {
@@ -925,19 +925,19 @@ export function SupabaseAuthProvider({ children }: AuthProviderProps) {
       setHasUnprocessedStaffCredentials(false)
       return
     }
-    
+
     // If user is logged in (owner), no need for staff credentials
     if (user) {
       setHasUnprocessedStaffCredentials(false)
       return
     }
-    
+
     // Check if tokens still exist
     const hasTokens = !!(
-      localStorage.getItem('staff_token') || 
+      localStorage.getItem('staff_token') ||
       sessionStorage.getItem('staff_token')
     )
-    
+
     // If no tokens exist anymore, clear the flag
     if (!hasTokens) {
       setHasUnprocessedStaffCredentials(false)

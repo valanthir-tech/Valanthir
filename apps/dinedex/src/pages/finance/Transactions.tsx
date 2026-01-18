@@ -5,6 +5,7 @@ import { FilterBar, FilterSearch } from '@/components/ui/FilterBar'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useToast } from '@/contexts/ToastContext'
 import { useOrders, useExpenses } from '@/hooks/api'
+import { usePurchaseInvoices } from '@/hooks/api/usePurchaseInvoices'
 
 interface Transaction {
   id: string
@@ -31,6 +32,10 @@ const Transactions = () => {
     restaurantId: currentRestaurant?.id || '',
     autoFetch: false
   })
+  const { invoices: purchaseInvoices, fetchInvoices: fetchPurchaseInvoices, isLoading: purchasesLoading } = usePurchaseInvoices({
+    restaurantId: currentRestaurant?.id || '',
+    autoFetch: false
+  })
 
   const [activeTab, setActiveTab] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
@@ -40,10 +45,11 @@ const Transactions = () => {
     if (currentRestaurant?.id) {
       fetchOrders()
       fetchExpenses()
+      fetchPurchaseInvoices()
     }
-  }, [currentRestaurant?.id, fetchOrders, fetchExpenses])
+  }, [currentRestaurant?.id, fetchOrders, fetchExpenses, fetchPurchaseInvoices])
 
-  const isLoading = ordersLoading || expensesLoading
+  const isLoading = ordersLoading || expensesLoading || purchasesLoading
 
   // Transform data into transactions
   const transactions = useMemo<Transaction[]>(() => {
@@ -83,8 +89,25 @@ const Transactions = () => {
       })
     })
 
+    // Purchase transactions
+    purchaseInvoices.forEach(invoice => {
+      txns.push({
+        id: invoice.id,
+        entryDate: invoice.created_at,
+        txnDate: invoice.invoice_date,
+        txnNo: invoice.invoice_number,
+        particular: `Purchase - ${invoice.supplier_invoice_number || 'No Ref'}`,
+        txnType: 'Purchase',
+        parties: invoice.supplier_name,
+        pmtMode: 'Bank Transfer', // Default for purchase
+        amount: invoice.total_amount,
+        status: invoice.status === 'confirmed' ? 'completed' : invoice.status === 'cancelled' ? 'cancelled' : 'pending',
+        entryBy: invoice.created_by || user?.email || 'System'
+      })
+    })
+
     return txns.sort((a, b) => new Date(b.txnDate).getTime() - new Date(a.txnDate).getTime())
-  }, [orders, expenses, user])
+  }, [orders, expenses, purchaseInvoices, user])
 
   // Filter transactions
   const filteredTransactions = useMemo(() => {
@@ -104,6 +127,7 @@ const Transactions = () => {
     const salesCount = transactions.filter(t => t.txnType === 'Sales').length
     const salesAmount = transactions.filter(t => t.txnType === 'Sales').reduce((sum, t) => sum + t.amount, 0)
     const expenseAmount = transactions.filter(t => t.txnType === 'Expense').reduce((sum, t) => sum + t.amount, 0)
+    const purchaseAmount = transactions.filter(t => t.txnType === 'Purchase').reduce((sum, t) => sum + t.amount, 0)
     const incomeAmount = transactions.filter(t => t.txnType === 'Income').reduce((sum, t) => sum + t.amount, 0)
     const paymentInAmount = transactions.filter(t => t.txnType === 'Payment In').reduce((sum, t) => sum + t.amount, 0)
     const paymentOutAmount = transactions.filter(t => t.txnType === 'Payment Out').reduce((sum, t) => sum + t.amount, 0)
@@ -112,6 +136,7 @@ const Transactions = () => {
       salesCount,
       salesAmount,
       expenseAmount,
+      purchaseAmount,
       incomeAmount,
       paymentInAmount,
       paymentOutAmount
@@ -192,7 +217,7 @@ const Transactions = () => {
           <MetricCard
             icon={getTxnTypeIcon('Purchase')}
             label="Purchase"
-            value="Rs. 0"
+            value={`Rs. ${stats.purchaseAmount.toLocaleString()}`}
             iconBg={`bg-gradient-to-br ${getTxnTypeColor('Purchase')}`}
           />
           <MetricCard
@@ -224,7 +249,15 @@ const Transactions = () => {
         {/* Tabs */}
         <div className="mb-6">
           <TabGroup
-            tabs={tabs.map(tab => ({ id: tab.id, label: `${tab.label} (${tab.count})` }))}
+            tabs={[
+              { id: 'all', label: `All (${transactions.length})` },
+              { id: 'sales', label: `Sales (${stats.salesCount})` },
+              { id: 'purchase', label: `Purchase (${transactions.filter(t => t.txnType === 'Purchase').length})` },
+              { id: 'expense', label: `Expenses (${transactions.filter(t => t.txnType === 'Expense').length})` },
+              { id: 'income', label: `Income (${transactions.filter(t => t.txnType === 'Income').length})` },
+              { id: 'payment in', label: `Payment In (${transactions.filter(t => t.txnType === 'Payment In').length})` },
+              { id: 'payment out', label: `Payment Out (${transactions.filter(t => t.txnType === 'Payment Out').length})` },
+            ]}
             activeTab={activeTab}
             onTabChange={setActiveTab}
           />

@@ -1,10 +1,15 @@
 {
   "compilerOptions": {
-    "lib": ["deno.window"],
-    "types": ["https://esm.sh/@supabase/supabase-js@2"]
+    "lib": [
+      "deno.window"
+    ],
+    "types": [
+      "https://esm.sh/@supabase/supabase-js@2"
+    ]
   },
   "imports": {
     "supabase": "https://esm.sh/@supabase/supabase-js@2",
-    "djwt": "https://deno.land/x/djwt@v3.0.1/mod.ts"
+    "djwt": "https://deno.land/x/djwt@v3.0.1/mod.ts",
+    "bcrypt": "https://esm.sh/bcryptjs@2.4.3"
   }
 }

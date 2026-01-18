@@ -14,8 +14,8 @@ const isSafari = () => {
 }
 
 const isInStandaloneMode = () => {
-  return window.matchMedia('(display-mode: standalone)').matches || 
-         (window.navigator as any).standalone === true
+  return window.matchMedia('(display-mode: standalone)').matches ||
+    (window.navigator as any).standalone === true
 }
 
 interface PWAInstallPromptProps {
@@ -24,9 +24,9 @@ interface PWAInstallPromptProps {
   themeColor?: string
 }
 
-const PWAInstallPrompt = ({ 
+const PWAInstallPrompt = ({
   productName = 'DineDex',
-  productIcon = '🍽️',
+  productIcon = 'img:/icons/favicon.svg', // custom protocol to signal image usage
   themeColor = 'from-emerald-500 to-emerald-600'
 }: PWAInstallPromptProps) => {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null)
@@ -63,7 +63,7 @@ const PWAInstallPrompt = ({
     const handler = (e: Event) => {
       e.preventDefault()
       setDeferredPrompt(e)
-      
+
       const dismissed = localStorage.getItem('pwa-install-dismissed')
       if (!dismissed || Date.now() - parseInt(dismissed) > 7 * 24 * 60 * 60 * 1000) {
         setShowPrompt(true)
@@ -85,11 +85,11 @@ const PWAInstallPrompt = ({
 
     deferredPrompt.prompt()
     const { outcome } = await deferredPrompt.userChoice
-    
+
     if (outcome === 'accepted') {
       // Track install if needed
     }
-    
+
     setDeferredPrompt(null)
     setShowPrompt(false)
   }
@@ -102,6 +102,14 @@ const PWAInstallPrompt = ({
 
   if (!showPrompt) return null
 
+  // Helper to render icon
+  const renderIcon = () => {
+    if (productIcon && productIcon.startsWith('img:')) {
+      return <img src={productIcon.replace('img:', '')} alt={productName} className="w-8 h-8 object-contain" />
+    }
+    return productIcon
+  }
+
   // iOS Instructions Modal
   if (showIOSInstructions) {
     return (
@@ -110,7 +118,7 @@ const PWAInstallPrompt = ({
           <div className={`bg-gradient-to-r ${themeColor} p-6 text-white`}>
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center text-3xl">
-                {productIcon}
+                {renderIcon()}
               </div>
               <div>
                 <h3 className="font-bold text-xl">Install {productName}</h3>
@@ -118,12 +126,12 @@ const PWAInstallPrompt = ({
               </div>
             </div>
           </div>
-          
+
           <div className="p-6">
             <p className="text-gray-600 mb-6 text-sm">
               Follow these steps to install {productName} on your iPhone/iPad:
             </p>
-            
+
             <div className="space-y-4">
               <div className="flex items-start gap-4">
                 <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
@@ -131,10 +139,10 @@ const PWAInstallPrompt = ({
                 </div>
                 <div>
                   <p className="font-medium text-gray-900">Tap the Share button</p>
-                  <p className="text-gray-500 text-sm">Look for <span className="inline-flex items-center"><svg className="w-4 h-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20"><path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z"/></svg></span> in the browser toolbar</p>
+                  <p className="text-gray-500 text-sm">Look for <span className="inline-flex items-center"><svg className="w-4 h-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20"><path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z" /></svg></span> in the browser toolbar</p>
                 </div>
               </div>
-              
+
               <div className="flex items-start gap-4">
                 <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
                   <span className="text-blue-600 font-bold">2</span>
@@ -144,7 +152,7 @@ const PWAInstallPrompt = ({
                   <p className="text-gray-500 text-sm">Look for the <span className="inline-flex items-center">➕</span> icon</p>
                 </div>
               </div>
-              
+
               <div className="flex items-start gap-4">
                 <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
                   <span className="text-blue-600 font-bold">3</span>
@@ -156,7 +164,7 @@ const PWAInstallPrompt = ({
               </div>
             </div>
           </div>
-          
+
           <div className="p-4 bg-gray-50 border-t">
             <button
               onClick={handleDismiss}
@@ -176,13 +184,13 @@ const PWAInstallPrompt = ({
       <div className="p-4">
         <div className="flex items-start gap-4">
           <div className="flex-shrink-0 w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center text-2xl">
-            {productIcon}
+            {renderIcon()}
           </div>
           <div className="flex-1 min-w-0">
             <h3 className="font-bold text-lg mb-1">Install {productName}</h3>
             <p className="text-sm text-white/90 mb-3">
-              {platform === 'ios' 
-                ? 'Add to Home Screen for quick access!' 
+              {platform === 'ios'
+                ? 'Add to Home Screen for quick access!'
                 : 'Works offline! Access faster, save to home screen.'}
             </p>
             <div className="flex gap-2">

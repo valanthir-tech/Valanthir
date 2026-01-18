@@ -1,5 +1,8 @@
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
+import usePWA from '../hooks/usePWA'
+import IOSInstallModal from '../components/shared/IOSInstallModal'
+
 
 // ============================================================================
 // TESTIMONIALS DATA
@@ -126,8 +129,18 @@ const FAQSection = () => {
 // MAIN COMPONENT
 // ============================================================================
 const DineDexHome = () => {
+  const { installApp, isInstallable, isInstalled, showIOSInstructions, closeIOSInstructions } = usePWA()
+
   return (
     <div className="bg-white relative overflow-hidden">
+      {/* iOS Instructions Modal */}
+      {showIOSInstructions && (
+        <IOSInstallModal
+          onClose={closeIOSInstructions}
+          themeColor="from-orange-500 to-red-500"
+          productName="DineDex"
+        />
+      )}
       {/* Global Background - Grid + Blobs spread across entire page */}
       <div className="absolute inset-0 pointer-events-none">
         {/* Grid Pattern */}
@@ -186,25 +199,41 @@ const DineDexHome = () => {
               </p>
 
               {/* CTA Buttons */}
-              <div className="flex flex-col sm:flex-row gap-4 mb-12">
+              <div className="flex flex-row gap-3 mb-12 items-center flex-wrap">
                 <Link
                   to="/signup"
-                  className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-full text-lg font-medium hover:shadow-lg hover:shadow-orange-500/25 transition-all duration-300 hover:-translate-y-0.5"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-full text-base font-medium hover:shadow-lg hover:shadow-orange-500/25 transition-all duration-300 hover:-translate-y-0.5 whitespace-nowrap"
                 >
                   Start Free Trial
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                   </svg>
                 </Link>
+
+                {/* PWA Install Button - Visible on all platforms */}
+                {!isInstalled && (
+                  <button
+                    onClick={installApp}
+                    className="group inline-flex items-center justify-center gap-2 px-6 py-3 bg-white border border-gray-200 text-gray-700 rounded-full text-base font-medium hover:border-orange-300 hover:text-orange-600 transition-all duration-300 whitespace-nowrap"
+                  >
+                    Install App
+                    <img
+                      src="/icons/favicon.svg"
+                      alt=""
+                      className="w-5 h-5 object-contain grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300"
+                    />
+                  </button>
+                )}
+
                 <Link
                   to="/contact"
-                  className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white border-2 border-gray-200 text-gray-700 rounded-full text-lg font-medium hover:border-orange-300 hover:text-orange-600 transition-all duration-300"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white border border-gray-200 text-gray-700 rounded-full text-base font-medium hover:border-orange-300 hover:text-orange-600 transition-all duration-300 whitespace-nowrap"
                 >
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  Watch Demo
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  Watch Demo
                 </Link>
               </div>
 

@@ -441,7 +441,7 @@ const StaffDashboard = () => {
       })
 
     if (kotError || !kotItemsData || kotItemsData.length === 0) {
-      console.error('Error fetching KOT items:', kotError)
+      // console.error('Error fetching KOT items:', kotError)
       toast.error('Error', 'KOT items not found')
       return
     }
@@ -507,7 +507,7 @@ const StaffDashboard = () => {
         })
 
       if (itemsError) {
-        console.error(`[StaffDashboard] RPC error fetching items for order ${orderId}:`, itemsError)
+        // console.error(`[StaffDashboard] RPC error fetching items for order ${orderId}:`, itemsError)
         throw new Error(`Failed to fetch order items: ${itemsError.message}`)
       }
 
@@ -566,7 +566,7 @@ const StaffDashboard = () => {
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to serve order'
       toast.error('Error', message)
-      console.error('handleServeOrder error:', err)
+      // console.error('handleServeOrder error:', err)
     } finally {
       setIsServingOrder(false)
       setServingOrderId(null)

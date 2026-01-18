@@ -63,7 +63,7 @@ export function useStaffAuth() {
       // Save JWT token to localStorage (secure - cryptographically signed)
       localStorage.setItem('staff_token', staffData.token)
       localStorage.setItem('staff_restaurant_id', staffData.restaurant_id)
-      
+
       // Token has built-in expiry, but keep client-side check for UX
       const expiresAt = Date.now() + (8 * 60 * 60 * 1000)
       localStorage.setItem('staff_session_expires', expiresAt.toString())
@@ -99,7 +99,7 @@ export function useStaffAuth() {
       localStorage.removeItem('staff_session_expires')
       sessionStorage.removeItem('staff_data')
     } catch (err) {
-      console.error('Logout error:', err)
+      // console.error('Logout error:', err)
     } finally {
       setIsLoading(false)
     }
@@ -116,7 +116,7 @@ export function useStaffAuth() {
       const { data, error } = await (supabase.rpc as any)('verify_staff_jwt', {
         p_token: token
       })
-      
+
       if (error) return false
       return data?.valid === true
     } catch {
@@ -135,7 +135,7 @@ export function useStaffAuth() {
       const { data, error } = await (supabase.rpc as any)('get_staff_session_from_jwt', {
         p_token: token
       })
-      
+
       if (error) return null
       return data
     } catch {

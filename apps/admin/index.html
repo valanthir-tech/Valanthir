@@ -1,44 +1,62 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin Portal - Valanthir</title>
-    <meta name="description" content="Super Admin Portal for Valanthir Platform" />
-    <meta name="theme-color" content="#1e40af" />
-    
-    <!-- Performance: Preconnect to Supabase (saves 100-300ms on first API call) -->
-    <!-- Update this URL to match your VITE_SUPABASE_URL in .env -->
-    <link rel="preconnect" href="https://supabase.co" crossorigin />
-    <link rel="dns-prefetch" href="https://supabase.co" />
-    
-    <!-- Inline critical CSS for instant skeleton render -->
-    <style>
-      body { margin: 0; background: #111827; }
-      #root { min-height: 100vh; }
-      .initial-loader {
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(to bottom right, #111827, #1e3a5f, #111827);
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal - Valanthir</title>
+  <meta name="description" content="Super Admin Portal for Valanthir Platform" />
+  <meta name="theme-color" content="#1e40af" />
+
+  <!-- Performance: Preconnect to Supabase (saves 100-300ms on first API call) -->
+  <!-- Update this URL to match your VITE_SUPABASE_URL in .env -->
+  <link rel="preconnect" href="https://supabase.co" crossorigin />
+  <link rel="dns-prefetch" href="https://supabase.co" />
+
+  <!-- Inline critical CSS for instant skeleton render -->
+  <style>
+    body {
+      margin: 0;
+      background: #111827;
+    }
+
+    #root {
+      min-height: 100vh;
+    }
+
+    .initial-loader {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(to bottom right, #111827, #1e3a5f, #111827);
+    }
+
+    .initial-loader::after {
+      content: '';
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(59, 130, 246, 0.3);
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
       }
-      .initial-loader::after {
-        content: '';
-        width: 40px;
-        height: 40px;
-        border: 3px solid rgba(59, 130, 246, 0.3);
-        border-top-color: #3b82f6;
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-      }
-      @keyframes spin { to { transform: rotate(360deg); } }
-    </style>
-  </head>
-  <body>
-    <!-- Initial loader shows instantly while JS bundle loads -->
-    <div id="root"><div class="initial-loader"></div></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Initial loader shows instantly while JS bundle loads -->
+  <div id="root">
+    <div class="initial-loader"></div>
+  </div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
 </html>
