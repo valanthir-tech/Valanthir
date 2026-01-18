@@ -1,13 +1,17 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect } from 'react'
 import { PageHeader, ActionButton, EmptyState, Loader } from '@/components/ui'
 import { MetricCard, TableCard } from '@/components/dashboard'
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext'
 import { useToast } from '@/contexts/ToastContext'
-import { useOrders, useExpenses } from '@/hooks/api'
-import { useReceipts } from '@/hooks/api/useReceipts'
-import { usePurchaseInvoices } from '@/hooks/api/usePurchaseInvoices'
+import { useDaybookSummary } from '@/hooks/api'
 
-interface DayBookEntry {
+// ============================================================================
+// DAY BOOK COMPONENT
+// Now uses database-side aggregation via daily_daybook_summary view
+// This is a major performance improvement over the previous client-side loops
+// ============================================================================
+
+interface DisplayEntry {
   id: string
   type: 'receipt' | 'payment'
   category: string
@@ -20,166 +24,40 @@ interface DayBookEntry {
 const DayBook = () => {
   const { currentRestaurant } = useSupabaseAuth()
   const toast = useToast()
-  const { orders, fetchOrders, isLoading: ordersLoading } = useOrders({
-    restaurantId: currentRestaurant?.id || '',
-    autoFetch: false
-  })
-  const { expenses, fetchExpenses, isLoading: expensesLoading } = useExpenses({
-    restaurantId: currentRestaurant?.id || '',
-    autoFetch: false
-  })
-  const { receipts, fetchReceipts, isLoading: receiptsLoading } = useReceipts({
-    restaurantId: currentRestaurant?.id || '',
-    autoFetch: false
-  })
-  const { invoices: purchaseInvoices, fetchInvoices, isLoading: purchasesLoading } = usePurchaseInvoices({
-    restaurantId: currentRestaurant?.id || '',
-    autoFetch: false
+
+  // Use the new optimized hook that queries the database view
+  const {
+    formattedEntries,
+    accountTotals,
+    totalReceipts,
+    totalPayments,
+    netBalance,
+    isLoading,
+    fetchDaybookForDate
+  } = useDaybookSummary({
+    restaurantId: currentRestaurant?.id || ''
   })
 
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0])
   const [selectedAccount, setSelectedAccount] = useState('all')
 
+  // Fetch data when date or restaurant changes
   useEffect(() => {
     if (currentRestaurant?.id) {
-      fetchOrders()
-      fetchExpenses()
-      fetchReceipts()
-      fetchInvoices()
+      fetchDaybookForDate(selectedDate, selectedAccount)
     }
-  }, [currentRestaurant?.id, fetchOrders, fetchExpenses, fetchReceipts, fetchInvoices])
+  }, [currentRestaurant?.id, selectedDate, selectedAccount, fetchDaybookForDate])
 
-  const isLoading = ordersLoading || expensesLoading || receiptsLoading || purchasesLoading
+  // Filter entries by account (already filtered at DB level, but keep for UI consistency)
+  const filteredEntries = selectedAccount === 'all'
+    ? formattedEntries
+    : formattedEntries.filter(entry => entry.account.toLowerCase() === selectedAccount.toLowerCase())
 
-  // Process day book entries
-  const dayBookData = useMemo(() => {
-    const selectedDateObj = new Date(selectedDate)
-    const startOfDay = new Date(selectedDateObj.setHours(0, 0, 0, 0))
-    const endOfDay = new Date(selectedDateObj.setHours(23, 59, 59, 999))
-
-    const normalizeAccount = (method?: string | null) => {
-      if (!method) return 'Cash'
-      const m = method.toLowerCase()
-      if (m.includes('cash')) return 'Cash'
-      if (['bank', 'transfer'].some(k => m.includes(k))) return 'Bank Account'
-      if (['card', 'fonepay', 'esewa', 'khalti'].some(k => m.includes(k))) return 'Payment Gateway'
-      return 'Counter'
-    }
-
-    // Receipts from sales
-    const orderReceipts: DayBookEntry[] = orders
-      .filter(order => {
-        const orderDate = new Date((order as any).created_at)
-        return orderDate >= startOfDay && orderDate <= endOfDay && (order as any).status === 'completed'
-      })
-      .map(order => {
-        const orderData = order as any
-        return {
-          id: orderData.id,
-          type: 'receipt' as const,
-          category: 'Sales',
-          account: normalizeAccount(orderData.order_type),
-          amount: orderData.total_amount || 0,
-          date: orderData.created_at,
-          description: `Order #${orderData.id.slice(0, 8)} - ${orderData.order_type}`
-        }
-      })
-
-    // Payment in/out receipts (finance)
-    const financeReceipts = receiptsLoading
-      ? []
-      : receipts
-        .filter(rc => {
-          const rcDate = new Date(rc.receipt_date)
-          return rcDate >= startOfDay && rcDate <= endOfDay && rc.status === 'completed'
-        })
-        .map(rc => ({
-          id: rc.id,
-          type: rc.receipt_type === 'payment_out' ? 'payment' : 'receipt',
-          category: rc.receipt_type === 'payment_out' ? 'Payment' : 'Receipt',
-          account: normalizeAccount(rc.payment_method),
-          amount: rc.amount,
-          date: rc.receipt_date,
-          description: rc.description || rc.party_name || rc.receipt_number
-        }))
-
-    // Payments from expenses
-    const payments: DayBookEntry[] = expenses
-      .filter(expense => {
-        const expenseDate = new Date(expense.expense_date)
-        return expenseDate >= startOfDay && expenseDate <= endOfDay
-      })
-      .map(expense => ({
-        id: expense.id,
-        type: 'payment' as const,
-        category: expense.category.charAt(0).toUpperCase() + expense.category.slice(1),
-        account: 'Cash',
-        amount: expense.amount,
-        date: expense.expense_date,
-        description: expense.description
-      }))
-
-    // Payments from purchase invoices (only paid portion)
-    const purchasePayments: DayBookEntry[] = purchaseInvoices
-      .filter(inv => {
-        const invDate = new Date(inv.invoice_date)
-        return invDate >= startOfDay && invDate <= endOfDay && inv.paid_amount > 0
-      })
-      .map(inv => ({
-        id: inv.id,
-        type: 'payment' as const,
-        category: 'Purchase',
-        account: 'Bank Account',
-        amount: inv.paid_amount,
-        date: inv.invoice_date,
-        description: `Purchase ${inv.invoice_number || inv.supplier_name}`
-      }))
-
-    const allEntries = [...orderReceipts, ...financeReceipts, ...payments, ...purchasePayments].sort((a, b) =>
-      new Date(b.date).getTime() - new Date(a.date).getTime()
-    )
-
-    // Filter by account if needed
-    const filteredEntries = selectedAccount === 'all'
-      ? allEntries
-      : allEntries.filter(entry => entry.account.toLowerCase() === selectedAccount.toLowerCase())
-
-    // Calculate totals by account
-    const accountTotals: Record<string, { receipts: number; payments: number; balance: number }> = {
-      'Cash': { receipts: 0, payments: 0, balance: 0 },
-      'Bank Account': { receipts: 0, payments: 0, balance: 0 },
-      'Counter': { receipts: 0, payments: 0, balance: 0 },
-      'Payment Gateway': { receipts: 0, payments: 0, balance: 0 },
-      'Total': { receipts: 0, payments: 0, balance: 0 }
-    }
-
-    allEntries.forEach(entry => {
-      const account = entry.account === 'Credit Card' || entry.account === 'Debit Card'
-        ? 'Payment Gateway'
-        : entry.account === 'Dine-in' || entry.account === 'Takeaway'
-          ? 'Counter'
-          : entry.account
-
-      if (!accountTotals[account]) {
-        accountTotals[account] = { receipts: 0, payments: 0, balance: 0 }
-      }
-
-      if (entry.type === 'receipt') {
-        accountTotals[account].receipts += entry.amount
-        accountTotals['Total'].receipts += entry.amount
-      } else {
-        accountTotals[account].payments += entry.amount
-        accountTotals['Total'].payments += entry.amount
-      }
-    })
-
-    // Calculate balances
-    Object.keys(accountTotals).forEach(account => {
-      accountTotals[account].balance = accountTotals[account].receipts - accountTotals[account].payments
-    })
-
-    return { entries: filteredEntries, accountTotals }
-  }, [orders, expenses, selectedDate, selectedAccount])
+  // Add Total row to account totals for display
+  const displayAccountTotals = {
+    ...accountTotals,
+    'Total': { receipts: totalReceipts, payments: totalPayments, balance: netBalance }
+  }
 
   const accounts = ['all', 'Cash', 'Bank Account', 'Counter', 'Payment Gateway']
 
@@ -253,7 +131,7 @@ const DayBook = () => {
           <MetricCard
             icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 11l5-5m0 0l5 5m-5-5v12" /></svg>}
             label="Total Receipts"
-            value={`Rs. ${dayBookData.accountTotals['Total'].receipts.toLocaleString()}`}
+            value={`Rs. ${totalReceipts.toLocaleString()}`}
             trend="+12% from yesterday"
             trendType="up"
             iconBg="bg-gradient-to-br from-green-500 to-emerald-600"
@@ -261,7 +139,7 @@ const DayBook = () => {
           <MetricCard
             icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 13l-5 5m0 0l-5-5m5 5V6" /></svg>}
             label="Total Payments"
-            value={`Rs. ${dayBookData.accountTotals['Total'].payments.toLocaleString()}`}
+            value={`Rs. ${totalPayments.toLocaleString()}`}
             trend="+5% from yesterday"
             trendType="neutral"
             iconBg="bg-gradient-to-br from-red-500 to-rose-600"
@@ -269,15 +147,15 @@ const DayBook = () => {
           <MetricCard
             icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>}
             label="Net Balance"
-            value={`Rs. ${dayBookData.accountTotals['Total'].balance.toLocaleString()}`}
-            trend={dayBookData.accountTotals['Total'].balance >= 0 ? "Positive" : "Negative"}
-            trendType={dayBookData.accountTotals['Total'].balance >= 0 ? "up" : "down"}
+            value={`Rs. ${netBalance.toLocaleString()}`}
+            trend={netBalance >= 0 ? "Positive" : "Negative"}
+            trendType={netBalance >= 0 ? "up" : "down"}
             iconBg="bg-gradient-to-br from-blue-500 to-indigo-600"
           />
           <MetricCard
             icon={<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>}
             label="Total Transactions"
-            value={dayBookData.entries.length.toString()}
+            value={filteredEntries.length.toString()}
             iconBg="bg-gradient-to-br from-purple-500 to-pink-600"
           />
         </div>
@@ -295,7 +173,7 @@ const DayBook = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {Object.entries(dayBookData.accountTotals)
+                {Object.entries(displayAccountTotals)
                   .filter(([account]) => account !== 'Total')
                   .map(([account, totals]) => (
                     <tr key={account} className="hover:bg-gray-50 transition-colors">
@@ -318,14 +196,14 @@ const DayBook = () => {
                 <tr className="bg-orange-50 font-bold border-t-2 border-orange-200">
                   <td className="px-6 py-4 text-gray-900">Total</td>
                   <td className="px-6 py-4 text-right text-green-700">
-                    Rs. {dayBookData.accountTotals['Total'].receipts.toLocaleString()}
+                    Rs. {displayAccountTotals['Total'].receipts.toLocaleString()}
                   </td>
                   <td className="px-6 py-4 text-right text-red-700">
-                    Rs. {dayBookData.accountTotals['Total'].payments.toLocaleString()}
+                    Rs. {displayAccountTotals['Total'].payments.toLocaleString()}
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <span className={dayBookData.accountTotals['Total'].balance >= 0 ? 'text-green-700' : 'text-red-700'}>
-                      Rs. {dayBookData.accountTotals['Total'].balance.toLocaleString()}
+                    <span className={displayAccountTotals['Total'].balance >= 0 ? 'text-green-700' : 'text-red-700'}>
+                      Rs. {displayAccountTotals['Total'].balance.toLocaleString()}
                     </span>
                   </td>
                 </tr>
@@ -340,7 +218,7 @@ const DayBook = () => {
             <div className="flex items-center justify-center py-12">
               <Loader text="Loading transactions..." />
             </div>
-          ) : dayBookData.entries.length === 0 ? (
+          ) : filteredEntries.length === 0 ? (
             <div className="p-12">
               <EmptyState
                 icon={<svg className="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>}
@@ -350,13 +228,13 @@ const DayBook = () => {
             </div>
           ) : (
             <div className="divide-y divide-gray-100">
-              {dayBookData.entries.map(entry => (
+              {filteredEntries.map((entry: DisplayEntry) => (
                 <div key={entry.id} className="p-6 hover:bg-gray-50 transition-colors">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
                       <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${entry.type === 'receipt'
-                          ? 'bg-gradient-to-br from-green-500 to-emerald-600'
-                          : 'bg-gradient-to-br from-red-500 to-rose-600'
+                        ? 'bg-gradient-to-br from-green-500 to-emerald-600'
+                        : 'bg-gradient-to-br from-red-500 to-rose-600'
                         } text-white`}>
                         {entry.type === 'receipt' ? (
                           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 11l5-5m0 0l5 5m-5-5v12" /></svg>

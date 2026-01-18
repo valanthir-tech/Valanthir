@@ -9,15 +9,7 @@ export type { ButtonProps } from './Button/Button.types'
 export { default as EmptyState } from './EmptyState'
 export { default as CustomSelect } from './CustomSelect'
 export { default as Switch } from './Switch'
-export { 
-  Skeleton, 
-  CardSkeleton, 
-  TableRowSkeleton, 
-  StatsSkeleton, 
-  ListItemSkeleton, 
-  SkeletonGroup,
-  DashboardSkeleton 
-} from './Skeleton'
+
 export { Loader } from './Loader'
 export { Input, TextArea } from './Input'
 export { FormField, FormSection, FormGroup } from './FormField'

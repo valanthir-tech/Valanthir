@@ -62,8 +62,11 @@ Deno.serve(async (req: Request) => {
                 if (globalSecret) {
                     secretKey = globalSecret.secret
                 } else {
-                    // Fallback if DB secrets missing (should rely on DB though)
-                    secretKey = 'fallback-secret-change-in-production'
+                    // SECURITY: Do not use a fallback secret. Fail securely.
+                    return new Response(
+                        JSON.stringify({ success: false, error: 'Authentication configuration error. Please contact support.' }),
+                        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
+                    )
                 }
             }
 
@@ -174,7 +177,13 @@ Deno.serve(async (req: Request) => {
                     .is('restaurant_id', null)
                     .eq('is_active', true)
                     .single()
-                secretKey = globalSecret?.secret || 'fallback-secret-change-in-production'
+                if (!globalSecret?.secret) {
+                    return new Response(
+                        JSON.stringify({ success: false, error: 'Authentication configuration error. Please contact support.' }),
+                        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
+                    )
+                }
+                secretKey = globalSecret.secret
             }
 
             // 5. Generate new Access Token

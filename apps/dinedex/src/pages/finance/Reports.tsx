@@ -380,14 +380,14 @@ const Reports = () => {
               key={report.id}
               onClick={() => setSelectedReport(report.id)}
               className={`p-5 rounded-2xl border-2 transition-all text-left group ${selectedReport === report.id
-                  ? 'border-orange-500 bg-gradient-to-br from-orange-50 to-red-50 shadow-lg'
-                  : 'border-gray-100 bg-white hover:border-orange-200 hover:shadow-md'
+                ? 'border-orange-500 bg-gradient-to-br from-orange-50 to-red-50 shadow-lg'
+                : 'border-gray-100 bg-white hover:border-orange-200 hover:shadow-md'
                 }`}
             >
               <div className="flex items-start gap-4">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all ${selectedReport === report.id
-                    ? 'bg-gradient-to-br from-orange-500 to-red-600 text-white'
-                    : 'bg-gray-100 text-gray-500 group-hover:bg-orange-100 group-hover:text-orange-600'
+                  ? 'bg-gradient-to-br from-orange-500 to-red-600 text-white'
+                  : 'bg-gray-100 text-gray-500 group-hover:bg-orange-100 group-hover:text-orange-600'
                   }`}>
                   {getReportIcon(report.icon)}
                 </div>
@@ -455,9 +455,9 @@ const Reports = () => {
                         <div key={index} className="flex items-center justify-between p-4 hover:bg-gray-50 transition-colors">
                           <div className="flex items-center gap-4">
                             <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold ${index === 0 ? 'bg-gradient-to-br from-yellow-400 to-amber-500' :
-                                index === 1 ? 'bg-gradient-to-br from-gray-300 to-gray-400' :
-                                  index === 2 ? 'bg-gradient-to-br from-amber-600 to-orange-700' :
-                                    'bg-gradient-to-br from-gray-500 to-gray-600'
+                              index === 1 ? 'bg-gradient-to-br from-gray-300 to-gray-400' :
+                                index === 2 ? 'bg-gradient-to-br from-amber-600 to-orange-700' :
+                                  'bg-gradient-to-br from-gray-500 to-gray-600'
                               }`}>
                               {index + 1}
                             </div>
@@ -509,8 +509,8 @@ const Reports = () => {
                         {salesData.paymentMethods.map((payment, index) => (
                           <div key={index} className="flex items-center gap-4">
                             <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${payment.method === 'Cash' || payment.method === 'cash' ? 'bg-green-100 text-green-600' :
-                                payment.method === 'Card' || payment.method === 'card' ? 'bg-blue-100 text-blue-600' :
-                                  'bg-purple-100 text-purple-600'
+                              payment.method === 'Card' || payment.method === 'card' ? 'bg-blue-100 text-blue-600' :
+                                'bg-purple-100 text-purple-600'
                               }`}>
                               {payment.method.toLowerCase() === 'cash' ? (
                                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>

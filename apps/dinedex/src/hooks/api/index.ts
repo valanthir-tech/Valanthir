@@ -30,15 +30,16 @@ export type { PaymentResult } from './usePayments'
 export { useTransactions } from './useTransactions'
 export { useInvoices } from './useInvoices'
 export { useDeliveryTracking } from './useDeliveryTracking'
+export { useDaybookSummary } from './useDaybookSummary'
 export { useInsights } from './useInsights'
-export type { 
-  PeakHourData, 
-  LowStockItem, 
-  MenuItemPerformance, 
-  RevenueForecast, 
-  CustomerRetentionData, 
+export type {
+  PeakHourData,
+  LowStockItem,
+  MenuItemPerformance,
+  RevenueForecast,
+  CustomerRetentionData,
   PricingInsight,
-  InsightSummary 
+  InsightSummary
 } from './useInsights'
 
 // Re-export types

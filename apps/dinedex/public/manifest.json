@@ -10,7 +10,7 @@
   "scope": "/",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "/icons/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
@@ -54,7 +54,7 @@
       "url": "/#products",
       "icons": [
         {
-          "src": "/favicon.svg",
+          "src": "/icons/favicon.svg",
           "sizes": "any"
         }
       ]
@@ -66,7 +66,7 @@
       "url": "/#features",
       "icons": [
         {
-          "src": "/favicon.svg",
+          "src": "/icons/favicon.svg",
           "sizes": "any"
         }
       ]
