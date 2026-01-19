@@ -105,3 +105,6 @@ lighthouse-report.json
 
 # Free React Admin Dashboard Template (if not needed)
 /free-react-tailwind-admin-dashboard-main/
+
+# Standalone Apps
+apps/dinedex/
