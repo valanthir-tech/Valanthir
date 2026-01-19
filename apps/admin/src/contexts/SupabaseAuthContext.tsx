@@ -7,7 +7,7 @@ import {
   signOut as authSignOut,
   ensureUserProfile,
   onAuthStateChange
-} from '@/lib/auth'
+} from '@/lib/auth.legacy'
 import type { Database } from '@/types/supabase.types'
 
 type UserProfile = Database['public']['Tables']['user_profiles']['Row']

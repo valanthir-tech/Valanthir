@@ -213,7 +213,7 @@ const SuperAdminSidebar = () => {
         gradient: 'from-brand-primary to-brand-secondary'
       }}
       user={{
-        name: profile?.full_name || 'Admin User',
+        name: profile?.fullName || 'Admin User',
         role: 'Super Admin'
       }}
       onLogout={handleLogout}

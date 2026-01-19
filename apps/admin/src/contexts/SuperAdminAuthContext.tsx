@@ -1,96 +1,60 @@
-import { createContext, useContext, useEffect, useState, useCallback, ReactNode, useMemo } from 'react'
-import type { User, Session } from '@supabase/supabase-js'
-import supabase from '@/lib/supabase'
-import { 
-  signInWithEmail, 
-  signOut as authSignOut,
+/**
+ * Enhanced Super Admin Auth Context
+ * 
+ * Uses the provider-agnostic auth adapter for easy switching between
+ * authentication providers (Supabase, Firebase, Auth0, etc.)
+ * 
+ * Security Features:
+ * - Secure caching with device fingerprinting (4-hour TTL)
+ * - Automatic session refresh
+ * - Super admin verification
+ * - CSRF-resistant state management
+ * 
+ * @module contexts/SuperAdminAuthContext
+ */
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  ReactNode,
+  useMemo,
+} from 'react'
+import {
+  authAdapter,
+  getCachedAuthState,
+  setCachedAuthState,
+  clearCachedAuthState,
+  hasAuthCache,
+  type AuthUser,
+  type AuthSession,
+  type SuperAdminProfile,
+  type AuthStateEvent,
 } from '@/lib/auth'
-
-// ============================================================================
-// CACHE KEYS & HELPERS (Performance Optimization)
-// ============================================================================
-
-const AUTH_CACHE_KEY = 'admin_auth_cache'
-const CACHE_EXPIRY_MS = 24 * 60 * 60 * 1000 // 24 hours
-
-interface CachedAuthState {
-  userId: string
-  email: string | null
-  profile: SuperAdminProfile | null
-  isSuperAdmin: boolean
-  timestamp: number
-}
-
-function getCachedAuthState(): CachedAuthState | null {
-  try {
-    const cached = localStorage.getItem(AUTH_CACHE_KEY)
-    if (!cached) return null
-    
-    const parsed: CachedAuthState = JSON.parse(cached)
-    
-    // Check if cache is expired
-    if (Date.now() - parsed.timestamp > CACHE_EXPIRY_MS) {
-      localStorage.removeItem(AUTH_CACHE_KEY)
-      return null
-    }
-    
-    return parsed
-  } catch {
-    return null
-  }
-}
-
-function setCachedAuthState(state: Omit<CachedAuthState, 'timestamp'>): void {
-  try {
-    const cacheData: CachedAuthState = {
-      ...state,
-      timestamp: Date.now()
-    }
-    localStorage.setItem(AUTH_CACHE_KEY, JSON.stringify(cacheData))
-  } catch {
-    // Silently fail if localStorage is not available
-  }
-}
-
-function clearCachedAuthState(): void {
-  try {
-    localStorage.removeItem(AUTH_CACHE_KEY)
-  } catch {
-    // Silently fail
-  }
-}
 
 // ============================================================================
 // TYPES
 // ============================================================================
 
-interface SuperAdminProfile {
-  id: string
-  email: string | null
-  full_name: string | null
-  avatar_url: string | null
-  phone: string | null
-  is_super_admin: boolean
-  preferences: Record<string, any>
-  created_at: string
-  updated_at: string
-}
-
 interface SuperAdminAuthContextType {
   // Auth state
-  user: User | null
-  session: Session | null
+  user: AuthUser | null
+  session: AuthSession | null
   profile: SuperAdminProfile | null
   isLoading: boolean
   isAuthenticated: boolean
   isSuperAdmin: boolean
-  
+
   // Auth methods
   signInWithEmail: (email: string, password: string) => Promise<{ error: Error | null }>
+  requestMagicLink: (email: string) => Promise<{ success: boolean; message: string; error: Error | null }>
   signOut: () => Promise<void>
-  
-  // Refresh
+
+  // Utilities
   refreshProfile: () => Promise<void>
+  refreshSession: () => Promise<void>
 }
 
 // ============================================================================
@@ -108,42 +72,26 @@ interface SuperAdminAuthProviderProps {
 }
 
 export function SuperAdminAuthProvider({ children }: SuperAdminAuthProviderProps) {
-  // Get cached state for optimistic render (instant UI)
+  // Check for cached state for optimistic rendering
   const cachedState = useMemo(() => getCachedAuthState(), [])
-  
-  // Auth state - initialized with cached values for instant render
-  const [user, setUser] = useState<User | null>(null)
-  const [session, setSession] = useState<Session | null>(null)
-  const [profile, setProfile] = useState<SuperAdminProfile | null>(cachedState?.profile ?? null)
+  const hasOptimisticState = useMemo(() => hasAuthCache(), [])
+
+  // Auth state
+  const [user, setUser] = useState<AuthUser | null>(null)
+  const [session, setSession] = useState<AuthSession | null>(null)
+  const [profile, setProfile] = useState<SuperAdminProfile | null>(
+    cachedState?.profile ?? null
+  )
   const [isLoading, setIsLoading] = useState(true)
   const [isSuperAdmin, setIsSuperAdmin] = useState(cachedState?.isSuperAdmin ?? false)
-  
-  // Track if we have a cached state for optimistic UI
-  const [hasOptimisticState] = useState(() => !!cachedState)
 
   // ============================================================================
-  // FETCH FUNCTIONS
+  // PROFILE FETCHING
   // ============================================================================
 
   const fetchProfile = useCallback(async (userId: string): Promise<SuperAdminProfile | null> => {
-    try {
-      // Fetch from profiles table (contains is_super_admin flag)
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .single()
-      
-      if (error) {
-        console.error('Error fetching profile:', error)
-        return null
-      }
-      
-      return data as SuperAdminProfile
-    } catch (err) {
-      console.error('Error in fetchProfile:', err)
-      return null
-    }
+    const result = await authAdapter.fetchSuperAdminProfile(userId)
+    return result.success ? result.data ?? null : null
   }, [])
 
   // ============================================================================
@@ -153,66 +101,47 @@ export function SuperAdminAuthProvider({ children }: SuperAdminAuthProviderProps
   useEffect(() => {
     const initializeAuth = async () => {
       try {
-        // Start session fetch immediately
-        const sessionPromise = supabase.auth.getSession()
-        
-        // If we have cached state, also start profile fetch in parallel
-        const profilePromise = cachedState?.userId 
-          ? fetchProfile(cachedState.userId)
-          : null
-        
-        const { data: { session: initialSession }, error: sessionError } = await sessionPromise
-        
-        if (sessionError) {
-          console.error('Error getting session:', sessionError)
+        // Get current session
+        const sessionResult = await authAdapter.getSession()
+
+        if (!sessionResult.success || !sessionResult.data) {
+          // No session - clear everything
           clearCachedAuthState()
+          setUser(null)
+          setSession(null)
           setProfile(null)
           setIsSuperAdmin(false)
           setIsLoading(false)
           return
         }
-        
-        if (initialSession?.user) {
-          setSession(initialSession)
-          setUser(initialSession.user)
-          
-          // Use parallel profile result if available, otherwise fetch now
-          let userProfile: SuperAdminProfile | null = null
-          
-          if (profilePromise && cachedState?.userId === initialSession.user.id) {
-            // Use the parallel fetch result
-            userProfile = await profilePromise
-          } else {
-            // Cache was stale or different user, fetch fresh
-            userProfile = await fetchProfile(initialSession.user.id)
-          }
-          
-          if (userProfile) {
-            setProfile(userProfile)
-            setIsSuperAdmin(userProfile.is_super_admin === true)
-            
-            // Update cache for next visit
-            setCachedAuthState({
-              userId: initialSession.user.id,
-              email: initialSession.user.email ?? null,
-              profile: userProfile,
-              isSuperAdmin: userProfile.is_super_admin === true
-            })
-          } else {
-            setProfile(null)
-            setIsSuperAdmin(false)
-            clearCachedAuthState()
-          }
+
+        const currentSession = sessionResult.data
+        setSession(currentSession)
+        setUser(currentSession.user)
+
+        // Fetch profile to verify super admin status
+        const userProfile = await fetchProfile(currentSession.user.id)
+
+        if (userProfile) {
+          setProfile(userProfile)
+          setIsSuperAdmin(userProfile.isSuperAdmin)
+
+          // Update cache
+          setCachedAuthState({
+            userId: currentSession.user.id,
+            email: currentSession.user.email,
+            profile: userProfile,
+            isSuperAdmin: userProfile.isSuperAdmin,
+          })
         } else {
-          // No session - clear everything
-          clearCachedAuthState()
           setProfile(null)
           setIsSuperAdmin(false)
+          clearCachedAuthState()
         }
-        
+
         setIsLoading(false)
       } catch (error) {
-        console.error('Error initializing auth:', error)
+        console.error('Auth initialization error:', error)
         clearCachedAuthState()
         setIsLoading(false)
       }
@@ -220,56 +149,69 @@ export function SuperAdminAuthProvider({ children }: SuperAdminAuthProviderProps
 
     initializeAuth()
 
-    // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, newSession) => {
-      if (event === 'SIGNED_IN' && newSession?.user) {
-        setSession(newSession)
-        setUser(newSession.user)
-        
-        // Fetch profile to check super admin status
-        const userProfile = await fetchProfile(newSession.user.id)
-        
-        if (userProfile) {
-          setProfile(userProfile)
-          setIsSuperAdmin(userProfile.is_super_admin === true)
-          
-          // Cache for instant load next time
-          setCachedAuthState({
-            userId: newSession.user.id,
-            email: newSession.user.email ?? null,
-            profile: userProfile,
-            isSuperAdmin: userProfile.is_super_admin === true
-          })
-        } else {
-          setIsSuperAdmin(false)
-          clearCachedAuthState()
-        }
-        
-        setIsLoading(false)
-      } else if (event === 'SIGNED_OUT') {
-        setUser(null)
-        setSession(null)
-        setProfile(null)
-        setIsSuperAdmin(false)
-        clearCachedAuthState() // Clear cache on logout
-        setIsLoading(false)
-      } else if (event === 'TOKEN_REFRESHED' && newSession) {
-        setSession(newSession)
-      }
-    })
+    // Subscribe to auth state changes
+    const unsubscribe = authAdapter.onAuthStateChange(
+      async (event: AuthStateEvent, newSession: AuthSession | null) => {
+        switch (event) {
+          case 'SIGNED_IN':
+          case 'INITIAL_SESSION':
+            if (newSession?.user) {
+              setSession(newSession)
+              setUser(newSession.user)
 
-    return () => {
-      subscription.unsubscribe()
-    }
+              const userProfile = await fetchProfile(newSession.user.id)
+              if (userProfile) {
+                setProfile(userProfile)
+                setIsSuperAdmin(userProfile.isSuperAdmin)
+                setCachedAuthState({
+                  userId: newSession.user.id,
+                  email: newSession.user.email,
+                  profile: userProfile,
+                  isSuperAdmin: userProfile.isSuperAdmin,
+                })
+              } else {
+                setIsSuperAdmin(false)
+                clearCachedAuthState()
+              }
+              setIsLoading(false)
+            }
+            break
+
+          case 'SIGNED_OUT':
+            setUser(null)
+            setSession(null)
+            setProfile(null)
+            setIsSuperAdmin(false)
+            clearCachedAuthState()
+            setIsLoading(false)
+            break
+
+          case 'TOKEN_REFRESHED':
+            if (newSession) {
+              setSession(newSession)
+            }
+            break
+
+          case 'USER_UPDATED':
+            if (newSession?.user) {
+              setUser(newSession.user)
+            }
+            break
+        }
+      }
+    )
+
+    return () => unsubscribe()
   }, [fetchProfile])
 
-  // Safety timeout: Never stay in loading state forever (reduced from 10s due to optimistic rendering)
+  // Safety timeout - never stay in loading state forever
   useEffect(() => {
     const timeout = setTimeout(() => {
       if (isLoading) {
+        console.warn('[Auth] Loading timeout reached - forcing completion')
         setIsLoading(false)
       }
-    }, 5000) // 5 second timeout (faster with caching)
+    }, 5000)
 
     return () => clearTimeout(timeout)
   }, [isLoading])
@@ -278,43 +220,56 @@ export function SuperAdminAuthProvider({ children }: SuperAdminAuthProviderProps
   // AUTH METHODS
   // ============================================================================
 
-  const handleSignInWithEmail = async (email: string, password: string) => {
-    try {
-      const { error } = await signInWithEmail(email, password)
-      
-      if (error) {
-        return { error: error as Error }
-      }
-      
-      // Profile fetching is handled by onAuthStateChange
-      return { error: null }
-    } catch (err) {
-      return { error: err as Error }
+  const handleSignInWithEmail = useCallback(async (email: string, password: string) => {
+    const result = await authAdapter.signInWithPassword(email, password)
+    return {
+      error: result.success ? null : new Error(result.error?.message ?? 'Sign in failed'),
     }
-  }
+  }, [])
 
-  const handleSignOut = async () => {
-    clearCachedAuthState() // Clear cache first for instant UI response
-    await authSignOut()
+  const handleRequestMagicLink = useCallback(async (email: string) => {
+    const result = await authAdapter.requestMagicLink(email)
+    return {
+      success: result.success,
+      message: result.data?.message ?? 'Request processed',
+      error: result.success ? null : new Error(result.error?.message ?? 'Request failed'),
+    }
+  }, [])
+
+  const handleSignOut = useCallback(async () => {
+    // Clear cache first for instant UI response
+    clearCachedAuthState()
+
+    // Then sign out from provider
+    await authAdapter.signOut()
+
+    // Clear state
     setUser(null)
     setSession(null)
     setProfile(null)
     setIsSuperAdmin(false)
-  }
+  }, [])
 
   // ============================================================================
-  // REFRESH METHODS
+  // UTILITY METHODS
   // ============================================================================
 
   const refreshProfile = useCallback(async () => {
-    if (user) {
-      const userProfile = await fetchProfile(user.id)
-      if (userProfile) {
-        setProfile(userProfile)
-        setIsSuperAdmin(userProfile.is_super_admin === true)
-      }
+    if (!user) return
+
+    const userProfile = await fetchProfile(user.id)
+    if (userProfile) {
+      setProfile(userProfile)
+      setIsSuperAdmin(userProfile.isSuperAdmin)
     }
   }, [user, fetchProfile])
+
+  const refreshSessionFn = useCallback(async () => {
+    const result = await authAdapter.refreshSession()
+    if (result.success && result.data) {
+      setSession(result.data)
+    }
+  }, [])
 
   // ============================================================================
   // CONTEXT VALUE
@@ -324,15 +279,17 @@ export function SuperAdminAuthProvider({ children }: SuperAdminAuthProviderProps
     user,
     session,
     profile,
-    // Show as not loading if we have optimistic state (instant render)
+    // Show as not loading if we have optimistic state
     isLoading: hasOptimisticState ? false : isLoading,
     isAuthenticated: !!user || hasOptimisticState,
     isSuperAdmin,
-    
+
     signInWithEmail: handleSignInWithEmail,
+    requestMagicLink: handleRequestMagicLink,
     signOut: handleSignOut,
-    
+
     refreshProfile,
+    refreshSession: refreshSessionFn,
   }
 
   return (
@@ -348,11 +305,11 @@ export function SuperAdminAuthProvider({ children }: SuperAdminAuthProviderProps
 
 export function useSuperAdminAuth() {
   const context = useContext(SuperAdminAuthContext)
-  
+
   if (context === undefined) {
     throw new Error('useSuperAdminAuth must be used within a SuperAdminAuthProvider')
   }
-  
+
   return context
 }
 

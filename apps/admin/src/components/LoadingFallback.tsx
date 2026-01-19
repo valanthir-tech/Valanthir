@@ -6,8 +6,8 @@ import { Loader } from './Loader'
  */
 const LoadingFallback = () => {
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <Loader text="Loading..." size="md" />
+    <div className="min-h-screen bg-black flex items-center justify-center">
+      <Loader text="Loading Valanthir Admin..." size="md" color="white" />
     </div>
   )
 }
