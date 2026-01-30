@@ -49,7 +49,7 @@ interface SuperAdminAuthContextType {
 
   // Auth methods
   signInWithEmail: (email: string, password: string) => Promise<{ error: Error | null }>
-  requestMagicLink: (email: string) => Promise<{ success: boolean; message: string; error: Error | null }>
+
   signOut: () => Promise<void>
 
   // Utilities
@@ -227,14 +227,7 @@ export function SuperAdminAuthProvider({ children }: SuperAdminAuthProviderProps
     }
   }, [])
 
-  const handleRequestMagicLink = useCallback(async (email: string) => {
-    const result = await authAdapter.requestMagicLink(email)
-    return {
-      success: result.success,
-      message: result.data?.message ?? 'Request processed',
-      error: result.success ? null : new Error(result.error?.message ?? 'Request failed'),
-    }
-  }, [])
+
 
   const handleSignOut = useCallback(async () => {
     // Clear cache first for instant UI response
@@ -285,7 +278,7 @@ export function SuperAdminAuthProvider({ children }: SuperAdminAuthProviderProps
     isSuperAdmin,
 
     signInWithEmail: handleSignInWithEmail,
-    requestMagicLink: handleRequestMagicLink,
+
     signOut: handleSignOut,
 
     refreshProfile,

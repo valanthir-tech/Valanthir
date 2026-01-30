@@ -189,71 +189,7 @@ export class SupabaseAuthAdapter implements IAuthAdapter {
         }
     }
 
-    async requestMagicLink(email: string): Promise<AuthResult<{ message: string }>> {
-        try {
-            // Call the admin-login Edge Function for secure magic link generation
-            const { data, error } = await this.client.functions.invoke('admin-login', {
-                body: { email },
-            })
 
-            if (error) {
-                return {
-                    success: false,
-                    error: {
-                        code: mapSupabaseError(error),
-                        message: error.message || 'Failed to send magic link',
-                    },
-                }
-            }
-
-            // The edge function returns a generic success to prevent enumeration
-            return {
-                success: true,
-                data: {
-                    message: data?.message || 'If verified, a login link will be sent to your email.',
-                },
-            }
-        } catch (err: any) {
-            return {
-                success: false,
-                error: {
-                    code: 'NETWORK_ERROR',
-                    message: err.message || 'Network error while requesting magic link',
-                },
-            }
-        }
-    }
-
-    async verifyMagicLink(_token: string): Promise<AuthResult<AuthSession>> {
-        // Supabase handles magic link verification automatically via URL detection
-        // This is called if manual verification is needed
-        try {
-            const { data, error } = await this.client.auth.getSession()
-
-            if (error || !data.session) {
-                return {
-                    success: false,
-                    error: {
-                        code: 'INVALID_TOKEN',
-                        message: 'Invalid or expired magic link',
-                    },
-                }
-            }
-
-            const session = toAuthSession(data.session)
-            return session
-                ? { success: true, data: session }
-                : { success: false, error: { code: 'UNKNOWN', message: 'Session creation failed' } }
-        } catch (err: any) {
-            return {
-                success: false,
-                error: {
-                    code: 'NETWORK_ERROR',
-                    message: err.message,
-                },
-            }
-        }
-    }
 
     async signOut(): Promise<AuthResult<void>> {
         try {

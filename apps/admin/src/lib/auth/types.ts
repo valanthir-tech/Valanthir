@@ -108,16 +108,7 @@ export interface IAuthAdapter {
      */
     signInWithPassword(email: string, password: string): Promise<AuthResult<AuthSession>>
 
-    /**
-     * Request a magic link login (passwordless)
-     * Note: The actual email sending may be handled by an Edge Function
-     */
-    requestMagicLink(email: string): Promise<AuthResult<{ message: string }>>
 
-    /**
-     * Verify a magic link token (callback from email)
-     */
-    verifyMagicLink(token: string): Promise<AuthResult<AuthSession>>
 
     /**
      * Sign out the current user

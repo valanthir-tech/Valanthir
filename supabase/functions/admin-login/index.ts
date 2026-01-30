@@ -136,8 +136,10 @@ Deno.serve(async (req) => {
 
         // Note: We use 'profiles' table which we know exists and has 'is_super_admin'
         // But we need the 'id' to generate the link
+        // Note: We use 'admin_users_view' which joins auth.users and user_profiles
+        // This view is created by migration 20260127000000_add_super_admin_to_user_profiles.sql
         const { data: profile, error: profileError } = await supabase
-            .from('profiles')
+            .from('admin_users_view')
             .select('id, is_super_admin')
             .eq('email', email)
             .single()

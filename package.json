@@ -4,16 +4,14 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "pnpm --filter @valanthir/dinedex dev",
+    "dev": "pnpm -r --parallel dev",
     "dev:admin": "pnpm --filter @valanthir/admin dev",
     "dev:landing": "pnpm --filter @valanthir/landing dev",
-    "dev:all": "pnpm -r --parallel dev",
     "build": "pnpm -r build",
-    "build:dinedex": "pnpm --filter @valanthir/dinedex build",
     "build:admin": "pnpm --filter @valanthir/admin build",
     "build:landing": "pnpm --filter @valanthir/landing build",
     "lint": "pnpm -r lint",
-    "preview": "pnpm --filter @valanthir/dinedex preview",
+    "preview": "pnpm --filter @valanthir/admin preview",
     "clean": "pnpm -r exec rm -rf node_modules dist .turbo"
   },
   "dependencies": {
