@@ -1,58 +1,38 @@
 import SuperAdminSidebar from '@/components/SuperAdminSidebar'
 import AdminBottomNav from '@/components/AdminBottomNav'
 import { useState } from 'react'
+import { useAnalytics } from '@/hooks/api/useAnalytics'
+import {
+  LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
+} from 'recharts'
 
 const Analytics = () => {
-  const [timeRange, setTimeRange] = useState('7d')
+  const [timeRange, setTimeRange] = useState<'24h' | '7d' | '30d' | '90d' | '1y'>('7d')
 
-  const platformMetrics = {
-    totalRevenue: 87500,
-    totalTenants: 7,
-    activeUsers: 156,
-    aiCallsMade: 1247,
-    systemUptime: 99.9,
-    avgResponseTime: 145,
+  const {
+    metrics,
+    productPerformance,
+    timeRangeData,
+    featureUsage,
+    loading,
+    error
+  } = useAnalytics({ timeRange })
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-primary"></div>
+      </div>
+    )
   }
 
-  const productPerformance = [
-    { name: 'DineDex', tenants: 6, revenue: 59500, growth: 23.5, color: 'bg-orange-500' },
-    { name: 'InventorIQ', tenants: 3, revenue: 18000, growth: 15.2, color: 'bg-brand-primary' },
-    { name: 'ClientConnect', tenants: 2, revenue: 10000, growth: 8.7, color: 'bg-brand-secondary' },
-  ]
-
-  const revenueByPlan = [
-    { plan: 'Platinum', count: 1, revenue: 25000, percentage: 28.6 },
-    { plan: 'Premium', count: 2, revenue: 27000, percentage: 30.9 },
-    { plan: 'Basic', count: 2, revenue: 15000, percentage: 17.1 },
-    { plan: 'Free', count: 2, revenue: 0, percentage: 0 },
-  ]
-
-  const userActivity = [
-    { date: 'Nov 3', users: 120, sessions: 340, duration: 28 },
-    { date: 'Nov 4', users: 135, sessions: 389, duration: 32 },
-    { date: 'Nov 5', users: 128, sessions: 356, duration: 29 },
-    { date: 'Nov 6', users: 142, sessions: 412, duration: 35 },
-    { date: 'Nov 7', users: 151, sessions: 445, duration: 38 },
-    { date: 'Nov 8', users: 148, sessions: 428, duration: 36 },
-    { date: 'Nov 9', users: 156, sessions: 467, duration: 41 },
-  ]
-
-  const topFeatures = [
-    { feature: 'Menu Management', usage: 487, percentage: 89 },
-    { feature: 'Order Processing', usage: 456, percentage: 84 },
-    { feature: 'Inventory Tracking', usage: 423, percentage: 78 },
-    { feature: 'Analytics Dashboard', usage: 398, percentage: 73 },
-    { feature: 'AI Insights', usage: 312, percentage: 57 },
-    { feature: 'Customer Management', usage: 287, percentage: 53 },
-  ]
-
-  const systemHealth = [
-    { metric: 'API Response Time', value: '145ms', status: 'good', trend: 'down' },
-    { metric: 'Database Load', value: '42%', status: 'good', trend: 'stable' },
-    { metric: 'Server CPU', value: '38%', status: 'good', trend: 'up' },
-    { metric: 'Memory Usage', value: '67%', status: 'warning', trend: 'up' },
-    { metric: 'Error Rate', value: '0.03%', status: 'good', trend: 'down' },
-  ]
+  if (error) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+        <div className="text-red-500">Error loading analytics: {error}</div>
+      </div>
+    )
+  }
 
   return (
     <div className="flex min-h-screen bg-gray-50">
@@ -71,7 +51,7 @@ const Analytics = () => {
               </div>
               <select
                 value={timeRange}
-                onChange={(e) => setTimeRange(e.target.value)}
+                onChange={(e) => setTimeRange(e.target.value as any)}
                 className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary bg-white"
               >
                 <option value="24h">24h</option>
@@ -90,7 +70,7 @@ const Analytics = () => {
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="text-xs font-medium opacity-90 mb-1">Total Revenue</div>
-                  <div className="text-2xl md:text-3xl font-bold mb-1">Rs. {platformMetrics.totalRevenue.toLocaleString()}</div>
+                  <div className="text-2xl md:text-3xl font-bold mb-1">Rs. {metrics?.totalRevenue.toLocaleString()}</div>
                   <div className="flex items-center gap-1 text-xs">
                     <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clipRule="evenodd" />
@@ -107,7 +87,7 @@ const Analytics = () => {
               </div>
             </div>
 
-            {/* Compact Stats */}
+            {/* Tenants Stats */}
             <div className="bg-white rounded-xl p-3 border border-gray-200 shadow-sm active:scale-95 transition-all">
               <div className="flex items-center gap-2 mb-1">
                 <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
@@ -117,10 +97,11 @@ const Analytics = () => {
                 </div>
                 <div className="text-xs text-gray-600">Tenants</div>
               </div>
-              <div className="text-xl font-bold text-gray-900">{platformMetrics.totalTenants}</div>
+              <div className="text-xl font-bold text-gray-900">{metrics?.totalTenants}</div>
               <div className="text-xs text-blue-600 font-semibold">+2 new</div>
             </div>
 
+            {/* Active Users */}
             <div className="bg-white rounded-xl p-3 border border-gray-200 shadow-sm active:scale-95 transition-all">
               <div className="flex items-center gap-2 mb-1">
                 <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
@@ -130,23 +111,25 @@ const Analytics = () => {
                 </div>
                 <div className="text-xs text-gray-600">Users</div>
               </div>
-              <div className="text-xl font-bold text-gray-900">{platformMetrics.activeUsers}</div>
+              <div className="text-xl font-bold text-gray-900">{metrics?.activeUsers}</div>
               <div className="text-xs text-green-600 font-semibold">+12 today</div>
             </div>
 
+            {/* Total Orders */}
             <div className="bg-white rounded-xl p-3 border border-gray-200 shadow-sm active:scale-95 transition-all">
               <div className="flex items-center gap-2 mb-1">
                 <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
                   <svg className="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                   </svg>
                 </div>
-                <div className="text-xs text-gray-600">AI Calls</div>
+                <div className="text-xs text-gray-600">Orders</div>
               </div>
-              <div className="text-xl font-bold text-gray-900">{platformMetrics.aiCallsMade}</div>
+              <div className="text-xl font-bold text-gray-900">{metrics?.totalOrders}</div>
               <div className="text-xs text-purple-600 font-semibold">+156 new</div>
             </div>
 
+            {/* Uptime */}
             <div className="bg-white rounded-xl p-3 border border-gray-200 shadow-sm active:scale-95 transition-all">
               <div className="flex items-center gap-2 mb-1">
                 <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
@@ -156,8 +139,43 @@ const Analytics = () => {
                 </div>
                 <div className="text-xs text-gray-600">Uptime</div>
               </div>
-              <div className="text-xl font-bold text-green-900">{platformMetrics.systemUptime}%</div>
+              <div className="text-xl font-bold text-green-900">{metrics?.systemUptime}%</div>
               <div className="text-xs text-green-600 font-semibold">All good</div>
+            </div>
+          </div>
+
+          {/* Charts Row */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-4 md:mb-6">
+            {/* Revenue Trend Chart */}
+            <div className="bg-white rounded-lg border border-gray-200 p-4 md:p-6">
+              <h3 className="text-base md:text-lg font-bold text-gray-900 mb-4">Revenue Trend</h3>
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={timeRangeData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+                    <YAxis tick={{ fontSize: 10 }} />
+                    <Tooltip />
+                    <Line type="monotone" dataKey="revenue" stroke="#10B981" strokeWidth={2} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Orders Bar Chart */}
+            <div className="bg-white rounded-lg border border-gray-200 p-4 md:p-6">
+              <h3 className="text-base md:text-lg font-bold text-gray-900 mb-4">Orders by Day</h3>
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={timeRangeData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+                    <YAxis tick={{ fontSize: 10 }} />
+                    <Tooltip />
+                    <Bar dataKey="orders" fill="#3B82F6" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             </div>
           </div>
 
@@ -180,63 +198,7 @@ const Analytics = () => {
                       </div>
                     </div>
                     <div className="w-full bg-gray-100 rounded-full h-2">
-                      <div className={`${product.color} h-2 rounded-full`} style={{ width: `${product.growth * 3}%` }}></div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Revenue by Plan */}
-            <div className="bg-white rounded-lg border border-gray-200 p-4 md:p-6">
-              <h3 className="text-base md:text-lg font-bold text-gray-900 mb-4">Revenue by Plan</h3>
-              <div className="space-y-4">
-                {revenueByPlan.map((item, idx) => (
-                  <div key={idx} className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 md:gap-3">
-                      <div className={`w-8 h-8 md:w-10 md:h-10 rounded-lg flex items-center justify-center text-xs md:text-sm font-bold ${
-                        item.plan === 'Platinum' ? 'bg-yellow-100 text-yellow-700' :
-                        item.plan === 'Premium' ? 'bg-purple-100 text-purple-700' :
-                        item.plan === 'Basic' ? 'bg-blue-100 text-blue-700' :
-                        'bg-gray-100 text-gray-700'
-                      }`}>
-                        {item.count}
-                      </div>
-                      <div>
-                        <div className="font-semibold text-sm md:text-base text-gray-900">{item.plan}</div>
-                        <div className="text-xs text-gray-500">{item.percentage}% of total</div>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="font-bold text-xs md:text-sm text-brand-primary">Rs. {item.revenue.toLocaleString()}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-4 md:mb-6">
-            {/* User Activity Trend */}
-            <div className="bg-white rounded-lg border border-gray-200 p-4 md:p-6">
-              <h3 className="text-base md:text-lg font-bold text-gray-900 mb-4">User Activity Trend</h3>
-              <div className="space-y-2 md:space-y-3 overflow-x-auto">
-                {userActivity.map((day, idx) => (
-                  <div key={idx} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0 min-w-max md:min-w-0">
-                    <div className="font-medium text-sm md:text-base text-gray-700 w-16">{day.date}</div>
-                    <div className="flex items-center gap-4 md:gap-6 text-xs md:text-sm">
-                      <div>
-                        <span className="text-gray-500">Users: </span>
-                        <span className="font-semibold text-gray-900">{day.users}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500">Sessions: </span>
-                        <span className="font-semibold text-gray-900">{day.sessions}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500">Avg: </span>
-                        <span className="font-semibold text-gray-900">{day.duration}m</span>
-                      </div>
+                      <div className={`${product.color} h-2 rounded-full`} style={{ width: `${Math.min(product.growth * 5, 100)}%` }}></div>
                     </div>
                   </div>
                 ))}
@@ -247,7 +209,7 @@ const Analytics = () => {
             <div className="bg-white rounded-lg border border-gray-200 p-4 md:p-6">
               <h3 className="text-base md:text-lg font-bold text-gray-900 mb-4">Most Used Features</h3>
               <div className="space-y-3 md:space-y-4">
-                {topFeatures.map((feature, idx) => (
+                {featureUsage.map((feature, idx) => (
                   <div key={idx}>
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs md:text-sm font-medium text-gray-900">{feature.feature}</span>
@@ -264,49 +226,6 @@ const Analytics = () => {
               </div>
             </div>
           </div>
-
-          {/* System Health */}
-          <div className="bg-white rounded-lg border border-gray-200 p-4 md:p-6">
-            <h3 className="text-base md:text-lg font-bold text-gray-900 mb-4">System Health</h3>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4">
-              {systemHealth.map((item, idx) => (
-                <div key={idx} className="border border-gray-200 rounded-lg p-3 md:p-4 active:scale-95 transition-all">
-                  <div className="flex items-center justify-between mb-1 md:mb-2">
-                    <div className="text-xs md:text-sm text-gray-600 truncate">{item.metric}</div>
-                    {item.trend === 'down' && (
-                      <svg className="w-3 h-3 md:w-4 md:h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
-                      </svg>
-                    )}
-                    {item.trend === 'up' && (
-                      <svg className="w-3 h-3 md:w-4 md:h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                      </svg>
-                    )}
-                    {item.trend === 'stable' && (
-                      <svg className="w-3 h-3 md:w-4 md:h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 12h14" />
-                      </svg>
-                    )}
-                  </div>
-                  <div className={`text-lg md:text-2xl font-bold mb-0.5 md:mb-1 ${
-                    item.status === 'good' ? 'text-green-600' :
-                    item.status === 'warning' ? 'text-yellow-600' :
-                    'text-red-600'
-                  }`}>
-                    {item.value}
-                  </div>
-                  <div className={`text-xs font-semibold uppercase ${
-                    item.status === 'good' ? 'text-green-600' :
-                    item.status === 'warning' ? 'text-yellow-600' :
-                    'text-red-600'
-                  }`}>
-                    {item.status}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
       <AdminBottomNav />
@@ -315,4 +234,3 @@ const Analytics = () => {
 }
 
 export default Analytics
-

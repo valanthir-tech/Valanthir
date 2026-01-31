@@ -5216,6 +5216,113 @@ export type Database = {
         }
         Relationships: []
       }
+      // ============================================================================
+      // Admin Panel Tables (added for admin app)
+      // ============================================================================
+      admin_notifications: {
+        Row: {
+          id: string
+          title: string
+          message: string
+          type: string
+          target_user_id: string | null
+          is_broadcast: boolean
+          read_at: string | null
+          created_at: string
+          created_by: string | null
+        }
+        Insert: {
+          id?: string
+          title: string
+          message: string
+          type?: string
+          target_user_id?: string | null
+          is_broadcast?: boolean
+          read_at?: string | null
+          created_at?: string
+          created_by?: string | null
+        }
+        Update: {
+          id?: string
+          title?: string
+          message?: string
+          type?: string
+          target_user_id?: string | null
+          is_broadcast?: boolean
+          read_at?: string | null
+          created_at?: string
+          created_by?: string | null
+        }
+        Relationships: []
+      }
+      ticket_replies: {
+        Row: {
+          id: string
+          ticket_id: string
+          user_id: string | null
+          message: string
+          is_staff_reply: boolean
+          attachments: Json | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          ticket_id: string
+          user_id?: string | null
+          message: string
+          is_staff_reply?: boolean
+          attachments?: Json | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          ticket_id?: string
+          user_id?: string | null
+          message?: string
+          is_staff_reply?: boolean
+          attachments?: Json | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_replies_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      analytics_events: {
+        Row: {
+          id: string
+          restaurant_id: string | null
+          user_id: string | null
+          event_type: string
+          event_date: string
+          properties: Json | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          restaurant_id?: string | null
+          user_id?: string | null
+          event_type: string
+          event_date?: string
+          properties?: Json | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          restaurant_id?: string | null
+          user_id?: string | null
+          event_type?: string
+          event_date?: string
+          properties?: Json | null
+          created_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       daily_daybook_summary: {
@@ -6201,3 +6308,18 @@ export interface POSSessionWithStats extends POSSession {
   total_sales?: number
   cash_payments?: number
 }
+
+// ============================================================================
+// Admin Panel Type Exports
+// ============================================================================
+export type AdminNotification = Tables<'admin_notifications'>
+export type AdminNotificationInsert = TablesInsert<'admin_notifications'>
+export type AdminNotificationUpdate = TablesUpdate<'admin_notifications'>
+
+export type TicketReply = Tables<'ticket_replies'>
+export type TicketReplyInsert = TablesInsert<'ticket_replies'>
+export type TicketReplyUpdate = TablesUpdate<'ticket_replies'>
+
+export type AnalyticsEvent = Tables<'analytics_events'>
+export type AnalyticsEventInsert = TablesInsert<'analytics_events'>
+export type AnalyticsEventUpdate = TablesUpdate<'analytics_events'>

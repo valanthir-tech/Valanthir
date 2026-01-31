@@ -4,156 +4,8 @@ import { supabase } from '@/lib/supabase'
 // ============================================================================
 // SUPER ADMIN DASHBOARD HOOKS
 // Individual hooks for fetching different data for Super Admin dashboard
-// With fallback to mock data when database is unavailable
+// Uses real Supabase data - no mock fallbacks for production
 // ============================================================================
-
-// Mock data for development/demo when database tables don't exist
-const MOCK_ORGANIZATIONS: Organization[] = [
-  {
-    id: '1',
-    name: 'Spice Garden Restaurant',
-    slug: 'spice-garden',
-    owner_id: 'owner-1',
-    email: 'contact@spicegarden.com',
-    phone: '+91 98765 43210',
-    address: '123 Food Street',
-    city: 'Mumbai',
-    country: 'India',
-    status: 'active',
-    settings: { theme: 'light' },
-    created_at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
-    updated_at: new Date().toISOString(),
-    subscription: {
-      id: 'sub-1',
-      status: 'active',
-      current_period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-      plan: { id: 'plan-2', name: 'Professional', price: 2999, interval: 'month' }
-    }
-  },
-  {
-    id: '2',
-    name: 'The Grand Kitchen',
-    slug: 'grand-kitchen',
-    owner_id: 'owner-2',
-    email: 'info@grandkitchen.com',
-    phone: '+91 87654 32109',
-    address: '456 Culinary Ave',
-    city: 'Delhi',
-    country: 'India',
-    status: 'active',
-    settings: { theme: 'dark' },
-    created_at: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(),
-    updated_at: new Date().toISOString(),
-    subscription: {
-      id: 'sub-2',
-      status: 'active',
-      current_period_end: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString(),
-      plan: { id: 'plan-3', name: 'Enterprise', price: 7999, interval: 'month' }
-    }
-  },
-  {
-    id: '3',
-    name: 'Café Mocha',
-    slug: 'cafe-mocha',
-    owner_id: 'owner-3',
-    email: 'hello@cafemocha.in',
-    phone: '+91 76543 21098',
-    address: '789 Coffee Lane',
-    city: 'Bangalore',
-    country: 'India',
-    status: 'trial',
-    settings: null,
-    created_at: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
-    updated_at: new Date().toISOString(),
-    subscription: {
-      id: 'sub-3',
-      status: 'trialing',
-      current_period_end: new Date(Date.now() + 9 * 24 * 60 * 60 * 1000).toISOString(),
-      plan: { id: 'plan-1', name: 'Starter', price: 999, interval: 'month' }
-    }
-  },
-  {
-    id: '4',
-    name: 'Pizza Paradise',
-    slug: 'pizza-paradise',
-    owner_id: 'owner-4',
-    email: 'orders@pizzaparadise.com',
-    phone: '+91 65432 10987',
-    address: '321 Italian Street',
-    city: 'Pune',
-    country: 'India',
-    status: 'suspended',
-    settings: null,
-    created_at: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString(),
-    updated_at: new Date().toISOString(),
-    subscription: {
-      id: 'sub-4',
-      status: 'past_due',
-      current_period_end: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
-      plan: { id: 'plan-2', name: 'Professional', price: 2999, interval: 'month' }
-    }
-  },
-  {
-    id: '5',
-    name: 'Sushi Express',
-    slug: 'sushi-express',
-    owner_id: 'owner-5',
-    email: 'info@sushiexpress.in',
-    phone: '+91 54321 09876',
-    address: '555 Japanese Plaza',
-    city: 'Chennai',
-    country: 'India',
-    status: 'pending',
-    settings: null,
-    created_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-    updated_at: new Date().toISOString(),
-    subscription: null
-  }
-]
-
-const MOCK_SUBSCRIPTIONS: Subscription[] = MOCK_ORGANIZATIONS
-  .filter(org => org.subscription)
-  .map(org => ({
-    id: org.subscription!.id,
-    organization_id: org.id,
-    plan_id: org.subscription!.plan?.id || null,
-    status: org.subscription!.status,
-    current_period_start: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
-    current_period_end: org.subscription!.current_period_end,
-    cancel_at: null,
-    metadata: null,
-    created_at: org.created_at,
-    organization: { id: org.id, name: org.name, settings: org.settings },
-    plan: org.subscription!.plan
-  }))
-
-const MOCK_STATS: PlatformStats = {
-  totalOrganizations: MOCK_ORGANIZATIONS.length,
-  totalRestaurants: 12,
-  activeSubscriptions: MOCK_SUBSCRIPTIONS.filter(s => s.status === 'active').length,
-  trialSubscriptions: MOCK_SUBSCRIPTIONS.filter(s => s.status === 'trialing').length,
-  totalStaff: 47,
-  monthlyRevenue: MOCK_SUBSCRIPTIONS
-    .filter(s => s.status === 'active')
-    .reduce((sum, s) => sum + (s.plan?.price || 0), 0)
-}
-
-const MOCK_ACTIVITIES: RecentActivity[] = [
-  { id: '1', action: 'New tenant registered', entity_type: 'organization', created_at: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(), details: { name: 'Sushi Express' } },
-  { id: '2', action: 'Subscription upgraded', entity_type: 'subscription', created_at: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(), details: { from: 'Starter', to: 'Professional' } },
-  { id: '3', action: 'Payment received', entity_type: 'payment', created_at: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(), details: { amount: 2999 } },
-  { id: '4', action: 'Tenant suspended', entity_type: 'organization', created_at: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(), details: { name: 'Pizza Paradise', reason: 'Payment failed' } },
-  { id: '5', action: 'New staff member added', entity_type: 'staff', created_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), details: { restaurant: 'Spice Garden' } },
-]
-
-const MOCK_REVENUE: RevenueData = {
-  total: MOCK_STATS.monthlyRevenue,
-  byPlan: [
-    { plan_name: 'Starter', subscriber_count: 1, total_revenue: 999 },
-    { plan_name: 'Professional', subscriber_count: 2, total_revenue: 5998 },
-    { plan_name: 'Enterprise', subscriber_count: 1, total_revenue: 7999 },
-  ]
-}
 
 // Types
 interface Organization {
@@ -278,10 +130,8 @@ export function useSuperAdminStats() {
         monthlyRevenue,
       })
     } catch (err) {
-      console.error('Error fetching stats, using mock data:', err)
-      // Fallback to mock data for development/demo
-      setData(MOCK_STATS)
-      setError(null) // Clear error since we have fallback data
+      console.error('Error fetching stats:', err)
+      setError(err instanceof Error ? err : new Error('Failed to fetch stats'))
     } finally {
       setIsLoading(false)
     }
@@ -348,14 +198,8 @@ export function useTenants(options: UseTenantOptions = {}) {
 
       setData(transformed)
     } catch (err) {
-      console.error('Error fetching tenants, using mock data:', err)
-      // Fallback to mock data for development/demo
-      let mockData = MOCK_ORGANIZATIONS
-      if (options.status && options.status !== 'all') {
-        mockData = mockData.filter(org => org.status === options.status)
-      }
-      setData(mockData)
-      setError(null) // Clear error since we have fallback data
+      console.error('Error fetching tenants:', err)
+      setError(err instanceof Error ? err : new Error('Failed to fetch tenants'))
     } finally {
       setIsLoading(false)
     }
@@ -410,10 +254,8 @@ export function useSubscriptions() {
 
       setData(transformed)
     } catch (err) {
-      console.error('Error fetching subscriptions, using mock data:', err)
-      // Fallback to mock data for development/demo
-      setData(MOCK_SUBSCRIPTIONS)
-      setError(null) // Clear error since we have fallback data
+      console.error('Error fetching subscriptions:', err)
+      setError(err instanceof Error ? err : new Error('Failed to fetch subscriptions'))
     } finally {
       setIsLoading(false)
     }
@@ -479,10 +321,8 @@ export function useRevenueData(period: 'monthly' | 'yearly' = 'monthly') {
 
       setData({ total, byPlan })
     } catch (err) {
-      console.error('Error fetching revenue, using mock data:', err)
-      // Fallback to mock data for development/demo
-      setData(MOCK_REVENUE)
-      setError(null) // Clear error since we have fallback data
+      console.error('Error fetching revenue:', err)
+      setError(err instanceof Error ? err : new Error('Failed to fetch revenue'))
     } finally {
       setIsLoading(false)
     }
@@ -516,8 +356,9 @@ export function useRecentActivity(limit: number = 10) {
         .limit(limit)
 
       if (queryError) {
-        // Table might not exist, use mock data
-        setData(MOCK_ACTIVITIES.slice(0, limit))
+        // Table might not exist, return empty array
+        console.warn('admin_audit_logs table may not exist:', queryError.message)
+        setData([])
         return
       }
 
@@ -530,11 +371,10 @@ export function useRecentActivity(limit: number = 10) {
         details: log.new_data || log.old_data || null
       }))
 
-      setData(transformed.length > 0 ? transformed : MOCK_ACTIVITIES.slice(0, limit))
+      setData(transformed)
     } catch (err) {
-      console.error('Error fetching activity, using mock data:', err)
-      // Use mock data instead of empty
-      setData(MOCK_ACTIVITIES.slice(0, limit))
+      console.error('Error fetching activity:', err)
+      setError(err instanceof Error ? err : new Error('Failed to fetch activity'))
     } finally {
       setIsLoading(false)
     }
