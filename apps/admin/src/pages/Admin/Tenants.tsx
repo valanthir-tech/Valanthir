@@ -1,6 +1,4 @@
 
-import SuperAdminSidebar from '@/components/SuperAdminSidebar'
-import AdminBottomNav from '@/components/AdminBottomNav'
 import { useState, useMemo } from 'react'
 import { useParams } from 'react-router-dom'
 import {
@@ -171,37 +169,27 @@ const Tenants = () => {
 
   if (error) {
     return (
-      <div className="flex min-h-screen bg-gray-50">
-        <div className="hidden lg:block">
-          <SuperAdminSidebar />
+      <div className="flex items-center justify-center py-12">
+        <div className="text-center p-8">
+          <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+          <h2 className="text-xl font-semibold mb-2">Failed to load tenants</h2>
+          <p className="text-gray-600 mb-4">{error.message}</p>
+          <button
+            onClick={() => refetch()}
+            className="px-4 py-2 bg-brand-primary text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 mx-auto"
+          >
+            <RefreshCw className="w-4 h-4" />
+            Retry
+          </button>
         </div>
-        <div className="flex-1 lg:ml-64 flex items-center justify-center">
-          <div className="text-center p-8">
-            <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-            <h2 className="text-xl font-semibold mb-2">Failed to load tenants</h2>
-            <p className="text-gray-600 mb-4">{error.message}</p>
-            <button
-              onClick={() => refetch()}
-              className="px-4 py-2 bg-brand-primary text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 mx-auto"
-            >
-              <RefreshCw className="w-4 h-4" />
-              Retry
-            </button>
-          </div>
-        </div>
-        <AdminBottomNav />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <SuperAdminSidebar />
-      <div className="lg:ml-64 pb-20 lg:pb-0">
-        <div className="p-4 md:p-6 lg:p-8">
-
-          {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    <>
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Tenants Management</h1>
               <p className="text-gray-600">Manage your restaurant partners and subscriptions</p>
@@ -236,38 +224,40 @@ const Tenants = () => {
           </div>
 
           {/* Filters */}
-          <div className="bg-white p-4 rounded-xl border border-gray-200 mb-6 flex flex-col md:flex-row gap-4 items-center justify-between">
-            <div className="relative w-full md:w-96">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search tenants..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-              />
-            </div>
-            <div className="flex gap-4 w-full md:w-auto">
-              <select
-                value={filterProduct}
-                onChange={(e) => setFilterProduct(e.target.value)}
-                className="px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-              >
-                <option value="all">All Products</option>
-                <option value="DineDex">DineDex</option>
-                <option value="InventorIQ">InventorIQ</option>
-              </select>
-              <select
-                value={filterPlan}
-                onChange={(e) => setFilterPlan(e.target.value)}
-                className="px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
-              >
-                <option value="all">All Plans</option>
-                <option value="Free">Free</option>
-                <option value="Starter">Starter</option>
-                <option value="Professional">Professional</option>
-                <option value="Enterprise">Enterprise</option>
-              </select>
+          <div className="bg-white p-4 rounded-xl border border-gray-200 mb-6">
+            <div className="flex flex-col gap-4">
+              <div className="relative w-full">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Search tenants..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20 text-base"
+                />
+              </div>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <select
+                  value={filterProduct}
+                  onChange={(e) => setFilterProduct(e.target.value)}
+                  className="flex-1 px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20 text-base"
+                >
+                  <option value="all">All Products</option>
+                  <option value="DineDex">DineDex</option>
+                  <option value="InventorIQ">InventorIQ</option>
+                </select>
+                <select
+                  value={filterPlan}
+                  onChange={(e) => setFilterPlan(e.target.value)}
+                  className="flex-1 px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20 text-base"
+                >
+                  <option value="all">All Plans</option>
+                  <option value="Free">Free</option>
+                  <option value="Starter">Starter</option>
+                  <option value="Professional">Professional</option>
+                  <option value="Enterprise">Enterprise</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -281,83 +271,149 @@ const Tenants = () => {
               <p className="text-gray-500">No tenants found matching your criteria.</p>
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left">
-                  <thead className="bg-gray-50 border-b border-gray-200">
-                    <tr>
-                      <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Tenant</th>
-                      <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Status</th>
-                      <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Plan</th>
-                      <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Product</th>
-                      <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Location</th>
-                      <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Joined</th>
-                      <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {filteredTenants.map((tenant: any) => (
-                      <tr key={tenant.id} className="hover:bg-gray-50 transition-colors">
-                        <td className="px-6 py-4">
-                          <div className="font-medium text-gray-900">{tenant.name}</div>
-                          <div className="text-xs text-gray-500">{tenant.settings?.email}</div>
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className={`px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusBadge(tenant.status)}`}>
-                            {tenant.status}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 text-sm text-gray-600">
-                          {tenant.subscription?.plan?.name || 'Free'}
-                        </td>
-                        <td className="px-6 py-4 text-sm text-gray-600">
-                          {tenant.settings?.product || 'DineDex'}
-                        </td>
-                        <td className="px-6 py-4 text-sm text-gray-600">
-                          {tenant.settings?.location || '-'}
-                        </td>
-                        <td className="px-6 py-4 text-sm text-gray-600">
-                          {new Date(tenant.created_at).toLocaleDateString()}
-                        </td>
-                        <td className="px-6 py-4 text-right">
-                          <div className="flex items-center justify-end gap-2">
-                            <button
-                              onClick={() => openEditModal(tenant)}
-                              className="p-1.5 text-gray-500 hover:bg-gray-100 rounded-lg hover:text-brand-primary transition-colors"
-                              title="Edit"
-                            >
-                              <Edit2 className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() => handleSuspendTenant(tenant.id)}
-                              className="p-1.5 text-gray-500 hover:bg-gray-100 rounded-lg hover:text-orange-600 transition-colors"
-                              title="Suspend"
-                            >
-                              <Ban className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() => handleDeleteTenant(tenant.id)}
-                              className="p-1.5 text-gray-500 hover:bg-gray-100 rounded-lg hover:text-red-600 transition-colors"
-                              title="Delete"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+            <>
+              {/* Mobile Card View */}
+              <div className="block md:hidden space-y-3">
+                {filteredTenants.map((tenant: any) => (
+                  <div key={tenant.id} className="bg-white rounded-xl border border-gray-200 p-4 active:bg-gray-50 transition-colors">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white font-bold text-sm">
+                          {tenant.name?.charAt(0) || 'T'}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-semibold text-gray-900 truncate">{tenant.name}</div>
+                          <div className="text-xs text-gray-500 truncate">{tenant.settings?.email}</div>
+                        </div>
+                      </div>
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusBadge(tenant.status)}`}>
+                        {tenant.status}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-sm mb-3">
+                      <div>
+                        <span className="text-gray-500">Plan:</span>
+                        <span className="ml-1 font-medium text-gray-700">{tenant.subscription?.plan?.name || 'Free'}</span>
+                      </div>
+                      <div>
+                        <span className="text-gray-500">Product:</span>
+                        <span className="ml-1 font-medium text-gray-700">{tenant.settings?.product || 'DineDex'}</span>
+                      </div>
+                      <div>
+                        <span className="text-gray-500">Location:</span>
+                        <span className="ml-1 font-medium text-gray-700">{tenant.settings?.location || '-'}</span>
+                      </div>
+                      <div>
+                        <span className="text-gray-500">Joined:</span>
+                        <span className="ml-1 font-medium text-gray-700">{new Date(tenant.created_at).toLocaleDateString()}</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
+                      <button
+                        onClick={() => openEditModal(tenant)}
+                        className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg active:bg-blue-100 transition-colors"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleSuspendTenant(tenant.id)}
+                        className="p-2 text-orange-600 bg-orange-50 rounded-lg active:bg-orange-100 transition-colors"
+                        title="Suspend"
+                      >
+                        <Ban className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteTenant(tenant.id)}
+                        className="p-2 text-red-600 bg-red-50 rounded-lg active:bg-red-100 transition-colors"
+                        title="Delete"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
-            </div>
+
+              {/* Desktop Table View */}
+              <div className="hidden md:block bg-white rounded-xl border border-gray-200 overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left">
+                    <thead className="bg-gray-50 border-b border-gray-200">
+                      <tr>
+                        <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Tenant</th>
+                        <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Status</th>
+                        <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Plan</th>
+                        <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Product</th>
+                        <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Location</th>
+                        <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Joined</th>
+                        <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {filteredTenants.map((tenant: any) => (
+                        <tr key={tenant.id} className="hover:bg-gray-50 transition-colors">
+                          <td className="px-6 py-4">
+                            <div className="font-medium text-gray-900">{tenant.name}</div>
+                            <div className="text-xs text-gray-500">{tenant.settings?.email}</div>
+                          </td>
+                          <td className="px-6 py-4">
+                            <span className={`px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusBadge(tenant.status)}`}>
+                              {tenant.status}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 text-sm text-gray-600">
+                            {tenant.subscription?.plan?.name || 'Free'}
+                          </td>
+                          <td className="px-6 py-4 text-sm text-gray-600">
+                            {tenant.settings?.product || 'DineDex'}
+                          </td>
+                          <td className="px-6 py-4 text-sm text-gray-600">
+                            {tenant.settings?.location || '-'}
+                          </td>
+                          <td className="px-6 py-4 text-sm text-gray-600">
+                            {new Date(tenant.created_at).toLocaleDateString()}
+                          </td>
+                          <td className="px-6 py-4 text-right">
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                onClick={() => openEditModal(tenant)}
+                                className="p-1.5 text-gray-500 hover:bg-gray-100 rounded-lg hover:text-brand-primary transition-colors"
+                                title="Edit"
+                              >
+                                <Edit2 className="w-4 h-4" />
+                              </button>
+                              <button
+                                onClick={() => handleSuspendTenant(tenant.id)}
+                                className="p-1.5 text-gray-500 hover:bg-gray-100 rounded-lg hover:text-orange-600 transition-colors"
+                                title="Suspend"
+                              >
+                                <Ban className="w-4 h-4" />
+                              </button>
+                              <button
+                                onClick={() => handleDeleteTenant(tenant.id)}
+                                className="p-1.5 text-gray-500 hover:bg-gray-100 rounded-lg hover:text-red-600 transition-colors"
+                                title="Delete"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
           )}
 
           {/* EDIT MODAL */}
           {showEditModal && selectedTenant && (
-            <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-              <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-                <div className="flex items-center justify-between p-6 border-b border-gray-100">
-                  <h2 className="text-xl font-bold text-gray-900">Edit Tenant</h2>
+            <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-end md:items-center justify-center z-50">
+              <div className="bg-white rounded-t-2xl md:rounded-xl shadow-xl w-full md:max-w-2xl max-h-[90vh] overflow-y-auto animate-in slide-in-from-bottom md:zoom-in-95 duration-300">
+                <div className="sticky top-0 bg-white flex items-center justify-between p-4 md:p-6 border-b border-gray-100 z-10">
+                  <h2 className="text-lg md:text-xl font-bold text-gray-900">Edit Tenant</h2>
                   <button
                     onClick={() => { setShowEditModal(false); setSelectedTenant(null); }}
                     className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
@@ -365,7 +421,7 @@ const Tenants = () => {
                   </button>
                 </div>
 
-                <div className="p-6 space-y-4">
+                <div className="p-4 md:p-6 space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Restaurant Name</label>
@@ -373,7 +429,7 @@ const Tenants = () => {
                         type="text"
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+                        className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
                       />
                     </div>
                     <div>
@@ -382,7 +438,7 @@ const Tenants = () => {
                         type="text"
                         value={formData.ownerName}
                         onChange={(e) => setFormData({ ...formData, ownerName: e.target.value })}
-                        className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+                        className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
                       />
                     </div>
                   </div>
@@ -394,7 +450,7 @@ const Tenants = () => {
                         type="email"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+                        className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
                       />
                     </div>
                     <div>
@@ -403,7 +459,7 @@ const Tenants = () => {
                         type="tel"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+                        className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
                       />
                     </div>
                   </div>
@@ -414,7 +470,7 @@ const Tenants = () => {
                       <select
                         value={formData.product}
                         onChange={(e) => setFormData({ ...formData, product: e.target.value as any })}
-                        className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+                        className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
                       >
                         <option value="DineDex">DineDex</option>
                         <option value="InventorIQ">InventorIQ</option>
@@ -426,7 +482,7 @@ const Tenants = () => {
                       <select
                         value={formData.setupType}
                         onChange={(e) => setFormData({ ...formData, setupType: e.target.value as any })}
-                        className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+                        className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
                       >
                         <option value="soft">Soft Setup</option>
                         <option value="hard">Hard Setup</option>
@@ -440,22 +496,22 @@ const Tenants = () => {
                       type="text"
                       value={formData.location}
                       onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+                      className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
                     />
                   </div>
                 </div>
 
-                <div className="p-6 border-t border-gray-100 flex justify-end gap-3 bg-gray-50 rounded-b-xl">
+                <div className="sticky bottom-0 p-4 md:p-6 border-t border-gray-100 flex flex-col-reverse sm:flex-row gap-3 bg-gray-50 rounded-b-xl">
                   <button
                     onClick={() => { setShowEditModal(false); setSelectedTenant(null); }}
-                    className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-white hover:shadow-sm transition-all font-medium"
+                    className="w-full sm:w-auto px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-white hover:shadow-sm transition-all font-medium min-h-[48px]"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleUpdateTenant}
                     disabled={updateTenant.isPending || !formData.name}
-                    className="px-6 py-2 bg-brand-primary text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 font-medium shadow-sm hover:shadow"
+                    className="w-full sm:flex-1 px-6 py-3 bg-brand-primary text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 font-medium shadow-sm hover:shadow min-h-[48px]"
                   >
                     {updateTenant.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
                     Save Changes
@@ -475,10 +531,7 @@ const Tenants = () => {
             }}
             isSuperAdmin={true}
           />
-        </div>
-      </div>
-      <AdminBottomNav />
-    </div>
+    </>
   )
 }
 

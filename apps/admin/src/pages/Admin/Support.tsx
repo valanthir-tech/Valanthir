@@ -1,5 +1,3 @@
-import SuperAdminSidebar from '@/components/SuperAdminSidebar'
-import AdminBottomNav from '@/components/AdminBottomNav'
 import { useState } from 'react'
 import { useSupportTickets, useUpdateTicketStatus, useCreateTicketReply, useTicketDetails } from '@/hooks/api/useSupportTickets'
 
@@ -14,14 +12,8 @@ const Support = () => {
   const urgentCount = tickets.filter(t => t.priority === 'urgent').length
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      {/* Desktop Sidebar - Hidden on mobile */}
-      <div className="hidden lg:block">
-        <SuperAdminSidebar />
-      </div>
-      <div className="flex-1 lg:ml-64 pb-24 lg:pb-0">
-        <div className="p-4 md:p-6 lg:p-8">
-          <div className="mb-4 md:mb-6">
+    <>
+      <div className="mb-4 md:mb-6">
             <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Support Tickets</h1>
             <p className="text-sm md:text-base text-gray-600 mt-1">Manage customer support requests</p>
           </div>
@@ -130,8 +122,6 @@ const Support = () => {
           )}
 
         </div>
-      </div>
-      <AdminBottomNav />
 
       {selectedTicketId && (
         <TicketDetailModal
@@ -140,15 +130,15 @@ const Support = () => {
           onStatusChange={refetch}
         />
       )}
-    </div>
+    </>
   )
 }
 
 // Sub-components
 const StatsCard = ({ title, value, color }: { title: string, value: number, color: string }) => (
-  <div className={`rounded-xl p-4 border border-opacity-50 ${color.replace('text', 'border')}`}>
-    <div className="text-sm opacity-75">{title}</div>
-    <div className={`text-2xl font-bold ${color.split(' ')[1]}`}>{value}</div>
+  <div className={`rounded-xl p-3 md:p-4 border border-opacity-50 ${color.replace('text', 'border')}`}>
+    <div className="text-xs md:text-sm opacity-75">{title}</div>
+    <div className={`text-xl md:text-2xl font-bold ${color.split(' ')[1]}`}>{value}</div>
   </div>
 )
 
@@ -201,48 +191,48 @@ const TicketDetailModal = ({ ticketId, onClose, onStatusChange }: { ticketId: st
   if (!ticket) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-2 md:p-4">
+      <div className="bg-white rounded-xl shadow-xl w-full max-w-4xl max-h-[95vh] md:max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="p-6 border-b border-gray-200 flex justify-between items-start">
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <h2 className="text-xl font-bold bg-gray-100 px-2 py-1 rounded">{ticket.ticket_number}</h2>
+        <div className="p-4 md:p-6 border-b border-gray-200 flex justify-between items-start">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2 md:gap-3 mb-2">
+              <h2 className="text-lg md:text-xl font-bold bg-gray-100 px-2 py-1 rounded">{ticket.ticket_number}</h2>
               <StatusBadge status={ticket.status} />
               <PriorityBadge priority={ticket.priority} />
             </div>
-            <h3 className="text-lg font-semibold text-gray-900">{ticket.subject}</h3>
-            <p className="text-sm text-gray-600 mt-1">
+            <h3 className="text-base md:text-lg font-semibold text-gray-900 truncate">{ticket.subject}</h3>
+            <p className="text-xs md:text-sm text-gray-600 mt-1">
               from {ticket.restaurants?.name} • {new Date(ticket.created_at).toLocaleString()}
             </p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 ml-2 flex-shrink-0">
+            <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6 bg-gray-50">
-          <div className="space-y-6">
+        <div className="flex-1 overflow-y-auto p-4 md:p-6 bg-gray-50">
+          <div className="space-y-4 md:space-y-6">
             {/* Original Ticket */}
-            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+            <div className="bg-white p-3 md:p-4 rounded-lg shadow-sm border border-gray-200">
               <div className="flex items-center gap-2 mb-2">
-                <span className="font-semibold text-gray-900">Original Request</span>
+                <span className="font-semibold text-sm md:text-base text-gray-900">Original Request</span>
               </div>
-              <p className="text-gray-800 whitespace-pre-wrap">{ticket.description}</p>
+              <p className="text-sm md:text-base text-gray-800 whitespace-pre-wrap">{ticket.description}</p>
             </div>
 
             {/* Replies */}
             {replies.map((reply) => (
               <div key={reply.id} className={`flex ${reply.author_type === 'support' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[80%] rounded-lg p-4 shadow-sm border ${reply.author_type === 'support'
+                <div className={`max-w-[90%] md:max-w-[80%] rounded-lg p-3 md:p-4 shadow-sm border ${reply.author_type === 'support'
                     ? 'bg-blue-50 border-blue-100'
                     : 'bg-white border-gray-200'
                   }`}>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className={`text-sm font-semibold ${reply.author_type === 'support' ? 'text-blue-700' : 'text-gray-900'
+                  <div className="flex flex-wrap items-center gap-1 md:gap-2 mb-1">
+                    <span className={`text-xs md:text-sm font-semibold ${reply.author_type === 'support' ? 'text-blue-700' : 'text-gray-900'
                       }`}>
                       {reply.author_type === 'support' ? 'Support Agent' : 'Customer'}
                     </span>
@@ -253,7 +243,7 @@ const TicketDetailModal = ({ ticketId, onClose, onStatusChange }: { ticketId: st
                       <span className="text-xs bg-yellow-100 text-yellow-800 px-1.5 py-0.5 rounded">Internal Note</span>
                     )}
                   </div>
-                  <p className="text-gray-800 whitespace-pre-wrap">{reply.message}</p>
+                  <p className="text-sm md:text-base text-gray-800 whitespace-pre-wrap">{reply.message}</p>
                 </div>
               </div>
             ))}
@@ -261,15 +251,15 @@ const TicketDetailModal = ({ ticketId, onClose, onStatusChange }: { ticketId: st
         </div>
 
         {/* Footer / Status / Reply */}
-        <div className="p-6 border-t border-gray-200 bg-white">
-          <div className="flex items-center justify-between gap-4 mb-4">
+        <div className="p-4 md:p-6 border-t border-gray-200 bg-white">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 md:gap-4 mb-4">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-gray-700">Change Status:</span>
+              <span className="text-xs md:text-sm font-medium text-gray-700">Change Status:</span>
               <select
                 value={ticket.status}
                 onChange={(e) => handleStatusChange(e.target.value)}
                 disabled={statusLoading}
-                className="text-sm border-gray-300 rounded-md shadow-sm focus:border-brand-primary focus:ring-brand-primary"
+                className="text-xs md:text-sm border-gray-300 rounded-md shadow-sm focus:border-brand-primary focus:ring-brand-primary"
               >
                 <option value="open">Open</option>
                 <option value="in_progress">In Progress</option>
@@ -280,17 +270,17 @@ const TicketDetailModal = ({ ticketId, onClose, onStatusChange }: { ticketId: st
             </div>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
             <textarea
               value={replyText}
               onChange={(e) => setReplyText(e.target.value)}
               placeholder="Type your reply..."
-              className="flex-1 min-h-[80px] p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-primary focus:border-transparent resize-none"
+              className="flex-1 min-h-[60px] md:min-h-[80px] p-3 text-sm md:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-primary focus:border-transparent resize-none"
             />
             <button
               onClick={handleSendReply}
               disabled={replyLoading || !replyText.trim()}
-              className="px-6 bg-brand-primary text-white font-semibold rounded-lg hover:bg-brand-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="px-6 py-2 sm:py-0 bg-brand-primary text-white font-semibold rounded-lg hover:bg-brand-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-h-[44px]"
             >
               Reply
             </button>

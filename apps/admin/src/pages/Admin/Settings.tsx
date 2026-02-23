@@ -1,5 +1,3 @@
-import SuperAdminSidebar from '@/components/SuperAdminSidebar'
-import AdminBottomNav from '@/components/AdminBottomNav'
 import { useState } from 'react'
 import { usePlatformSettings } from '@/hooks/api/useSettings'
 import { toast } from 'react-hot-toast'
@@ -44,14 +42,8 @@ const Settings = () => {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      {/* Desktop Sidebar - Hidden on mobile */}
-      <div className="hidden lg:block">
-        <SuperAdminSidebar />
-      </div>
-      <div className="flex-1 lg:ml-64 pb-24 lg:pb-0 min-w-0">
-        <div className="p-4 md:p-6 lg:p-8 pt-6 md:pt-6 lg:pt-8 max-w-full overflow-x-hidden">
-          <div className="mb-4 md:mb-6">
+    <>
+      <div className="mb-4 md:mb-6">
             <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Platform Settings</h1>
             <p className="text-sm md:text-base text-gray-600 mt-1">Configure and manage platform-wide settings</p>
           </div>
@@ -150,10 +142,7 @@ const Settings = () => {
               {saving ? 'Saving...' : 'Save Changes'}
             </button>
           </div>
-        </div>
-      </div>
-      <AdminBottomNav />
-    </div>
+    </>
   )
 }
 

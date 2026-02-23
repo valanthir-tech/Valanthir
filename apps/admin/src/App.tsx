@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import AdminProtectedRoute from '@/components/AdminProtectedRoute'
+import AdminLayout from '@/components/AdminLayout'
 import LoadingFallback from '@/components/LoadingFallback'
 
 // Lazy load admin pages
@@ -17,6 +18,7 @@ const Settings = lazy(() => import('@/pages/Admin/Settings'))
 const Notifications = lazy(() => import('@/pages/Admin/Notifications'))
 const DineDexUsers = lazy(() => import('@/pages/Admin/DineDexUsers'))
 const Plans = lazy(() => import('@/pages/Admin/Plans'))
+const PaymentMethods = lazy(() => import('@/pages/Admin/PaymentMethods'))
 const SuperAdminLogin = lazy(() => import('@/pages/auth/SuperAdminLogin'))
 
 function App() {
@@ -33,7 +35,9 @@ function App() {
           path="/dashboard"
           element={
             <AdminProtectedRoute>
-              <Dashboard />
+              <AdminLayout>
+                <Dashboard />
+              </AdminLayout>
             </AdminProtectedRoute>
           }
         />
@@ -41,7 +45,9 @@ function App() {
           path="/tenants"
           element={
             <AdminProtectedRoute>
-              <Tenants />
+              <AdminLayout>
+                <Tenants />
+              </AdminLayout>
             </AdminProtectedRoute>
           }
         />
@@ -49,7 +55,9 @@ function App() {
           path="/users"
           element={
             <AdminProtectedRoute>
-              <Users />
+              <AdminLayout>
+                <Users />
+              </AdminLayout>
             </AdminProtectedRoute>
           }
         />
@@ -57,7 +65,29 @@ function App() {
           path="/subscriptions"
           element={
             <AdminProtectedRoute>
-              <Subscriptions />
+              <AdminLayout>
+                <Subscriptions />
+              </AdminLayout>
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="/subscriptions/:status"
+          element={
+            <AdminProtectedRoute>
+              <AdminLayout>
+                <Subscriptions />
+              </AdminLayout>
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="/payment-methods"
+          element={
+            <AdminProtectedRoute>
+              <AdminLayout>
+                <PaymentMethods />
+              </AdminLayout>
             </AdminProtectedRoute>
           }
         />
@@ -65,7 +95,9 @@ function App() {
           path="/analytics"
           element={
             <AdminProtectedRoute>
-              <Analytics />
+              <AdminLayout>
+                <Analytics />
+              </AdminLayout>
             </AdminProtectedRoute>
           }
         />
@@ -73,7 +105,9 @@ function App() {
           path="/revenue"
           element={
             <AdminProtectedRoute>
-              <Revenue />
+              <AdminLayout>
+                <Revenue />
+              </AdminLayout>
             </AdminProtectedRoute>
           }
         />
@@ -81,7 +115,9 @@ function App() {
           path="/products"
           element={
             <AdminProtectedRoute>
-              <Products />
+              <AdminLayout>
+                <Products />
+              </AdminLayout>
             </AdminProtectedRoute>
           }
         />
@@ -89,7 +125,9 @@ function App() {
           path="/staff"
           element={
             <AdminProtectedRoute>
-              <Staff />
+              <AdminLayout>
+                <Staff />
+              </AdminLayout>
             </AdminProtectedRoute>
           }
         />
@@ -97,7 +135,9 @@ function App() {
           path="/support"
           element={
             <AdminProtectedRoute>
-              <Support />
+              <AdminLayout>
+                <Support />
+              </AdminLayout>
             </AdminProtectedRoute>
           }
         />
@@ -105,7 +145,9 @@ function App() {
           path="/settings"
           element={
             <AdminProtectedRoute>
-              <Settings />
+              <AdminLayout>
+                <Settings />
+              </AdminLayout>
             </AdminProtectedRoute>
           }
         />
@@ -113,7 +155,9 @@ function App() {
           path="/notifications"
           element={
             <AdminProtectedRoute>
-              <Notifications />
+              <AdminLayout>
+                <Notifications />
+              </AdminLayout>
             </AdminProtectedRoute>
           }
         />
@@ -121,7 +165,9 @@ function App() {
           path="/dinedex-users"
           element={
             <AdminProtectedRoute>
-              <DineDexUsers />
+              <AdminLayout>
+                <DineDexUsers />
+              </AdminLayout>
             </AdminProtectedRoute>
           }
         />
@@ -129,7 +175,9 @@ function App() {
           path="/plans"
           element={
             <AdminProtectedRoute>
-              <Plans />
+              <AdminLayout>
+                <Plans />
+              </AdminLayout>
             </AdminProtectedRoute>
           }
         />

@@ -144,6 +144,13 @@ export type Database = {
             referencedRelation: "staff"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "activity_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "admin_users_view"
+            referencedColumns: ["id"]
+          },
         ]
       }
       admin_audit_logs: {
@@ -194,6 +201,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "admin_audit_logs_admin_user_id_fkey"
+            columns: ["admin_user_id"]
+            isOneToOne: false
+            referencedRelation: "admin_users_view"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "admin_audit_logs_restaurant_id_fkey"
             columns: ["restaurant_id"]
             isOneToOne: false
@@ -228,6 +242,104 @@ export type Database = {
           last_attempt?: string | null
         }
         Relationships: []
+      }
+      admin_notifications: {
+        Row: {
+          action_label: string | null
+          action_url: string | null
+          created_at: string | null
+          expires_at: string | null
+          id: string
+          is_read: boolean | null
+          message: string
+          metadata: Json | null
+          read_at: string | null
+          target_user_id: string | null
+          title: string
+          type: string
+        }
+        Insert: {
+          action_label?: string | null
+          action_url?: string | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          message: string
+          metadata?: Json | null
+          read_at?: string | null
+          target_user_id?: string | null
+          title: string
+          type?: string
+        }
+        Update: {
+          action_label?: string | null
+          action_url?: string | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          message?: string
+          metadata?: Json | null
+          read_at?: string | null
+          target_user_id?: string | null
+          title?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_notifications_target_user_id_fkey"
+            columns: ["target_user_id"]
+            isOneToOne: false
+            referencedRelation: "admin_users_view"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      analytics_events: {
+        Row: {
+          created_at: string | null
+          event_date: string | null
+          event_type: string
+          id: string
+          properties: Json | null
+          restaurant_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          event_date?: string | null
+          event_type: string
+          id?: string
+          properties?: Json | null
+          restaurant_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          event_date?: string | null
+          event_type?: string
+          id?: string
+          properties?: Json | null
+          restaurant_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "analytics_events_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "analytics_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "admin_users_view"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       audit_logs: {
         Row: {
@@ -281,6 +393,13 @@ export type Database = {
             columns: ["restaurant_id"]
             isOneToOne: false
             referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "audit_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "admin_users_view"
             referencedColumns: ["id"]
           },
         ]
@@ -753,6 +872,13 @@ export type Database = {
             referencedRelation: "restaurants"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "device_registrations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "admin_users_view"
+            referencedColumns: ["id"]
+          },
         ]
       }
       dine_link_blocks: {
@@ -940,7 +1066,15 @@ export type Database = {
           user_id?: string | null
           verified_at?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "email_otp_verifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "admin_users_view"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       expenses: {
         Row: {
@@ -1100,6 +1234,13 @@ export type Database = {
             columns: ["restaurant_id"]
             isOneToOne: false
             referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "export_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "admin_users_view"
             referencedColumns: ["id"]
           },
         ]
@@ -1845,6 +1986,7 @@ export type Database = {
           available_until: string | null
           color: string | null
           created_at: string
+          department_id: string | null
           description: string | null
           icon: string | null
           id: string
@@ -1861,6 +2003,7 @@ export type Database = {
           available_until?: string | null
           color?: string | null
           created_at?: string
+          department_id?: string | null
           description?: string | null
           icon?: string | null
           id?: string
@@ -1877,6 +2020,7 @@ export type Database = {
           available_until?: string | null
           color?: string | null
           created_at?: string
+          department_id?: string | null
           description?: string | null
           icon?: string | null
           id?: string
@@ -1888,6 +2032,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "menu_categories_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "menu_categories_restaurant_id_fkey"
             columns: ["restaurant_id"]
@@ -2122,6 +2273,13 @@ export type Database = {
             referencedRelation: "restaurants"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "notification_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "admin_users_view"
+            referencedColumns: ["id"]
+          },
         ]
       }
       notifications: {
@@ -2185,6 +2343,13 @@ export type Database = {
             columns: ["restaurant_id"]
             isOneToOne: false
             referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "admin_users_view"
             referencedColumns: ["id"]
           },
         ]
@@ -2423,6 +2588,7 @@ export type Database = {
           discount_reason: string | null
           guest_count: number | null
           id: string
+          invoice_number: string | null
           is_synced: boolean | null
           kitchen_notes: string | null
           last_synced_at: string | null
@@ -2432,7 +2598,6 @@ export type Database = {
           order_type: string
           paid_amount: number
           payment_status: string
-          pos_session_id: string | null
           preparing_at: string | null
           ready_at: string | null
           restaurant_id: string
@@ -2446,6 +2611,7 @@ export type Database = {
           tax_amount: number
           total_amount: number
           updated_at: string
+          user_id: string | null
         }
         Insert: {
           assigned_rider_id?: string | null
@@ -2464,6 +2630,7 @@ export type Database = {
           discount_reason?: string | null
           guest_count?: number | null
           id?: string
+          invoice_number?: string | null
           is_synced?: boolean | null
           kitchen_notes?: string | null
           last_synced_at?: string | null
@@ -2473,7 +2640,6 @@ export type Database = {
           order_type: string
           paid_amount?: number
           payment_status?: string
-          pos_session_id?: string | null
           preparing_at?: string | null
           ready_at?: string | null
           restaurant_id: string
@@ -2487,6 +2653,7 @@ export type Database = {
           tax_amount?: number
           total_amount?: number
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
           assigned_rider_id?: string | null
@@ -2505,6 +2672,7 @@ export type Database = {
           discount_reason?: string | null
           guest_count?: number | null
           id?: string
+          invoice_number?: string | null
           is_synced?: boolean | null
           kitchen_notes?: string | null
           last_synced_at?: string | null
@@ -2514,7 +2682,6 @@ export type Database = {
           order_type?: string
           paid_amount?: number
           payment_status?: string
-          pos_session_id?: string | null
           preparing_at?: string | null
           ready_at?: string | null
           restaurant_id?: string
@@ -2528,6 +2695,7 @@ export type Database = {
           tax_amount?: number
           total_amount?: number
           updated_at?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -2542,13 +2710,6 @@ export type Database = {
             columns: ["customer_id"]
             isOneToOne: false
             referencedRelation: "customers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "orders_pos_session_id_fkey"
-            columns: ["pos_session_id"]
-            isOneToOne: false
-            referencedRelation: "pos_sessions"
             referencedColumns: ["id"]
           },
           {
@@ -2579,7 +2740,62 @@ export type Database = {
             referencedRelation: "tables"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "orders_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "admin_users_view"
+            referencedColumns: ["id"]
+          },
         ]
+      }
+      payment_methods: {
+        Row: {
+          account_name: string | null
+          account_number: string | null
+          bank_name: string | null
+          branch_name: string | null
+          created_at: string | null
+          display_order: number | null
+          id: number
+          instructions: string | null
+          is_active: boolean | null
+          method: string
+          qr_code_url: string | null
+          swift_code: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          account_name?: string | null
+          account_number?: string | null
+          bank_name?: string | null
+          branch_name?: string | null
+          created_at?: string | null
+          display_order?: number | null
+          id?: number
+          instructions?: string | null
+          is_active?: boolean | null
+          method: string
+          qr_code_url?: string | null
+          swift_code?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          account_name?: string | null
+          account_number?: string | null
+          bank_name?: string | null
+          branch_name?: string | null
+          created_at?: string | null
+          display_order?: number | null
+          id?: number
+          instructions?: string | null
+          is_active?: boolean | null
+          method?: string
+          qr_code_url?: string | null
+          swift_code?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
       }
       payments: {
         Row: {
@@ -2591,7 +2807,6 @@ export type Database = {
           order_id: string
           paid_at: string | null
           payment_method: string
-          pos_session_id: string | null
           provider_response: Json | null
           provider_transaction_id: string | null
           received_by: string | null
@@ -2610,7 +2825,6 @@ export type Database = {
           order_id: string
           paid_at?: string | null
           payment_method: string
-          pos_session_id?: string | null
           provider_response?: Json | null
           provider_transaction_id?: string | null
           received_by?: string | null
@@ -2629,7 +2843,6 @@ export type Database = {
           order_id?: string
           paid_at?: string | null
           payment_method?: string
-          pos_session_id?: string | null
           provider_response?: Json | null
           provider_transaction_id?: string | null
           received_by?: string | null
@@ -2645,13 +2858,6 @@ export type Database = {
             columns: ["order_id"]
             isOneToOne: false
             referencedRelation: "orders"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "payments_pos_session_id_fkey"
-            columns: ["pos_session_id"]
-            isOneToOne: false
-            referencedRelation: "pos_sessions"
             referencedColumns: ["id"]
           },
           {
@@ -2672,172 +2878,44 @@ export type Database = {
       }
       platform_settings: {
         Row: {
-          created_at: string
+          category: string | null
+          created_at: string | null
           description: string | null
-          id: number
-          is_public: boolean
+          id: string
+          is_sensitive: boolean | null
           key: string
-          updated_at: string
+          updated_at: string | null
           updated_by: string | null
           value: Json
         }
         Insert: {
-          created_at?: string
+          category?: string | null
+          created_at?: string | null
           description?: string | null
-          id?: never
-          is_public?: boolean
+          id?: string
+          is_sensitive?: boolean | null
           key: string
-          updated_at?: string
+          updated_at?: string | null
           updated_by?: string | null
           value: Json
         }
         Update: {
-          created_at?: string
+          category?: string | null
+          created_at?: string | null
           description?: string | null
-          id?: never
-          is_public?: boolean
+          id?: string
+          is_sensitive?: boolean | null
           key?: string
-          updated_at?: string
+          updated_at?: string | null
           updated_by?: string | null
           value?: Json
         }
-        Relationships: []
-      }
-      pos_cash_movements: {
-        Row: {
-          amount: number
-          created_at: string
-          created_by_staff_id: string | null
-          created_by_user_id: string | null
-          id: string
-          movement_type: string
-          pos_session_id: string
-          reason: string
-          reference: string | null
-          restaurant_id: string
-        }
-        Insert: {
-          amount: number
-          created_at?: string
-          created_by_staff_id?: string | null
-          created_by_user_id?: string | null
-          id?: string
-          movement_type: string
-          pos_session_id: string
-          reason: string
-          reference?: string | null
-          restaurant_id: string
-        }
-        Update: {
-          amount?: number
-          created_at?: string
-          created_by_staff_id?: string | null
-          created_by_user_id?: string | null
-          id?: string
-          movement_type?: string
-          pos_session_id?: string
-          reason?: string
-          reference?: string | null
-          restaurant_id?: string
-        }
         Relationships: [
           {
-            foreignKeyName: "pos_cash_movements_created_by_staff_id_fkey"
-            columns: ["created_by_staff_id"]
+            foreignKeyName: "platform_settings_updated_by_fkey"
+            columns: ["updated_by"]
             isOneToOne: false
-            referencedRelation: "staff"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "pos_cash_movements_pos_session_id_fkey"
-            columns: ["pos_session_id"]
-            isOneToOne: false
-            referencedRelation: "pos_sessions"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "pos_cash_movements_restaurant_id_fkey"
-            columns: ["restaurant_id"]
-            isOneToOne: false
-            referencedRelation: "restaurants"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      pos_sessions: {
-        Row: {
-          cash_control_enabled: boolean | null
-          cash_register_balance_end_real: number | null
-          cash_register_balance_start: number | null
-          cash_register_difference: number | null
-          closing_notes: string | null
-          created_at: string
-          device_id: string | null
-          id: string
-          name: string
-          opening_notes: string | null
-          rescue: boolean | null
-          restaurant_id: string
-          staff_id: string | null
-          start_at: string | null
-          state: Database["public"]["Enums"]["pos_session_state"]
-          stop_at: string | null
-          updated_at: string
-          user_id: string | null
-        }
-        Insert: {
-          cash_control_enabled?: boolean | null
-          cash_register_balance_end_real?: number | null
-          cash_register_balance_start?: number | null
-          cash_register_difference?: number | null
-          closing_notes?: string | null
-          created_at?: string
-          device_id?: string | null
-          id?: string
-          name: string
-          opening_notes?: string | null
-          rescue?: boolean | null
-          restaurant_id: string
-          staff_id?: string | null
-          start_at?: string | null
-          state?: Database["public"]["Enums"]["pos_session_state"]
-          stop_at?: string | null
-          updated_at?: string
-          user_id?: string | null
-        }
-        Update: {
-          cash_control_enabled?: boolean | null
-          cash_register_balance_end_real?: number | null
-          cash_register_balance_start?: number | null
-          cash_register_difference?: number | null
-          closing_notes?: string | null
-          created_at?: string
-          device_id?: string | null
-          id?: string
-          name?: string
-          opening_notes?: string | null
-          rescue?: boolean | null
-          restaurant_id?: string
-          staff_id?: string | null
-          start_at?: string | null
-          state?: Database["public"]["Enums"]["pos_session_state"]
-          stop_at?: string | null
-          updated_at?: string
-          user_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "pos_sessions_restaurant_id_fkey"
-            columns: ["restaurant_id"]
-            isOneToOne: false
-            referencedRelation: "restaurants"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "pos_sessions_staff_id_fkey"
-            columns: ["staff_id"]
-            isOneToOne: false
-            referencedRelation: "staff"
+            referencedRelation: "admin_users_view"
             referencedColumns: ["id"]
           },
         ]
@@ -2990,7 +3068,15 @@ export type Database = {
           preferences?: Json | null
           updated_at?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "admin_users_view"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       purchase_invoice_items: {
         Row: {
@@ -3356,7 +3442,15 @@ export type Database = {
           updated_at?: string | null
           user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "admin_users_view"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       receipts: {
         Row: {
@@ -3494,6 +3588,112 @@ export type Database = {
           },
         ]
       }
+      recipe_ingredients: {
+        Row: {
+          created_at: string | null
+          id: string
+          inventory_item_id: string
+          quantity: number
+          recipe_id: string
+          restaurant_id: string
+          unit: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          inventory_item_id: string
+          quantity: number
+          recipe_id: string
+          restaurant_id: string
+          unit?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          inventory_item_id?: string
+          quantity?: number
+          recipe_id?: string
+          restaurant_id?: string
+          unit?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_ingredients_inventory_item_id_fkey"
+            columns: ["inventory_item_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipe_ingredients_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipe_ingredients_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipes: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          is_active: boolean | null
+          menu_item_id: string | null
+          name: string
+          restaurant_id: string
+          updated_at: string | null
+          yield_quantity: number | null
+          yield_unit: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          menu_item_id?: string | null
+          name?: string
+          restaurant_id: string
+          updated_at?: string | null
+          yield_quantity?: number | null
+          yield_unit?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          menu_item_id?: string | null
+          name?: string
+          restaurant_id?: string
+          updated_at?: string | null
+          yield_quantity?: number | null
+          yield_unit?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipes_menu_item_id_fkey"
+            columns: ["menu_item_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipes_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       restaurant_invoices: {
         Row: {
           created_at: string
@@ -3593,112 +3793,6 @@ export type Database = {
           },
           {
             foreignKeyName: "restaurant_invoices_restaurant_id_fkey"
-            columns: ["restaurant_id"]
-            isOneToOne: false
-            referencedRelation: "restaurants"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      recipes: {
-        Row: {
-          created_at: string | null
-          description: string | null
-          id: string
-          is_active: boolean | null
-          menu_item_id: string | null
-          name: string
-          restaurant_id: string
-          updated_at: string | null
-          yield_quantity: number | null
-          yield_unit: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          description?: string | null
-          id?: string
-          is_active?: boolean | null
-          menu_item_id?: string | null
-          name?: string
-          restaurant_id: string
-          updated_at?: string | null
-          yield_quantity?: number | null
-          yield_unit?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          description?: string | null
-          id?: string
-          is_active?: boolean | null
-          menu_item_id?: string | null
-          name?: string
-          restaurant_id?: string
-          updated_at?: string | null
-          yield_quantity?: number | null
-          yield_unit?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "recipes_menu_item_id_fkey"
-            columns: ["menu_item_id"]
-            isOneToOne: false
-            referencedRelation: "menu_items"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "recipes_restaurant_id_fkey"
-            columns: ["restaurant_id"]
-            isOneToOne: false
-            referencedRelation: "restaurants"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      recipe_ingredients: {
-        Row: {
-          created_at: string | null
-          id: string
-          inventory_item_id: string
-          quantity: number
-          recipe_id: string
-          restaurant_id: string
-          unit: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          id?: string
-          inventory_item_id: string
-          quantity: number
-          recipe_id: string
-          restaurant_id: string
-          unit?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          inventory_item_id?: string
-          quantity?: number
-          recipe_id?: string
-          restaurant_id?: string
-          unit?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "recipe_ingredients_inventory_item_id_fkey"
-            columns: ["inventory_item_id"]
-            isOneToOne: false
-            referencedRelation: "inventory_items"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "recipe_ingredients_recipe_id_fkey"
-            columns: ["recipe_id"]
-            isOneToOne: false
-            referencedRelation: "recipes"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "recipe_ingredients_restaurant_id_fkey"
             columns: ["restaurant_id"]
             isOneToOne: false
             referencedRelation: "restaurants"
@@ -4053,6 +4147,7 @@ export type Database = {
           department: string | null
           display_name: string | null
           email: string | null
+          email_verified: boolean | null
           emergency_contact: string | null
           employment_type: string | null
           failed_login_attempts: number | null
@@ -4063,7 +4158,6 @@ export type Database = {
           locked_until: string | null
           permission_overrides: Json | null
           phone: string | null
-          pin_code: string | null
           pin_hash: string | null
           restaurant_id: string
           role_id: string
@@ -4077,6 +4171,7 @@ export type Database = {
           department?: string | null
           display_name?: string | null
           email?: string | null
+          email_verified?: boolean | null
           emergency_contact?: string | null
           employment_type?: string | null
           failed_login_attempts?: number | null
@@ -4087,7 +4182,6 @@ export type Database = {
           locked_until?: string | null
           permission_overrides?: Json | null
           phone?: string | null
-          pin_code?: string | null
           pin_hash?: string | null
           restaurant_id: string
           role_id: string
@@ -4101,6 +4195,7 @@ export type Database = {
           department?: string | null
           display_name?: string | null
           email?: string | null
+          email_verified?: boolean | null
           emergency_contact?: string | null
           employment_type?: string | null
           failed_login_attempts?: number | null
@@ -4111,7 +4206,6 @@ export type Database = {
           locked_until?: string | null
           permission_overrides?: Json | null
           phone?: string | null
-          pin_code?: string | null
           pin_hash?: string | null
           restaurant_id?: string
           role_id?: string
@@ -4135,6 +4229,13 @@ export type Database = {
             referencedRelation: "roles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "staff_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "admin_users_view"
+            referencedColumns: ["id"]
+          },
         ]
       }
       staff_invitations: {
@@ -4151,6 +4252,7 @@ export type Database = {
           restaurant_id: string
           status: string
           suggested_department: string | null
+          suggested_email: string | null
           suggested_employment_type: string | null
           suggested_hourly_rate: number | null
           suggested_name: string | null
@@ -4173,6 +4275,7 @@ export type Database = {
           restaurant_id: string
           status?: string
           suggested_department?: string | null
+          suggested_email?: string | null
           suggested_employment_type?: string | null
           suggested_hourly_rate?: number | null
           suggested_name?: string | null
@@ -4195,6 +4298,7 @@ export type Database = {
           restaurant_id?: string
           status?: string
           suggested_department?: string | null
+          suggested_email?: string | null
           suggested_employment_type?: string | null
           suggested_hourly_rate?: number | null
           suggested_name?: string | null
@@ -4205,6 +4309,20 @@ export type Database = {
           used_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "staff_invitations_accepted_by_fkey"
+            columns: ["accepted_by"]
+            isOneToOne: false
+            referencedRelation: "admin_users_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_invitations_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "admin_users_view"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "staff_invitations_restaurant_id_fkey"
             columns: ["restaurant_id"]
@@ -4252,6 +4370,57 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "staff_refresh_tokens_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_shifts: {
+        Row: {
+          created_at: string | null
+          end_time: string | null
+          id: string
+          notes: string | null
+          restaurant_id: string
+          staff_id: string
+          start_time: string
+          status: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          end_time?: string | null
+          id?: string
+          notes?: string | null
+          restaurant_id: string
+          staff_id: string
+          start_time?: string
+          status?: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          end_time?: string | null
+          id?: string
+          notes?: string | null
+          restaurant_id?: string
+          staff_id?: string
+          start_time?: string
+          status?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_shifts_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_shifts_staff_id_fkey"
             columns: ["staff_id"]
             isOneToOne: false
             referencedRelation: "staff"
@@ -4447,10 +4616,13 @@ export type Database = {
           insights_level: string | null
           is_active: boolean
           is_unlimited: boolean | null
+          max_addons: number | null
           max_categories: number | null
+          max_customers: number | null
           max_menu_items: number
           max_orders_per_month: number
           max_restaurants: number
+          max_spaces: number | null
           max_staff_per_restaurant: number
           max_tables: number | null
           monthly_report_email: boolean | null
@@ -4485,10 +4657,13 @@ export type Database = {
           insights_level?: string | null
           is_active?: boolean
           is_unlimited?: boolean | null
+          max_addons?: number | null
           max_categories?: number | null
+          max_customers?: number | null
           max_menu_items?: number
           max_orders_per_month?: number
           max_restaurants?: number
+          max_spaces?: number | null
           max_staff_per_restaurant?: number
           max_tables?: number | null
           monthly_report_email?: boolean | null
@@ -4523,10 +4698,13 @@ export type Database = {
           insights_level?: string | null
           is_active?: boolean
           is_unlimited?: boolean | null
+          max_addons?: number | null
           max_categories?: number | null
+          max_customers?: number | null
           max_menu_items?: number
           max_orders_per_month?: number
           max_restaurants?: number
+          max_spaces?: number | null
           max_staff_per_restaurant?: number
           max_tables?: number | null
           monthly_report_email?: boolean | null
@@ -4738,60 +4916,71 @@ export type Database = {
       }
       support_tickets: {
         Row: {
-          admin_response: string | null
-          attachments: Json | null
+          assigned_to: string | null
           category: string
           closed_at: string | null
           created_at: string | null
+          created_by: string | null
           description: string
           id: string
-          priority: string | null
+          metadata: Json | null
+          priority: string
           resolved_at: string | null
-          responded_at: string | null
-          responded_by: string | null
-          restaurant_id: string
-          status: string | null
+          restaurant_id: string | null
+          status: string
           subject: string
+          ticket_number: string
           updated_at: string | null
-          user_id: string | null
         }
         Insert: {
-          admin_response?: string | null
-          attachments?: Json | null
-          category: string
-          closed_at?: string | null
-          created_at?: string | null
-          description: string
-          id?: string
-          priority?: string | null
-          resolved_at?: string | null
-          responded_at?: string | null
-          responded_by?: string | null
-          restaurant_id: string
-          status?: string | null
-          subject: string
-          updated_at?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          admin_response?: string | null
-          attachments?: Json | null
+          assigned_to?: string | null
           category?: string
           closed_at?: string | null
           created_at?: string | null
+          created_by?: string | null
+          description: string
+          id?: string
+          metadata?: Json | null
+          priority?: string
+          resolved_at?: string | null
+          restaurant_id?: string | null
+          status?: string
+          subject: string
+          ticket_number: string
+          updated_at?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          category?: string
+          closed_at?: string | null
+          created_at?: string | null
+          created_by?: string | null
           description?: string
           id?: string
-          priority?: string | null
+          metadata?: Json | null
+          priority?: string
           resolved_at?: string | null
-          responded_at?: string | null
-          responded_by?: string | null
-          restaurant_id?: string
-          status?: string | null
+          restaurant_id?: string | null
+          status?: string
           subject?: string
+          ticket_number?: string
           updated_at?: string | null
-          user_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "support_tickets_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "admin_users_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_tickets_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "admin_users_view"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "support_tickets_restaurant_id_fkey"
             columns: ["restaurant_id"]
@@ -4927,9 +5116,9 @@ export type Database = {
           id: string
           is_active: boolean
           name: string | null
+          parent_id: string | null
           position_x: number | null
           position_y: number | null
-          parent_id: string | null
           qr_code_generated_at: string | null
           qr_code_token: string | null
           qr_code_url: string | null
@@ -4947,9 +5136,9 @@ export type Database = {
           id?: string
           is_active?: boolean
           name?: string | null
+          parent_id?: string | null
           position_x?: number | null
           position_y?: number | null
-          parent_id?: string | null
           qr_code_generated_at?: string | null
           qr_code_token?: string | null
           qr_code_url?: string | null
@@ -4967,9 +5156,9 @@ export type Database = {
           id?: string
           is_active?: boolean
           name?: string | null
+          parent_id?: string | null
           position_x?: number | null
           position_y?: number | null
-          parent_id?: string | null
           qr_code_generated_at?: string | null
           qr_code_token?: string | null
           qr_code_url?: string | null
@@ -5001,6 +5190,57 @@ export type Database = {
             columns: ["space_id"]
             isOneToOne: false
             referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ticket_replies: {
+        Row: {
+          attachments: Json | null
+          author_id: string | null
+          author_type: string
+          created_at: string | null
+          id: string
+          is_internal: boolean | null
+          message: string
+          ticket_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          attachments?: Json | null
+          author_id?: string | null
+          author_type?: string
+          created_at?: string | null
+          id?: string
+          is_internal?: boolean | null
+          message: string
+          ticket_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          attachments?: Json | null
+          author_id?: string | null
+          author_type?: string
+          created_at?: string | null
+          id?: string
+          is_internal?: boolean | null
+          message?: string
+          ticket_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_replies_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "admin_users_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ticket_replies_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
             referencedColumns: ["id"]
           },
         ]
@@ -5163,6 +5403,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "trash_deleted_by_fkey"
+            columns: ["deleted_by"]
+            isOneToOne: false
+            referencedRelation: "admin_users_view"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "trash_restaurant_id_fkey"
             columns: ["restaurant_id"]
             isOneToOne: false
@@ -5179,6 +5426,7 @@ export type Database = {
           display_name: string | null
           full_name: string | null
           id: string
+          is_super_admin: boolean
           language: string
           metadata: Json
           phone: string | null
@@ -5193,6 +5441,7 @@ export type Database = {
           display_name?: string | null
           full_name?: string | null
           id: string
+          is_super_admin?: boolean
           language?: string
           metadata?: Json
           phone?: string | null
@@ -5207,6 +5456,7 @@ export type Database = {
           display_name?: string | null
           full_name?: string | null
           id?: string
+          is_super_admin?: boolean
           language?: string
           metadata?: Json
           phone?: string | null
@@ -5214,117 +5464,26 @@ export type Database = {
           timezone?: string
           updated_at?: string
         }
-        Relationships: []
-      }
-      // ============================================================================
-      // Admin Panel Tables (added for admin app)
-      // ============================================================================
-      admin_notifications: {
-        Row: {
-          id: string
-          title: string
-          message: string
-          type: string
-          target_user_id: string | null
-          is_broadcast: boolean
-          read_at: string | null
-          created_at: string
-          created_by: string | null
-        }
-        Insert: {
-          id?: string
-          title: string
-          message: string
-          type?: string
-          target_user_id?: string | null
-          is_broadcast?: boolean
-          read_at?: string | null
-          created_at?: string
-          created_by?: string | null
-        }
-        Update: {
-          id?: string
-          title?: string
-          message?: string
-          type?: string
-          target_user_id?: string | null
-          is_broadcast?: boolean
-          read_at?: string | null
-          created_at?: string
-          created_by?: string | null
-        }
-        Relationships: []
-      }
-      ticket_replies: {
-        Row: {
-          id: string
-          ticket_id: string
-          user_id: string | null
-          message: string
-          is_staff_reply: boolean
-          attachments: Json | null
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          ticket_id: string
-          user_id?: string | null
-          message: string
-          is_staff_reply?: boolean
-          attachments?: Json | null
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          ticket_id?: string
-          user_id?: string | null
-          message?: string
-          is_staff_reply?: boolean
-          attachments?: Json | null
-          created_at?: string
-        }
         Relationships: [
           {
-            foreignKeyName: "ticket_replies_ticket_id_fkey"
-            columns: ["ticket_id"]
-            isOneToOne: false
-            referencedRelation: "support_tickets"
+            foreignKeyName: "user_profiles_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "admin_users_view"
             referencedColumns: ["id"]
-          }
+          },
         ]
-      }
-      analytics_events: {
-        Row: {
-          id: string
-          restaurant_id: string | null
-          user_id: string | null
-          event_type: string
-          event_date: string
-          properties: Json | null
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          restaurant_id?: string | null
-          user_id?: string | null
-          event_type: string
-          event_date?: string
-          properties?: Json | null
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          restaurant_id?: string | null
-          user_id?: string | null
-          event_type?: string
-          event_date?: string
-          properties?: Json | null
-          created_at?: string
-        }
-        Relationships: []
       }
     }
     Views: {
+      admin_users_view: {
+        Row: {
+          email: string | null
+          id: string | null
+          is_super_admin: boolean | null
+        }
+        Relationships: []
+      }
       daily_daybook_summary: {
         Row: {
           account: string | null
@@ -5341,14 +5500,14 @@ export type Database = {
       }
     }
     Functions: {
-      add_pos_cash_movement: {
+      add_pos_expense_via_cash: {
         Args: {
           p_amount: number
-          p_movement_type: string
-          p_reason: string
-          p_reference?: string
+          p_category: string
+          p_description: string
+          p_restaurant_id: string
           p_session_id: string
-          p_staff_id?: string
+          p_staff_id: string
         }
         Returns: Json
       }
@@ -5415,15 +5574,8 @@ export type Database = {
         Args: { p_restaurant_id: string }
         Returns: boolean
       }
+      check_subscription_status: { Args: never; Returns: undefined }
       cleanup_expired_otps: { Args: never; Returns: number }
-      close_pos_session: {
-        Args: {
-          p_closing_notes?: string
-          p_counted_cash: number
-          p_session_id: string
-        }
-        Returns: Json
-      }
       close_table_session:
       | { Args: { p_session_id: string }; Returns: boolean }
       | {
@@ -5456,20 +5608,12 @@ export type Database = {
         Args: { p_restaurant_id: string }
         Returns: string
       }
-      create_invitation_with_hash:
-      | {
-        Args: {
-          p_email: string
-          p_restaurant_id: string
-          p_role_id: string
-        }
-        Returns: Json
-      }
-      | {
+      create_invitation_with_hash: {
         Args: {
           p_expires_hours?: number
           p_invited_by?: string
           p_restaurant_id: string
+          p_suggested_email?: string
           p_suggested_name?: string
           p_suggested_role_id?: string
         }
@@ -5477,19 +5621,9 @@ export type Database = {
           expires_at: string
           id: string
           token: string
-          token_hash: string
         }[]
       }
       create_order:
-      | {
-        Args: {
-          p_customer_id: string
-          p_order_type: string
-          p_restaurant_id: string
-          p_table_id?: string
-        }
-        Returns: string
-      }
       | {
         Args: {
           p_auto_create_kot?: boolean
@@ -5504,13 +5638,24 @@ export type Database = {
       | {
         Args: {
           p_customer_id?: string
-          p_items?: Json
+          p_items: Json
           p_notes?: string
-          p_order_type?: string
+          p_order_type: string
           p_pos_session_id?: string
           p_restaurant_id: string
           p_staff_id?: string
           p_table_id?: string
+          p_user_id?: string
+        }
+        Returns: Json
+      }
+      create_order_base: {
+        Args: {
+          p_auto_create_kot?: boolean
+          p_order_data: Json
+          p_order_items: Json
+          p_restaurant_id: string
+          p_staff_id?: string
           p_user_id?: string
         }
         Returns: Json
@@ -5572,15 +5717,15 @@ export type Database = {
       }
       delete_expired_trash: { Args: never; Returns: undefined }
       expire_old_invitations: { Args: never; Returns: undefined }
+      generate_invoice_number: {
+        Args: { p_restaurant_id: string }
+        Returns: string
+      }
       generate_order_number: {
         Args: { p_restaurant_id: string }
         Returns: string
       }
       generate_otp_code: { Args: never; Returns: string }
-      generate_pos_session_name: {
-        Args: { p_restaurant_id: string }
-        Returns: string
-      }
       generate_purchase_invoice_number: {
         Args: { p_restaurant_id: string }
         Returns: string
@@ -5593,13 +5738,17 @@ export type Database = {
         Args: { p_restaurant_id: string; p_voucher_type: string }
         Returns: string
       }
-      get_active_pos_session: {
-        Args: {
-          p_restaurant_id: string
-          p_staff_id?: string
-          p_user_id?: string
-        }
-        Returns: Json
+      get_active_payment_methods: {
+        Args: never
+        Returns: {
+          account_name: string
+          account_number: string
+          bank_name: string
+          id: number
+          instructions: string
+          method: string
+          qr_code_url: string
+        }[]
       }
       get_active_session_for_table: {
         Args: { p_table_id: string }
@@ -5637,11 +5786,16 @@ export type Database = {
           theme: Json
         }[]
       }
-      get_jwt_secret: { Args: { p_restaurant_id?: string }; Returns: string }
-      get_order_restaurant_id: { Args: { p_order_id: string }; Returns: string }
-      get_pos_session_statistics: {
+      get_expected_cash_balance: {
         Args: { p_session_id: string }
         Returns: Json
+      }
+      get_jwt_secret: { Args: { p_restaurant_id?: string }; Returns: string }
+      get_order_print_metadata: { Args: { p_order_id: string }; Returns: Json }
+      get_order_restaurant_id: { Args: { p_order_id: string }; Returns: string }
+      get_payment_proof_url: {
+        Args: { subscription_id: string }
+        Returns: string
       }
       get_restaurant_id_for_resource: {
         Args: { resource_restaurant_id: string }
@@ -5680,6 +5834,7 @@ export type Database = {
           completed_by: string
           created_at: string
           created_by: string
+          created_by_staff: Json
           department_id: string
           id: string
           kot_number: string
@@ -5766,6 +5921,7 @@ export type Database = {
           restaurant_id: string
           served_at: string
           service_charge: number
+          staff: Json
           staff_id: string
           status: string
           subtotal: number
@@ -5856,6 +6012,10 @@ export type Database = {
         Args: { p_invitation_id: string }
         Returns: boolean
       }
+      migrate_staff_to_auth: {
+        Args: { p_email: string; p_password: string }
+        Returns: Json
+      }
       notify_waiters_order_ready:
       | { Args: { p_order_id: string }; Returns: Json }
       | {
@@ -5863,18 +6023,6 @@ export type Database = {
         Returns: Json
       }
       number_to_words_nepali: { Args: { p_amount: number }; Returns: string }
-      open_pos_session: {
-        Args: {
-          p_cash_control_enabled?: boolean
-          p_device_id?: string
-          p_opening_balance?: number
-          p_opening_notes?: string
-          p_restaurant_id: string
-          p_staff_id: string | null
-          p_user_id: string | null
-        }
-        Returns: Json
-      }
       prepare_monthly_reports: { Args: never; Returns: Json }
       process_payment: {
         Args: {
@@ -5894,6 +6042,17 @@ export type Database = {
         }
         Returns: Json
       }
+      process_split_payment: {
+        Args: {
+          p_mark_order_completed?: boolean
+          p_order_id: string
+          p_payments: Json
+          p_pos_session_id?: string
+          p_restaurant_id: string
+          p_staff_id?: string
+        }
+        Returns: Json
+      }
       process_subscription_expiry: { Args: never; Returns: Json }
       process_trial_expiry: { Args: never; Returns: Json }
       record_failed_login:
@@ -5906,6 +6065,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      refund_order: {
+        Args: {
+          p_order_id: string
+          p_reason: string
+          p_restaurant_id: string
+          p_staff_id: string
+        }
+        Returns: Json
+      }
       reject_subscription_payment: {
         Args: {
           p_admin_id: string
@@ -5917,15 +6085,9 @@ export type Database = {
       reset_failed_logins:
       | { Args: { p_email: string }; Returns: undefined }
       | { Args: { p_staff_id: string }; Returns: undefined }
+      run_subscription_checks: { Args: never; Returns: Json }
       run_subscription_cron: { Args: never; Returns: Json }
-      set_pos_session_opening_balance: {
-        Args: {
-          p_opening_balance: number
-          p_opening_notes?: string
-          p_session_id: string
-        }
-        Returns: Json
-      }
+      send_expiry_warnings: { Args: never; Returns: undefined }
       set_staff_pin: {
         Args: { new_pin: string; staff_id: string }
         Returns: boolean
@@ -6023,11 +6185,7 @@ export type Database = {
       verify_staff_jwt: { Args: { p_token: string }; Returns: Json }
     }
     Enums: {
-      pos_session_state:
-      | "opening_control"
-      | "opened"
-      | "closing_control"
-      | "closed"
+      [_ in never]: never
     }
     CompositeTypes: {
       [_ in never]: never
@@ -6154,172 +6312,337 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {
-      pos_session_state: [
-        "opening_control",
-        "opened",
-        "closing_control",
-        "closed",
-      ],
-    },
+    Enums: {},
   },
 } as const
 
+// ─── Convenience Type Aliases ────────────────────────────────────────────────
 
-// Convenience type exports for commonly used tables
-export type MenuItem = Tables<'menu_items'>
-export type MenuItemInsert = TablesInsert<'menu_items'>
-export type MenuItemUpdate = TablesUpdate<'menu_items'>
+// Account Heads
+export type AccountHead = Database['public']['Tables']['account_heads']['Row']
+export type AccountHeadInsert = Database['public']['Tables']['account_heads']['Insert']
+export type AccountHeadUpdate = Database['public']['Tables']['account_heads']['Update']
 
-export type MenuCategory = Tables<'menu_categories'>
-export type MenuCategoryInsert = TablesInsert<'menu_categories'>
-export type MenuCategoryUpdate = TablesUpdate<'menu_categories'>
+// Activity Logs
+export type ActivityLog = Database['public']['Tables']['activity_logs']['Row']
+export type ActivityLogInsert = Database['public']['Tables']['activity_logs']['Insert']
+export type ActivityLogUpdate = Database['public']['Tables']['activity_logs']['Update']
 
-export type MenuAddon = Tables<'menu_addons'>
-export type MenuAddonInsert = TablesInsert<'menu_addons'>
-export type MenuAddonUpdate = TablesUpdate<'menu_addons'>
+// Admin Audit Logs
+export type AdminAuditLog = Database['public']['Tables']['admin_audit_logs']['Row']
+export type AdminAuditLogInsert = Database['public']['Tables']['admin_audit_logs']['Insert']
+export type AdminAuditLogUpdate = Database['public']['Tables']['admin_audit_logs']['Update']
 
-export type Order = Tables<'orders'>
-export type OrderInsert = TablesInsert<'orders'>
-export type OrderUpdate = TablesUpdate<'orders'>
+// Admin Notifications
+export type AdminNotification = Database['public']['Tables']['admin_notifications']['Row']
+export type AdminNotificationInsert = Database['public']['Tables']['admin_notifications']['Insert']
+export type AdminNotificationUpdate = Database['public']['Tables']['admin_notifications']['Update']
 
-export type OrderItem = Tables<'order_items'>
-export type OrderItemInsert = TablesInsert<'order_items'>
-export type OrderItemUpdate = TablesUpdate<'order_items'>
+// Analytics Events
+export type AnalyticsEvent = Database['public']['Tables']['analytics_events']['Row']
+export type AnalyticsEventInsert = Database['public']['Tables']['analytics_events']['Insert']
+export type AnalyticsEventUpdate = Database['public']['Tables']['analytics_events']['Update']
 
-export type Table = Tables<'tables'>
-export type TableInsert = TablesInsert<'tables'>
-export type TableUpdate = TablesUpdate<'tables'>
+// Audit Logs
+export type AuditLog = Database['public']['Tables']['audit_logs']['Row']
+export type AuditLogInsert = Database['public']['Tables']['audit_logs']['Insert']
+export type AuditLogUpdate = Database['public']['Tables']['audit_logs']['Update']
 
-export type Space = Tables<'spaces'>
-export type SpaceInsert = TablesInsert<'spaces'>
-export type SpaceUpdate = TablesUpdate<'spaces'>
+// Customers
+export type Customer = Database['public']['Tables']['customers']['Row']
+export type CustomerInsert = Database['public']['Tables']['customers']['Insert']
+export type CustomerUpdate = Database['public']['Tables']['customers']['Update']
 
-export type Customer = Tables<'customers'>
-export type CustomerInsert = TablesInsert<'customers'>
-export type CustomerUpdate = TablesUpdate<'customers'>
+// Daily Summaries
+export type DailySummary = Database['public']['Tables']['daily_summaries']['Row']
+export type DailySummaryInsert = Database['public']['Tables']['daily_summaries']['Insert']
+export type DailySummaryUpdate = Database['public']['Tables']['daily_summaries']['Update']
 
-export type Staff = Tables<'staff'>
-export type StaffInsert = TablesInsert<'staff'>
-export type StaffUpdate = TablesUpdate<'staff'>
+// Day Closures
+export type DayClosure = Database['public']['Tables']['day_closures']['Row']
+export type DayClosureInsert = Database['public']['Tables']['day_closures']['Insert']
+export type DayClosureUpdate = Database['public']['Tables']['day_closures']['Update']
 
-export type Role = Tables<'roles'>
-export type RoleInsert = TablesInsert<'roles'>
-export type RoleUpdate = TablesUpdate<'roles'>
+// Departments
+export type Department = Database['public']['Tables']['departments']['Row']
+export type DepartmentInsert = Database['public']['Tables']['departments']['Insert']
+export type DepartmentUpdate = Database['public']['Tables']['departments']['Update']
 
-export type KOT = Tables<'kot'>
-export type KOTInsert = TablesInsert<'kot'>
-export type KOTUpdate = TablesUpdate<'kot'>
+// Device Registrations
+export type DeviceRegistration = Database['public']['Tables']['device_registrations']['Row']
+export type DeviceRegistrationInsert = Database['public']['Tables']['device_registrations']['Insert']
+export type DeviceRegistrationUpdate = Database['public']['Tables']['device_registrations']['Update']
 
-export type Payment = Tables<'payments'>
-export type PaymentInsert = TablesInsert<'payments'>
-export type PaymentUpdate = TablesUpdate<'payments'>
+// Dine Link Blocks
+export type DineLinkBlock = Database['public']['Tables']['dine_link_blocks']['Row']
+export type DineLinkBlockInsert = Database['public']['Tables']['dine_link_blocks']['Insert']
+export type DineLinkBlockUpdate = Database['public']['Tables']['dine_link_blocks']['Update']
 
-export type Restaurant = Tables<'restaurants'>
-export type RestaurantInsert = TablesInsert<'restaurants'>
-export type RestaurantUpdate = TablesUpdate<'restaurants'>
+// Dine Link Websites
+export type DineLinkWebsite = Database['public']['Tables']['dine_link_websites']['Row']
+export type DineLinkWebsiteInsert = Database['public']['Tables']['dine_link_websites']['Insert']
+export type DineLinkWebsiteUpdate = Database['public']['Tables']['dine_link_websites']['Update']
 
-export type UserProfile = Tables<'user_profiles'>
-export type UserProfileInsert = TablesInsert<'user_profiles'>
-export type UserProfileUpdate = TablesUpdate<'user_profiles'>
+// Expenses
+export type Expense = Database['public']['Tables']['expenses']['Row']
+export type ExpenseInsert = Database['public']['Tables']['expenses']['Insert']
+export type ExpenseUpdate = Database['public']['Tables']['expenses']['Update']
 
-export type Notification = Tables<'notifications'>
-export type NotificationInsert = TablesInsert<'notifications'>
-export type NotificationUpdate = TablesUpdate<'notifications'>
+// Export Logs
+export type ExportLog = Database['public']['Tables']['export_logs']['Row']
+export type ExportLogInsert = Database['public']['Tables']['export_logs']['Insert']
+export type ExportLogUpdate = Database['public']['Tables']['export_logs']['Update']
 
+// Inventory Items
+export type InventoryItem = Database['public']['Tables']['inventory_items']['Row']
+export type InventoryItemInsert = Database['public']['Tables']['inventory_items']['Insert']
+export type InventoryItemUpdate = Database['public']['Tables']['inventory_items']['Update']
 
+// Invoice Settings
+export type InvoiceSetting = Database['public']['Tables']['invoice_settings']['Row']
+export type InvoiceSettingInsert = Database['public']['Tables']['invoice_settings']['Insert']
+export type InvoiceSettingUpdate = Database['public']['Tables']['invoice_settings']['Update']
 
-export type Transaction = Tables<'transactions'>
-export type TransactionInsert = TablesInsert<'transactions'>
-export type TransactionUpdate = TablesUpdate<'transactions'>
+// Invoices
+export type Invoice = Database['public']['Tables']['invoices']['Row']
+export type InvoiceInsert = Database['public']['Tables']['invoices']['Insert']
+export type InvoiceUpdate = Database['public']['Tables']['invoices']['Update']
 
-export type Expense = Tables<'expenses'>
-export type ExpenseInsert = TablesInsert<'expenses'>
-export type ExpenseUpdate = TablesUpdate<'expenses'>
+// Journal Voucher Entries
+export type JournalVoucherEntry = Database['public']['Tables']['journal_voucher_entries']['Row']
+export type JournalVoucherEntryInsert = Database['public']['Tables']['journal_voucher_entries']['Insert']
+export type JournalVoucherEntryUpdate = Database['public']['Tables']['journal_voucher_entries']['Update']
 
-export type InventoryItem = Tables<'inventory_items'>
-export type InventoryItemInsert = TablesInsert<'inventory_items'>
-export type InventoryItemUpdate = TablesUpdate<'inventory_items'>
+// Journal Vouchers
+export type JournalVoucher = Database['public']['Tables']['journal_vouchers']['Row']
+export type JournalVoucherInsert = Database['public']['Tables']['journal_vouchers']['Insert']
+export type JournalVoucherUpdate = Database['public']['Tables']['journal_vouchers']['Update']
 
-export type Supplier = Tables<'suppliers'>
-export type Recipe = Tables<'recipes'>
-export type RecipeInsert = TablesInsert<'recipes'>
-export type RecipeUpdate = TablesUpdate<'recipes'>
+// KOT
+export type KOT = Database['public']['Tables']['kot']['Row']
+export type KOTInsert = Database['public']['Tables']['kot']['Insert']
+export type KOTUpdate = Database['public']['Tables']['kot']['Update']
 
-export type RecipeIngredient = Tables<'recipe_ingredients'>
-export type RecipeIngredientInsert = TablesInsert<'recipe_ingredients'>
-export type RecipeIngredientUpdate = TablesUpdate<'recipe_ingredients'>
-export type SupplierInsert = TablesInsert<'suppliers'>
-export type SupplierUpdate = TablesUpdate<'suppliers'>
+// KOT Settings
+export type KOTSetting = Database['public']['Tables']['kot_settings']['Row']
+export type KOTSettingInsert = Database['public']['Tables']['kot_settings']['Insert']
+export type KOTSettingUpdate = Database['public']['Tables']['kot_settings']['Update']
 
-export type PurchaseOrder = Tables<'purchase_orders'>
-export type PurchaseOrderInsert = TablesInsert<'purchase_orders'>
-export type PurchaseOrderUpdate = TablesUpdate<'purchase_orders'>
+// Menu Addons
+export type MenuAddon = Database['public']['Tables']['menu_addons']['Row']
+export type MenuAddonInsert = Database['public']['Tables']['menu_addons']['Insert']
+export type MenuAddonUpdate = Database['public']['Tables']['menu_addons']['Update']
 
-export type POSSession = Tables<'pos_sessions'>
-export type POSSessionInsert = TablesInsert<'pos_sessions'>
-export type POSSessionUpdate = TablesUpdate<'pos_sessions'>
+// Menu Categories
+export type MenuCategory = Database['public']['Tables']['menu_categories']['Row']
+export type MenuCategoryInsert = Database['public']['Tables']['menu_categories']['Insert']
+export type MenuCategoryUpdate = Database['public']['Tables']['menu_categories']['Update']
 
-export type POSCashMovement = Tables<'pos_cash_movements'>
-export type POSCashMovementInsert = TablesInsert<'pos_cash_movements'>
-export type POSCashMovementUpdate = TablesUpdate<'pos_cash_movements'>
+// Menu Item Addons
+export type MenuItemAddon = Database['public']['Tables']['menu_item_addons']['Row']
+export type MenuItemAddonInsert = Database['public']['Tables']['menu_item_addons']['Insert']
+export type MenuItemAddonUpdate = Database['public']['Tables']['menu_item_addons']['Update']
 
-// Enum/String literal type exports (most are string types, not enums in the DB)
-export type OrderStatus = string
-export type PaymentStatus = string
-export type PaymentMethod = string
-export type TableStatus = string
-export type KOTStatus = string
+// Menu Items
+export type MenuItem = Database['public']['Tables']['menu_items']['Row']
+export type MenuItemInsert = Database['public']['Tables']['menu_items']['Insert']
+export type MenuItemUpdate = Database['public']['Tables']['menu_items']['Update']
 
-export type ExpenseCategory = string
-export type ExpenseStatus = string
-export type POSSessionState = 'opening_control' | 'opened' | 'closing_control' | 'closed'
+// Notification Preferences
+export type NotificationPreference = Database['public']['Tables']['notification_preferences']['Row']
+export type NotificationPreferenceInsert = Database['public']['Tables']['notification_preferences']['Insert']
+export type NotificationPreferenceUpdate = Database['public']['Tables']['notification_preferences']['Update']
 
-// Additional custom types used in the codebase
-export interface OrderWithItems extends Order {
-  order_items: OrderItem[]
-}
+// Notifications
+export type Notification = Database['public']['Tables']['notifications']['Row']
+export type NotificationInsert = Database['public']['Tables']['notifications']['Insert']
+export type NotificationUpdate = Database['public']['Tables']['notifications']['Update']
 
-export interface OrderWithDeliveryTracking extends Order {
-  delivery_tracking?: any
-}
+// Order Delivery Tracking
+export type OrderDeliveryTracking = Database['public']['Tables']['order_delivery_tracking']['Row']
+export type OrderDeliveryTrackingInsert = Database['public']['Tables']['order_delivery_tracking']['Insert']
+export type OrderDeliveryTrackingUpdate = Database['public']['Tables']['order_delivery_tracking']['Update']
 
-export interface KOTWithDetails extends KOT {
-  items?: any[]
-}
+// Order Items
+export type OrderItem = Database['public']['Tables']['order_items']['Row']
+export type OrderItemInsert = Database['public']['Tables']['order_items']['Insert']
+export type OrderItemUpdate = Database['public']['Tables']['order_items']['Update']
 
-export interface TableWithSpace extends Table {
-  space?: Space | null
-}
+// Orders
+export type Order = Database['public']['Tables']['orders']['Row']
+export type OrderInsert = Database['public']['Tables']['orders']['Insert']
+export type OrderUpdate = Database['public']['Tables']['orders']['Update']
 
-export interface SpaceWithStats extends Space {
-  tables?: Table[]
-  active_orders?: number
-}
+// Payment Methods
+export type PaymentMethod = Database['public']['Tables']['payment_methods']['Row']
+export type PaymentMethodInsert = Database['public']['Tables']['payment_methods']['Insert']
+export type PaymentMethodUpdate = Database['public']['Tables']['payment_methods']['Update']
 
-export interface StaffWithRole extends Staff {
-  role?: Role | null
-}
+// Payments
+export type Payment = Database['public']['Tables']['payments']['Row']
+export type PaymentInsert = Database['public']['Tables']['payments']['Insert']
+export type PaymentUpdate = Database['public']['Tables']['payments']['Update']
 
+// Printer Configurations
+export type PrinterConfiguration = Database['public']['Tables']['printer_configurations']['Row']
+export type PrinterConfigurationInsert = Database['public']['Tables']['printer_configurations']['Insert']
+export type PrinterConfigurationUpdate = Database['public']['Tables']['printer_configurations']['Update']
 
+// Products
+export type Product = Database['public']['Tables']['products']['Row']
+export type ProductInsert = Database['public']['Tables']['products']['Insert']
+export type ProductUpdate = Database['public']['Tables']['products']['Update']
 
-export interface POSSessionWithStats extends POSSession {
-  orders_count?: number
-  total_sales?: number
-  cash_payments?: number
-}
+// Profiles
+export type Profile = Database['public']['Tables']['profiles']['Row']
+export type ProfileInsert = Database['public']['Tables']['profiles']['Insert']
+export type ProfileUpdate = Database['public']['Tables']['profiles']['Update']
 
-// ============================================================================
-// Admin Panel Type Exports
-// ============================================================================
-export type AdminNotification = Tables<'admin_notifications'>
-export type AdminNotificationInsert = TablesInsert<'admin_notifications'>
-export type AdminNotificationUpdate = TablesUpdate<'admin_notifications'>
+// Purchase Invoice Items
+export type PurchaseInvoiceItem = Database['public']['Tables']['purchase_invoice_items']['Row']
+export type PurchaseInvoiceItemInsert = Database['public']['Tables']['purchase_invoice_items']['Insert']
+export type PurchaseInvoiceItemUpdate = Database['public']['Tables']['purchase_invoice_items']['Update']
 
-export type TicketReply = Tables<'ticket_replies'>
-export type TicketReplyInsert = TablesInsert<'ticket_replies'>
-export type TicketReplyUpdate = TablesUpdate<'ticket_replies'>
+// Purchase Invoices
+export type PurchaseInvoice = Database['public']['Tables']['purchase_invoices']['Row']
+export type PurchaseInvoiceInsert = Database['public']['Tables']['purchase_invoices']['Insert']
+export type PurchaseInvoiceUpdate = Database['public']['Tables']['purchase_invoices']['Update']
 
-export type AnalyticsEvent = Tables<'analytics_events'>
-export type AnalyticsEventInsert = TablesInsert<'analytics_events'>
-export type AnalyticsEventUpdate = TablesUpdate<'analytics_events'>
+// Purchase Order Items
+export type PurchaseOrderItem = Database['public']['Tables']['purchase_order_items']['Row']
+export type PurchaseOrderItemInsert = Database['public']['Tables']['purchase_order_items']['Insert']
+export type PurchaseOrderItemUpdate = Database['public']['Tables']['purchase_order_items']['Update']
+
+// Purchase Orders
+export type PurchaseOrder = Database['public']['Tables']['purchase_orders']['Row']
+export type PurchaseOrderInsert = Database['public']['Tables']['purchase_orders']['Insert']
+export type PurchaseOrderUpdate = Database['public']['Tables']['purchase_orders']['Update']
+
+// Receipts
+export type Receipt = Database['public']['Tables']['receipts']['Row']
+export type ReceiptInsert = Database['public']['Tables']['receipts']['Insert']
+export type ReceiptUpdate = Database['public']['Tables']['receipts']['Update']
+
+// Recipe Ingredients
+export type RecipeIngredient = Database['public']['Tables']['recipe_ingredients']['Row']
+export type RecipeIngredientInsert = Database['public']['Tables']['recipe_ingredients']['Insert']
+export type RecipeIngredientUpdate = Database['public']['Tables']['recipe_ingredients']['Update']
+
+// Recipes
+export type Recipe = Database['public']['Tables']['recipes']['Row']
+export type RecipeInsert = Database['public']['Tables']['recipes']['Insert']
+export type RecipeUpdate = Database['public']['Tables']['recipes']['Update']
+
+// Restaurant Invoices
+export type RestaurantInvoice = Database['public']['Tables']['restaurant_invoices']['Row']
+export type RestaurantInvoiceInsert = Database['public']['Tables']['restaurant_invoices']['Insert']
+export type RestaurantInvoiceUpdate = Database['public']['Tables']['restaurant_invoices']['Update']
+
+// Restaurants
+export type Restaurant = Database['public']['Tables']['restaurants']['Row']
+export type RestaurantInsert = Database['public']['Tables']['restaurants']['Insert']
+export type RestaurantUpdate = Database['public']['Tables']['restaurants']['Update']
+
+// Restro Link Analytics
+export type RestroLinkAnalytics = Database['public']['Tables']['restro_link_analytics']['Row']
+export type RestroLinkAnalyticsInsert = Database['public']['Tables']['restro_link_analytics']['Insert']
+export type RestroLinkAnalyticsUpdate = Database['public']['Tables']['restro_link_analytics']['Update']
+
+// Restro Link Settings
+export type RestroLinkSetting = Database['public']['Tables']['restro_link_settings']['Row']
+export type RestroLinkSettingInsert = Database['public']['Tables']['restro_link_settings']['Insert']
+export type RestroLinkSettingUpdate = Database['public']['Tables']['restro_link_settings']['Update']
+
+// Roles
+export type Role = Database['public']['Tables']['roles']['Row']
+export type RoleInsert = Database['public']['Tables']['roles']['Insert']
+export type RoleUpdate = Database['public']['Tables']['roles']['Update']
+
+// Spaces
+export type Space = Database['public']['Tables']['spaces']['Row']
+export type SpaceInsert = Database['public']['Tables']['spaces']['Insert']
+export type SpaceUpdate = Database['public']['Tables']['spaces']['Update']
+
+// Staff
+export type Staff = Database['public']['Tables']['staff']['Row']
+export type StaffInsert = Database['public']['Tables']['staff']['Insert']
+export type StaffUpdate = Database['public']['Tables']['staff']['Update']
+
+// Staff Invitations
+export type StaffInvitation = Database['public']['Tables']['staff_invitations']['Row']
+export type StaffInvitationInsert = Database['public']['Tables']['staff_invitations']['Insert']
+export type StaffInvitationUpdate = Database['public']['Tables']['staff_invitations']['Update']
+
+// Staff Shifts
+export type StaffShift = Database['public']['Tables']['staff_shifts']['Row']
+export type StaffShiftInsert = Database['public']['Tables']['staff_shifts']['Insert']
+export type StaffShiftUpdate = Database['public']['Tables']['staff_shifts']['Update']
+
+// Stock Movements
+export type StockMovement = Database['public']['Tables']['stock_movements']['Row']
+export type StockMovementInsert = Database['public']['Tables']['stock_movements']['Insert']
+export type StockMovementUpdate = Database['public']['Tables']['stock_movements']['Update']
+
+// Subscription Payments
+export type SubscriptionPayment = Database['public']['Tables']['subscription_payments']['Row']
+export type SubscriptionPaymentInsert = Database['public']['Tables']['subscription_payments']['Insert']
+export type SubscriptionPaymentUpdate = Database['public']['Tables']['subscription_payments']['Update']
+
+// Subscription Plans
+export type SubscriptionPlan = Database['public']['Tables']['subscription_plans']['Row']
+export type SubscriptionPlanInsert = Database['public']['Tables']['subscription_plans']['Insert']
+export type SubscriptionPlanUpdate = Database['public']['Tables']['subscription_plans']['Update']
+
+// Subscriptions
+export type Subscription = Database['public']['Tables']['subscriptions']['Row']
+export type SubscriptionInsert = Database['public']['Tables']['subscriptions']['Insert']
+export type SubscriptionUpdate = Database['public']['Tables']['subscriptions']['Update']
+
+// Suppliers
+export type Supplier = Database['public']['Tables']['suppliers']['Row']
+export type SupplierInsert = Database['public']['Tables']['suppliers']['Insert']
+export type SupplierUpdate = Database['public']['Tables']['suppliers']['Update']
+
+// Support Tickets
+export type SupportTicket = Database['public']['Tables']['support_tickets']['Row']
+export type SupportTicketInsert = Database['public']['Tables']['support_tickets']['Insert']
+export type SupportTicketUpdate = Database['public']['Tables']['support_tickets']['Update']
+
+// Table Sessions
+export type TableSession = Database['public']['Tables']['table_sessions']['Row']
+export type TableSessionInsert = Database['public']['Tables']['table_sessions']['Insert']
+export type TableSessionUpdate = Database['public']['Tables']['table_sessions']['Update']
+
+// Tables
+export type Table = Database['public']['Tables']['tables']['Row']
+export type TableInsert = Database['public']['Tables']['tables']['Insert']
+export type TableUpdate = Database['public']['Tables']['tables']['Update']
+
+// Ticket Replies
+export type TicketReply = Database['public']['Tables']['ticket_replies']['Row']
+export type TicketReplyInsert = Database['public']['Tables']['ticket_replies']['Insert']
+export type TicketReplyUpdate = Database['public']['Tables']['ticket_replies']['Update']
+
+// Transactions
+export type Transaction = Database['public']['Tables']['transactions']['Row']
+export type TransactionInsert = Database['public']['Tables']['transactions']['Insert']
+export type TransactionUpdate = Database['public']['Tables']['transactions']['Update']
+
+// Trash
+export type Trash = Database['public']['Tables']['trash']['Row']
+export type TrashInsert = Database['public']['Tables']['trash']['Insert']
+export type TrashUpdate = Database['public']['Tables']['trash']['Update']
+
+// User Profiles
+export type UserProfile = Database['public']['Tables']['user_profiles']['Row']
+export type UserProfileInsert = Database['public']['Tables']['user_profiles']['Insert']
+export type UserProfileUpdate = Database['public']['Tables']['user_profiles']['Update']
+
+// Custom Types (not auto-generated)
+export type TableStatus = 'available' | 'occupied' | 'reserved' | 'cleaning'
+export type OrderStatus = 'pending' | 'confirmed' | 'preparing' | 'ready' | 'served' | 'completed' | 'cancelled'
+export type PaymentStatus = 'pending' | 'partial' | 'paid' | 'refunded'
+export type ExpenseCategory = 'food' | 'utilities' | 'salaries' | 'rent' | 'marketing' | 'supplies' | 'maintenance' | 'other'
+export type ExpenseStatus = 'pending' | 'approved' | 'rejected' | 'paid'
+export type KOTStatus = 'pending' | 'acknowledged' | 'preparing' | 'completed' | 'served' | 'cancelled' | 'sent_to_kitchen'
+export type PaymentMethodType = 'cash' | 'card' | 'qr' | 'wallet' | 'esewa' | 'khalti' | 'fonepay' | 'bank_transfer' | 'credit' | 'other'

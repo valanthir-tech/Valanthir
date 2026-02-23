@@ -1,9 +1,8 @@
-import SuperAdminSidebar from '@/components/SuperAdminSidebar'
-import AdminBottomNav from '@/components/AdminBottomNav'
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { useSuperAdminAuth } from '@/contexts/SuperAdminAuthContext'
+import { usePaymentProof } from '@/hooks/api/usePaymentProof'
 import {
   Loader2, RefreshCw, AlertCircle, X, Check, Eye, QrCode, Upload, Save,
   Search, Filter, Download, Calendar, CreditCard, Clock, TrendingUp,
@@ -111,11 +110,11 @@ const StatsCard = ({
   }
 
   return (
-    <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+    <div className="bg-white rounded-xl p-4 md:p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm font-medium text-gray-500">{title}</p>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
+          <p className="text-xs md:text-sm font-medium text-gray-500">{title}</p>
+          <p className="text-lg md:text-2xl font-bold text-gray-900 mt-1">{value}</p>
           {trend && (
             <p className={`text-xs mt-1 flex items-center gap-1 ${trend.value >= 0 ? 'text-green-600' : 'text-red-600'}`}>
               {trend.value >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingUp className="w-3 h-3 rotate-180" />}
@@ -139,13 +138,19 @@ const SubscriptionRow = ({
   onApprove,
   onReject,
   onViewProof,
-  onViewDetails
+  onViewDetails,
+  onEditDays,
+  onSendReminder,
+  onExportInvoice
 }: {
   subscription: Subscription
   onApprove: (sub: Subscription) => void
   onReject: (sub: Subscription) => void
   onViewProof: (sub: Subscription) => void
   onViewDetails: (sub: Subscription) => void
+  onEditDays?: (sub: Subscription) => void
+  onSendReminder?: (sub: Subscription) => void
+  onExportInvoice?: (sub: Subscription) => void
 }) => {
   const [expanded, setExpanded] = useState(false)
 
@@ -278,12 +283,12 @@ const SubscriptionRow = ({
 
       {/* Expanded Details */}
       {expanded && (
-        <div className="px-4 pb-4 pt-2 border-t border-gray-100 bg-gray-50">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="px-3 md:px-4 pb-4 pt-2 border-t border-gray-100 bg-gray-50">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
             {/* Subscription Details */}
             <div>
               <h4 className="text-xs font-semibold text-gray-500 uppercase mb-2">Subscription Details</h4>
-              <div className="space-y-1.5 text-sm">
+              <div className="space-y-1.5 text-xs md:text-sm">
                 <p><span className="text-gray-500">ID:</span> <span className="font-mono text-xs">{subscription.id.slice(0, 8)}...</span></p>
                 <p><span className="text-gray-500">Billing:</span> {subscription.billing_cycle}</p>
                 <p><span className="text-gray-500">Started:</span> {formatDate(subscription.current_period_start)}</p>
@@ -294,7 +299,7 @@ const SubscriptionRow = ({
             {/* Plan Limits */}
             <div>
               <h4 className="text-xs font-semibold text-gray-500 uppercase mb-2">Plan Limits</h4>
-              <div className="space-y-1.5 text-sm">
+              <div className="space-y-1.5 text-xs md:text-sm">
                 <p><span className="text-gray-500">Menu Items:</span> {plan?.is_unlimited ? '∞' : plan?.max_menu_items}</p>
                 <p><span className="text-gray-500">Categories:</span> {plan?.is_unlimited ? '∞' : plan?.max_categories}</p>
                 <p><span className="text-gray-500">Tables:</span> {plan?.is_unlimited ? '∞' : plan?.max_tables}</p>
@@ -305,7 +310,7 @@ const SubscriptionRow = ({
             {/* Data & Grace Period */}
             <div>
               <h4 className="text-xs font-semibold text-gray-500 uppercase mb-2">Data Access</h4>
-              <div className="space-y-1.5 text-sm">
+              <div className="space-y-1.5 text-xs md:text-sm">
                 <p><span className="text-gray-500">Retention:</span> {plan?.data_retention_days === -1 ? 'Unlimited' : `${plan?.data_retention_days} days`}</p>
                 <p><span className="text-gray-500">Grace Period:</span> {plan?.data_access_grace_days} days</p>
                 <p><span className="text-gray-500">Access Until:</span> {formatDate(subscription.data_access_expires_at)}</p>
@@ -315,7 +320,7 @@ const SubscriptionRow = ({
           </div>
 
           {/* Action Buttons */}
-          <div className="flex gap-2 mt-4 pt-4 border-t border-gray-200">
+          <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-gray-200">
             <button
               onClick={() => onViewDetails(subscription)}
               className="px-3 py-1.5 text-sm bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center gap-1.5"
@@ -323,11 +328,24 @@ const SubscriptionRow = ({
               <FileText className="w-4 h-4" />
               View Full Details
             </button>
-            <button className="px-3 py-1.5 text-sm bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center gap-1.5">
+            <button 
+              onClick={() => onEditDays?.(subscription)}
+              className="px-3 py-1.5 text-sm bg-white border border-cyan-300 text-cyan-700 rounded-lg hover:bg-cyan-50 flex items-center gap-1.5"
+            >
+              <Clock className="w-4 h-4" />
+              Edit Days
+            </button>
+            <button 
+              onClick={() => onSendReminder?.(subscription)}
+              className="px-3 py-1.5 text-sm bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center gap-1.5"
+            >
               <Mail className="w-4 h-4" />
               Send Reminder
             </button>
-            <button className="px-3 py-1.5 text-sm bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center gap-1.5">
+            <button 
+              onClick={() => onExportInvoice?.(subscription)}
+              className="px-3 py-1.5 text-sm bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center gap-1.5"
+            >
               <Download className="w-4 h-4" />
               Export Invoice
             </button>
@@ -342,16 +360,20 @@ const SubscriptionRow = ({
 // Main Component
 // ============================================================================
 const Subscriptions = () => {
-  const { section } = useParams()
+  const { status } = useParams()
+  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const { profile } = useSuperAdminAuth()
+  const { getPaymentProofUrl } = usePaymentProof()
 
   // State
-  const [selectedTab, setSelectedTab] = useState(section || 'all')
+  const [selectedTab, setSelectedTab] = useState(status || 'all')
   const [searchTerm, setSearchTerm] = useState('')
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([])
   const [plans, setPlans] = useState<SubscriptionPlan[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [paymentProofUrl, setPaymentProofUrl] = useState<string | null>(null)
+  const [loadingProof, setLoadingProof] = useState(false)
   const [stats, setStats] = useState({
     total: 0,
     active: 0,
@@ -367,12 +389,14 @@ const Subscriptions = () => {
   const [showPaymentProofModal, setShowPaymentProofModal] = useState(false)
   const [showDetailModal, setShowDetailModal] = useState(false)
   const [showQRModal, setShowQRModal] = useState(false)
-  const [showPlansModal, setShowPlansModal] = useState(false)
+  const [showEditDaysModal, setShowEditDaysModal] = useState(false)
+  const [showReminderModal, setShowReminderModal] = useState(false)
   const [selectedSubscription, setSelectedSubscription] = useState<Subscription | null>(null)
 
   // Form States
   const [rejectionReason, setRejectionReason] = useState('')
   const [approvalNotes, setApprovalNotes] = useState('')
+  const [daysToSet, setDaysToSet] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
   const [qrType, setQrType] = useState<'esewa' | 'bank'>('esewa')
   const [isSavingSettings, setIsSavingSettings] = useState(false)
@@ -504,10 +528,28 @@ const Subscriptions = () => {
   }, [fetchSubscriptions, fetchPlans, fetchPaymentSettings])
 
   useEffect(() => {
-    if (section) {
-      setSelectedTab(section)
+    if (status) {
+      setSelectedTab(status)
+    } else {
+      setSelectedTab('all')
     }
-  }, [section])
+  }, [status])
+
+  // Load payment proof when modal opens
+  useEffect(() => {
+    if (showPaymentProofModal && selectedSubscription?.payment_proof_url) {
+      setLoadingProof(true)
+      getPaymentProofUrl(selectedSubscription.payment_proof_url)
+        .then(url => {
+          setPaymentProofUrl(url)
+          setLoadingProof(false)
+        })
+        .catch(err => {
+          console.error('Error loading payment proof:', err)
+          setLoadingProof(false)
+        })
+    }
+  }, [showPaymentProofModal, selectedSubscription, getPaymentProofUrl])
 
   // ============================================================================
   // Actions
@@ -562,6 +604,247 @@ const Subscriptions = () => {
     } finally {
       setIsProcessing(false)
     }
+  }
+
+  const handleEditDays = async () => {
+    if (!selectedSubscription || !daysToSet.trim()) return
+
+    const days = parseInt(daysToSet, 10)
+    if (isNaN(days) || days < 1) {
+      alert('Please enter a valid number of days (minimum 1)')
+      return
+    }
+
+    setIsProcessing(true)
+    try {
+      const { error } = await supabase
+        .from('subscriptions')
+        .update({
+          current_period_start: new Date().toISOString(),
+          current_period_end: new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString(),
+          trial_ends_at: new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString(),
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', selectedSubscription.id)
+
+      if (error) throw error
+
+      setShowEditDaysModal(false)
+      setDaysToSet('')
+      setSelectedSubscription(null)
+      fetchSubscriptions()
+      alert(`Subscription updated! Now expires in ${days} days.`)
+    } catch (error) {
+      console.error('Error updating subscription days:', error)
+      alert('Failed to update subscription. Please try again.')
+    } finally {
+      setIsProcessing(false)
+    }
+  }
+
+  const handleSendReminder = async () => {
+    if (!selectedSubscription) return
+    const restaurant = selectedSubscription.restaurants
+    const plan = selectedSubscription.subscription_plans
+    const daysLeft = getDaysRemaining(selectedSubscription.current_period_end)
+
+    setIsProcessing(true)
+    try {
+      // Find the restaurant owner's user_id
+      const { data: restaurantData, error: restError } = await supabase
+        .from('restaurants')
+        .select('owner_id')
+        .eq('id', selectedSubscription.restaurant_id!)
+        .single()
+
+      if (restError || !restaurantData?.owner_id) {
+        throw new Error('Could not find restaurant owner')
+      }
+
+      // Insert a notification for the restaurant owner
+      const { error } = await supabase
+        .from('notifications')
+        .insert({
+          user_id: restaurantData.owner_id,
+          restaurant_id: selectedSubscription.restaurant_id,
+          type: 'subscription_reminder',
+          title: 'Subscription Reminder',
+          message: daysLeft !== null && daysLeft > 0
+            ? `Your ${plan?.display_name || 'subscription'} plan expires in ${daysLeft} days. Please renew to continue uninterrupted service.`
+            : `Your ${plan?.display_name || 'subscription'} plan has expired. Please renew to restore access.`,
+          priority: daysLeft !== null && daysLeft <= 3 ? 'high' : 'medium',
+          metadata: {
+            subscription_id: selectedSubscription.id,
+            plan_name: plan?.display_name,
+            expires_at: selectedSubscription.current_period_end,
+            sent_by: 'admin'
+          }
+        } as any)
+
+      if (error) throw error
+
+      alert(`Reminder sent to ${restaurant?.name || 'restaurant'}!`)
+      setShowReminderModal(false)
+      setSelectedSubscription(null)
+    } catch (error: any) {
+      console.error('Error sending reminder:', error)
+      // Fallback: open email client
+      const emailBody = encodeURIComponent(
+        `Dear ${restaurant?.name},\n\nThis is a reminder about your DineDex subscription.\n\nPlan: ${plan?.display_name}\nStatus: ${selectedSubscription.status.replace(/_/g, ' ')}\n${daysLeft !== null && daysLeft > 0 ? `Days Remaining: ${daysLeft}` : 'Your subscription has expired.'}\n\nPlease renew your subscription to continue enjoying our services.\n\nBest regards,\nDineDex Team`
+      )
+      const subject = encodeURIComponent(`DineDex Subscription Reminder - ${plan?.display_name}`)
+      window.open(`mailto:${restaurant?.email || ''}?subject=${subject}&body=${emailBody}`, '_blank')
+      alert(`Opened email client as fallback.`)
+      setShowReminderModal(false)
+      setSelectedSubscription(null)
+    } finally {
+      setIsProcessing(false)
+    }
+  }
+
+  const handleExportInvoice = (sub: Subscription) => {
+    const restaurant = sub.restaurants
+    const plan = sub.subscription_plans
+    const daysLeft = getDaysRemaining(sub.current_period_end)
+
+    // Build invoice data
+    const invoiceDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+    const periodStart = new Date(sub.current_period_start).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+    const periodEnd = new Date(sub.current_period_end).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+
+    // Determine price based on billing cycle
+    let amount = 0
+    let billingLabel = ''
+    if (sub.billing_cycle === 'monthly') {
+      amount = plan?.price_monthly || 0
+      billingLabel = 'Monthly'
+    } else if (sub.billing_cycle === 'yearly') {
+      amount = plan?.price_yearly || 0
+      billingLabel = 'Yearly'
+    } else {
+      amount = plan?.price_bimonthly || 0
+      billingLabel = 'Bi-Monthly'
+    }
+
+    const invoiceHTML = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Invoice - ${restaurant?.name}</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; padding: 40px; }
+    .invoice { max-width: 800px; margin: 0 auto; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.1); }
+    .header { background: linear-gradient(135deg, #0891b2, #2563eb); color: white; padding: 40px; }
+    .header h1 { font-size: 28px; font-weight: 700; }
+    .header p { opacity: 0.85; margin-top: 4px; }
+    .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 12px; margin-top: 8px; }
+    .content { padding: 40px; }
+    .meta { display: flex; justify-content: space-between; margin-bottom: 32px; }
+    .meta-block h3 { font-size: 12px; text-transform: uppercase; color: #9ca3af; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .meta-block p { font-size: 14px; color: #374151; line-height: 1.6; }
+    table { width: 100%; border-collapse: collapse; margin: 24px 0; }
+    th { background: #f9fafb; text-align: left; padding: 12px 16px; font-size: 12px; text-transform: uppercase; color: #6b7280; border-bottom: 2px solid #e5e7eb; }
+    td { padding: 16px; border-bottom: 1px solid #f3f4f6; font-size: 14px; color: #374151; }
+    .total-row td { font-weight: 700; font-size: 16px; border-top: 2px solid #e5e7eb; background: #f0fdfa; }
+    .footer { text-align: center; padding: 24px 40px; background: #f9fafb; border-top: 1px solid #e5e7eb; }
+    .footer p { font-size: 12px; color: #9ca3af; }
+    .status { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .status-active { background: #d1fae5; color: #065f46; }
+    .status-trial { background: #dbeafe; color: #1e40af; }
+    .status-expired { background: #fee2e2; color: #991b1b; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    @media print { body { padding: 0; background: white; } .invoice { box-shadow: none; } }
+  </style>
+</head>
+<body>
+  <div class="invoice">
+    <div class="header">
+      <h1>DineDex</h1>
+      <p>Subscription Invoice</p>
+      <span class="badge">${sub.status === 'trial' ? 'FREE TRIAL' : billingLabel}</span>
+    </div>
+    <div class="content">
+      <div class="meta">
+        <div class="meta-block">
+          <h3>Bill To</h3>
+          <p><strong>${restaurant?.name || 'N/A'}</strong></p>
+          <p>${restaurant?.email || ''}</p>
+          <p>${restaurant?.phone || ''}</p>
+          <p>${restaurant?.city || ''}</p>
+        </div>
+        <div class="meta-block" style="text-align: right;">
+          <h3>Invoice Details</h3>
+          <p><strong>Date:</strong> ${invoiceDate}</p>
+          <p><strong>Invoice #:</strong> INV-${sub.id.slice(0, 8).toUpperCase()}</p>
+          <p><strong>Transaction ID:</strong> ${sub.transaction_id || 'N/A'}</p>
+          <p><strong>Status:</strong> <span class="status ${sub.status === 'active' ? 'status-active' : sub.status === 'trial' ? 'status-trial' : sub.status === 'expired' ? 'status-expired' : 'status-pending'}">${sub.status.replace(/_/g, ' ').toUpperCase()}</span></p>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th>Period</th>
+            <th>Billing</th>
+            <th style="text-align: right;">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <strong>${plan?.display_name || 'Subscription'} Plan</strong><br>
+              <span style="font-size:12px; color:#6b7280;">
+                Menu: ${plan?.is_unlimited ? '∞' : plan?.max_menu_items} | 
+                Tables: ${plan?.is_unlimited ? '∞' : plan?.max_tables} | 
+                Staff: ${plan?.is_unlimited ? '∞' : plan?.max_staff_per_restaurant}
+              </span>
+            </td>
+            <td>${periodStart} - ${periodEnd}</td>
+            <td>${billingLabel}</td>
+            <td style="text-align: right;">Rs. ${amount.toLocaleString()}</td>
+          </tr>
+          <tr class="total-row">
+            <td colspan="3" style="text-align: right;">Total</td>
+            <td style="text-align: right;">Rs. ${amount.toLocaleString()}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top: 24px; padding: 16px; background: #f0fdfa; border-radius: 8px; border-left: 4px solid #0891b2;">
+        <p style="font-size: 13px; color: #374151;">
+          <strong>Plan Limits:</strong> 
+          Menu Items: ${plan?.is_unlimited ? 'Unlimited' : plan?.max_menu_items} |
+          Categories: ${plan?.is_unlimited ? 'Unlimited' : plan?.max_categories} |
+          Tables: ${plan?.is_unlimited ? 'Unlimited' : plan?.max_tables} |
+          Staff: ${plan?.is_unlimited ? 'Unlimited' : plan?.max_staff_per_restaurant} |
+          DineLink: ${plan?.dine_link_access ? 'Included' : 'Not included'}
+        </p>
+      </div>
+    </div>
+    <div class="footer">
+      <p>Thank you for choosing DineDex! | Powered by Valanthir</p>
+      <p style="margin-top: 4px;">This is a computer-generated invoice.</p>
+    </div>
+  </div>
+  <script>window.onload = function() { window.print(); }</script>
+</body>
+</html>`
+
+    // Open in new window for printing/saving as PDF
+    const printWindow = window.open('', '_blank')
+    if (printWindow) {
+      printWindow.document.write(invoiceHTML)
+      printWindow.document.close()
+    }
+  }
+
+  const getDaysRemaining = (endDate: string | null) => {
+    if (!endDate) return null
+    const end = new Date(endDate)
+    const now = new Date()
+    const days = Math.ceil((end.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+    return days
   }
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: 'esewa' | 'bank') => {
@@ -646,45 +929,35 @@ const Subscriptions = () => {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <SuperAdminSidebar />
-      <div className="lg:ml-64 pb-24 lg:pb-8">
-        <div className="p-4 md:p-6 lg:p-8">
-          {/* Header */}
-          <div className="mb-6">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-              <div>
-                <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Subscriptions</h1>
-                <p className="text-gray-600 mt-1">Manage subscription plans and payments</p>
-              </div>
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => setShowPlansModal(true)}
-                  className="px-4 py-2 text-sm font-medium bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center gap-2"
-                >
-                  <FileText className="w-4 h-4" />
-                  View Plans
-                </button>
-                <button
-                  onClick={() => setShowQRModal(true)}
-                  className="px-4 py-2 text-sm font-medium bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center gap-2"
-                >
-                  <QrCode className="w-4 h-4" />
-                  Payment QR
-                </button>
-                <button
-                  onClick={fetchSubscriptions}
-                  className="px-4 py-2 text-sm font-medium bg-gradient-to-r from-cyan-600 to-blue-600 text-white rounded-lg hover:from-cyan-700 hover:to-blue-700 flex items-center gap-2 shadow-md"
-                >
-                  <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-                  Refresh
-                </button>
-              </div>
-            </div>
+    <>
+      {/* Header */}
+      <div className="mb-6">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Subscriptions</h1>
+            <p className="text-gray-600 mt-1">Manage subscription plans and payments</p>
           </div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setShowQRModal(true)}
+              className="px-4 py-2 text-sm font-medium bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center gap-2"
+            >
+              <QrCode className="w-4 h-4" />
+              Payment QR
+            </button>
+            <button
+              onClick={fetchSubscriptions}
+              className="px-4 py-2 text-sm font-medium bg-gradient-to-r from-cyan-600 to-blue-600 text-white rounded-lg hover:from-cyan-700 hover:to-blue-700 flex items-center gap-2 shadow-md"
+            >
+              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+              Refresh
+            </button>
+          </div>
+        </div>
+      </div>
 
-          {/* Stats Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+      {/* Stats Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
             <StatsCard
               title="Total Subscriptions"
               value={stats.total}
@@ -729,7 +1002,13 @@ const Subscriptions = () => {
               {tabs.map(tab => (
                 <button
                   key={tab.id}
-                  onClick={() => setSelectedTab(tab.id)}
+                  onClick={() => {
+                    if (tab.id === 'all') {
+                      navigate('/subscriptions')
+                    } else {
+                      navigate(`/subscriptions/${tab.id}`)
+                    }
+                  }}
                   className={`flex-shrink-0 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${selectedTab === tab.id
                     ? 'border-cyan-600 text-cyan-600 bg-cyan-50'
                     : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'
@@ -804,12 +1083,21 @@ const Subscriptions = () => {
                     setSelectedSubscription(sub)
                     setShowDetailModal(true)
                   }}
+                  onEditDays={(sub) => {
+                    setSelectedSubscription(sub)
+                    setShowEditDaysModal(true)
+                  }}
+                  onSendReminder={(sub) => {
+                    setSelectedSubscription(sub)
+                    setShowReminderModal(true)
+                  }}
+                  onExportInvoice={(sub) => {
+                    handleExportInvoice(sub)
+                  }}
                 />
               ))
             )}
           </div>
-        </div>
-      </div>
 
       {/* ====================================================================== */}
       {/* MODALS */}
@@ -927,22 +1215,337 @@ const Subscriptions = () => {
         </div>
       )}
 
+      {/* Edit Days Modal */}
+      {showEditDaysModal && selectedSubscription && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl p-6 max-w-lg w-full">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold text-gray-900">Set Subscription Days</h2>
+              <button
+                onClick={() => { setShowEditDaysModal(false); setDaysToSet('') }}
+                className="p-2 hover:bg-gray-100 rounded-lg"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="mb-6">
+              <div className="bg-cyan-50 border border-cyan-200 rounded-lg p-4 mb-4">
+                <div className="flex items-center gap-3">
+                  <Clock className="w-8 h-8 text-cyan-600" />
+                  <div>
+                    <p className="font-semibold text-cyan-900">
+                      {selectedSubscription.restaurants?.name}
+                    </p>
+                    <p className="text-sm text-cyan-700">
+                      {selectedSubscription.subscription_plans?.display_name} - Current: {getDaysRemaining(selectedSubscription.current_period_end) || 0} days left
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Set Days Remaining <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="number"
+                value={daysToSet}
+                onChange={(e) => setDaysToSet(e.target.value)}
+                placeholder="Enter number of days (e.g., 10, 14, 30)"
+                min="1"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                The subscription will expire {daysToSet ? `in ${daysToSet} days` : 'X days'} from now
+              </p>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => { setShowEditDaysModal(false); setDaysToSet('') }}
+                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleEditDays}
+                disabled={isProcessing || !daysToSet.trim()}
+                className="flex-1 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 disabled:opacity-50 flex items-center justify-center gap-2"
+              >
+                {isProcessing && <Loader2 className="w-4 h-4 animate-spin" />}
+                <Clock className="w-4 h-4" />
+                Set Days
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Payment Proof Modal */}
+
+      {/* View Full Details Modal */}
+      {showDetailModal && selectedSubscription && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold text-gray-900">Subscription Details</h2>
+              <button
+                onClick={() => { setShowDetailModal(false); setSelectedSubscription(null) }}
+                className="p-2 hover:bg-gray-100 rounded-lg"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Restaurant Info */}
+            <div className="bg-gradient-to-r from-cyan-50 to-blue-50 rounded-lg p-4 mb-4 border border-cyan-200">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white font-bold text-lg">
+                  {selectedSubscription.restaurants?.name?.charAt(0) || 'R'}
+                </div>
+                <div>
+                  <h3 className="font-bold text-gray-900 text-lg">{selectedSubscription.restaurants?.name || 'Unknown'}</h3>
+                  <p className="text-sm text-gray-600">{selectedSubscription.restaurants?.email}</p>
+                </div>
+                <div className="ml-auto">
+                  {(() => {
+                    const statusColors: Record<string, string> = {
+                      active: 'bg-green-100 text-green-700',
+                      trial: 'bg-blue-100 text-blue-700',
+                      expired: 'bg-red-100 text-red-700',
+                      pending_approval: 'bg-yellow-100 text-yellow-700',
+                      pending_payment: 'bg-orange-100 text-orange-700',
+                      payment_rejected: 'bg-red-100 text-red-700'
+                    }
+                    return (
+                      <span className={`px-3 py-1 rounded-full text-sm font-semibold ${statusColors[selectedSubscription.status] || 'bg-gray-100 text-gray-700'}`}>
+                        {selectedSubscription.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                      </span>
+                    )
+                  })()}
+                </div>
+              </div>
+            </div>
+
+            {/* Details Grid */}
+            <div className="grid grid-cols-2 gap-4 mb-4">
+              <div className="bg-gray-50 rounded-lg p-4">
+                <h4 className="text-xs font-semibold text-gray-500 uppercase mb-3">Subscription Info</h4>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between"><span className="text-gray-500">ID</span><span className="font-mono text-xs">{selectedSubscription.id}</span></div>
+                  <div className="flex justify-between"><span className="text-gray-500">Plan</span><span className="font-semibold">{selectedSubscription.subscription_plans?.display_name}</span></div>
+                  <div className="flex justify-between"><span className="text-gray-500">Billing Cycle</span><span>{selectedSubscription.billing_cycle}</span></div>
+                  <div className="flex justify-between"><span className="text-gray-500">Transaction ID</span><span>{selectedSubscription.transaction_id || 'N/A'}</span></div>
+                </div>
+              </div>
+              <div className="bg-gray-50 rounded-lg p-4">
+                <h4 className="text-xs font-semibold text-gray-500 uppercase mb-3">Dates</h4>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between"><span className="text-gray-500">Period Start</span><span>{new Date(selectedSubscription.current_period_start).toLocaleDateString()}</span></div>
+                  <div className="flex justify-between"><span className="text-gray-500">Period End</span><span>{new Date(selectedSubscription.current_period_end).toLocaleDateString()}</span></div>
+                  <div className="flex justify-between"><span className="text-gray-500">Trial Ends</span><span>{selectedSubscription.trial_ends_at ? new Date(selectedSubscription.trial_ends_at).toLocaleDateString() : 'N/A'}</span></div>
+                  <div className="flex justify-between"><span className="text-gray-500">Days Left</span><span className="font-semibold">{getDaysRemaining(selectedSubscription.current_period_end) || 0}</span></div>
+                </div>
+              </div>
+            </div>
+
+            {/* Plan Details */}
+            {selectedSubscription.subscription_plans && (
+              <div className="bg-gray-50 rounded-lg p-4 mb-4">
+                <h4 className="text-xs font-semibold text-gray-500 uppercase mb-3">Plan Limits ({selectedSubscription.subscription_plans.display_name})</h4>
+                <div className="grid grid-cols-3 gap-3 text-sm">
+                  <div className="bg-white rounded-lg p-3 text-center border">
+                    <p className="text-lg font-bold text-cyan-600">{selectedSubscription.subscription_plans.is_unlimited ? '∞' : selectedSubscription.subscription_plans.max_menu_items}</p>
+                    <p className="text-xs text-gray-500">Menu Items</p>
+                  </div>
+                  <div className="bg-white rounded-lg p-3 text-center border">
+                    <p className="text-lg font-bold text-cyan-600">{selectedSubscription.subscription_plans.is_unlimited ? '∞' : selectedSubscription.subscription_plans.max_categories}</p>
+                    <p className="text-xs text-gray-500">Categories</p>
+                  </div>
+                  <div className="bg-white rounded-lg p-3 text-center border">
+                    <p className="text-lg font-bold text-cyan-600">{selectedSubscription.subscription_plans.is_unlimited ? '∞' : selectedSubscription.subscription_plans.max_tables}</p>
+                    <p className="text-xs text-gray-500">Tables</p>
+                  </div>
+                  <div className="bg-white rounded-lg p-3 text-center border">
+                    <p className="text-lg font-bold text-cyan-600">{selectedSubscription.subscription_plans.is_unlimited ? '∞' : selectedSubscription.subscription_plans.max_staff_per_restaurant}</p>
+                    <p className="text-xs text-gray-500">Staff</p>
+                  </div>
+                  <div className="bg-white rounded-lg p-3 text-center border">
+                    <p className="text-lg font-bold text-cyan-600">{selectedSubscription.subscription_plans.is_unlimited ? '∞' : selectedSubscription.subscription_plans.max_orders_per_month}</p>
+                    <p className="text-xs text-gray-500">Orders/Month</p>
+                  </div>
+                  <div className="bg-white rounded-lg p-3 text-center border">
+                    <p className="text-lg font-bold text-cyan-600">{selectedSubscription.subscription_plans.dine_link_access ? '✓' : '✗'}</p>
+                    <p className="text-xs text-gray-500">DineLink</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Pricing */}
+            <div className="bg-gray-50 rounded-lg p-4 mb-4">
+              <h4 className="text-xs font-semibold text-gray-500 uppercase mb-3">Pricing</h4>
+              <div className="grid grid-cols-3 gap-3 text-sm">
+                <div className="bg-white rounded-lg p-3 text-center border">
+                  <p className="text-lg font-bold text-gray-900">Rs. {selectedSubscription.subscription_plans?.price_monthly?.toLocaleString() || '0'}</p>
+                  <p className="text-xs text-gray-500">Monthly</p>
+                </div>
+                <div className="bg-white rounded-lg p-3 text-center border border-cyan-200 bg-cyan-50">
+                  <p className="text-lg font-bold text-cyan-700">Rs. {selectedSubscription.subscription_plans?.price_bimonthly?.toLocaleString() || '0'}</p>
+                  <p className="text-xs text-cyan-600">Bi-Monthly</p>
+                </div>
+                <div className="bg-white rounded-lg p-3 text-center border">
+                  <p className="text-lg font-bold text-gray-900">Rs. {selectedSubscription.subscription_plans?.price_yearly?.toLocaleString() || '0'}</p>
+                  <p className="text-xs text-gray-500">Yearly</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Restaurant Contact */}
+            <div className="bg-gray-50 rounded-lg p-4 mb-4">
+              <h4 className="text-xs font-semibold text-gray-500 uppercase mb-3">Contact</h4>
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between"><span className="text-gray-500">Email</span><span>{selectedSubscription.restaurants?.email || 'N/A'}</span></div>
+                <div className="flex justify-between"><span className="text-gray-500">Phone</span><span>{selectedSubscription.restaurants?.phone || 'N/A'}</span></div>
+                <div className="flex justify-between"><span className="text-gray-500">City</span><span>{selectedSubscription.restaurants?.city || 'N/A'}</span></div>
+              </div>
+            </div>
+
+            {/* Approval Info */}
+            {selectedSubscription.approved_at && (
+              <div className="bg-green-50 rounded-lg p-4 mb-4 border border-green-200">
+                <h4 className="text-xs font-semibold text-green-700 uppercase mb-2">Approval Info</h4>
+                <div className="space-y-1 text-sm">
+                  <p><span className="text-green-600">Approved At:</span> {new Date(selectedSubscription.approved_at).toLocaleString()}</p>
+                  <p><span className="text-green-600">Approved By:</span> {selectedSubscription.approved_by || 'N/A'}</p>
+                </div>
+              </div>
+            )}
+
+            {selectedSubscription.rejection_reason && (
+              <div className="bg-red-50 rounded-lg p-4 mb-4 border border-red-200">
+                <h4 className="text-xs font-semibold text-red-700 uppercase mb-2">Rejection Info</h4>
+                <p className="text-sm text-red-800">{selectedSubscription.rejection_reason}</p>
+              </div>
+            )}
+
+            <div className="flex gap-3 pt-4 border-t border-gray-200">
+              <button
+                onClick={() => handleExportInvoice(selectedSubscription)}
+                className="flex-1 px-4 py-2 bg-gradient-to-r from-cyan-600 to-blue-600 text-white rounded-lg hover:from-cyan-700 hover:to-blue-700 flex items-center justify-center gap-2"
+              >
+                <Download className="w-4 h-4" />
+                Export Invoice
+              </button>
+              <button
+                onClick={() => { setShowDetailModal(false); setSelectedSubscription(null) }}
+                className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Send Reminder Modal */}
+      {showReminderModal && selectedSubscription && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl p-6 max-w-lg w-full">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold text-gray-900">Send Reminder</h2>
+              <button
+                onClick={() => { setShowReminderModal(false); setSelectedSubscription(null) }}
+                className="p-2 hover:bg-gray-100 rounded-lg"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="mb-6">
+              <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 mb-4">
+                <div className="flex items-center gap-3">
+                  <Mail className="w-8 h-8 text-orange-600" />
+                  <div>
+                    <p className="font-semibold text-orange-900">
+                      {selectedSubscription.restaurants?.name}
+                    </p>
+                    <p className="text-sm text-orange-700">
+                      {selectedSubscription.subscription_plans?.display_name} — {(() => {
+                        const days = getDaysRemaining(selectedSubscription.current_period_end)
+                        if (days === null) return 'No end date'
+                        if (days > 0) return `${days} days remaining`
+                        if (days === 0) return 'Expires today'
+                        return `Expired ${Math.abs(days)} days ago`
+                      })()}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <p className="text-sm text-gray-600 mb-3">
+                This will send a subscription reminder notification to <strong>{selectedSubscription.restaurants?.name}</strong>. 
+                If the notification system is unavailable, it will open your email client as a fallback.
+              </p>
+
+              <div className="bg-gray-50 rounded-lg p-3 text-sm">
+                <p className="text-gray-500 mb-1">Preview:</p>
+                <p className="text-gray-800 italic">
+                  {(() => {
+                    const days = getDaysRemaining(selectedSubscription.current_period_end)
+                    const planName = selectedSubscription.subscription_plans?.display_name || 'subscription'
+                    if (days !== null && days > 0) return `"Your ${planName} plan expires in ${days} days. Please renew to continue uninterrupted service."`
+                    return `"Your ${planName} plan has expired. Please renew to restore access."`
+                  })()}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => { setShowReminderModal(false); setSelectedSubscription(null) }}
+                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSendReminder}
+                disabled={isProcessing}
+                className="flex-1 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-50 flex items-center justify-center gap-2"
+              >
+                {isProcessing && <Loader2 className="w-4 h-4 animate-spin" />}
+                <Mail className="w-4 h-4" />
+                Send Reminder
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Payment Proof Modal */}
       {showPaymentProofModal && selectedSubscription && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl p-6 max-w-lg w-full">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-bold text-gray-900">Payment Proof</h2>
-              <button onClick={() => setShowPaymentProofModal(false)} className="p-2 hover:bg-gray-100 rounded-lg">
+              <button 
+                onClick={() => {
+                  setShowPaymentProofModal(false)
+                  setPaymentProofUrl(null)
+                }} 
+                className="p-2 hover:bg-gray-100 rounded-lg"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="mb-4">
               <div className="bg-gray-100 rounded-lg p-4 text-center min-h-[200px] flex items-center justify-center">
-                {selectedSubscription.payment_proof_url ? (
+                {loadingProof ? (
+                  <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
+                ) : paymentProofUrl ? (
                   <img
-                    src={selectedSubscription.payment_proof_url}
+                    src={paymentProofUrl}
                     alt="Payment Proof"
                     className="max-w-full max-h-[400px] object-contain rounded"
                   />
@@ -1204,110 +1807,7 @@ const Subscriptions = () => {
           </div>
         </div>
       )}
-
-      {/* Plans Modal */}
-      {showPlansModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl p-6 max-w-5xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-gray-900">Subscription Plans</h2>
-              <button onClick={() => setShowPlansModal(false)} className="p-2 hover:bg-gray-100 rounded-lg">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {plans.map((plan) => (
-                <div
-                  key={plan.id}
-                  className={`relative rounded-2xl p-6 border-2 ${plan.name === 'premium'
-                    ? 'border-cyan-500 bg-gradient-to-br from-cyan-50 to-blue-50'
-                    : 'border-gray-200 bg-white'
-                    }`}
-                >
-                  {plan.name === 'premium' && (
-                    <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                      <span className="px-3 py-1 bg-gradient-to-r from-cyan-600 to-blue-600 text-white text-xs font-bold rounded-full">
-                        BEST VALUE
-                      </span>
-                    </div>
-                  )}
-
-                  <h3 className="text-xl font-bold text-gray-900 mb-1">{plan.display_name}</h3>
-                  <p className="text-sm text-gray-500 mb-4">{plan.description}</p>
-
-                  <div className="mb-6">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-3xl font-bold text-gray-900">Rs. {plan.price_bimonthly?.toLocaleString()}</span>
-                      <span className="text-gray-500">/2 months</span>
-                    </div>
-                    <p className="text-xs text-gray-500 mt-1">{plan.trial_days} days free trial</p>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2 text-sm">
-                      <span className="text-gray-500">Menu Items:</span>
-                      <span className="font-medium">{plan.is_unlimited ? 'Unlimited' : plan.max_menu_items}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm">
-                      <span className="text-gray-500">Categories:</span>
-                      <span className="font-medium">{plan.is_unlimited ? 'Unlimited' : plan.max_categories}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm">
-                      <span className="text-gray-500">Tables:</span>
-                      <span className="font-medium">{plan.is_unlimited ? 'Unlimited' : plan.max_tables}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm">
-                      <span className="text-gray-500">Staff:</span>
-                      <span className="font-medium">{plan.is_unlimited ? 'Unlimited' : plan.max_staff_per_restaurant}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm">
-                      <span className="text-gray-500">Data Retention:</span>
-                      <span className="font-medium">{plan.data_retention_days === -1 ? 'Unlimited' : `${plan.data_retention_days} days`}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm">
-                      <span className="text-gray-500">Grace Period:</span>
-                      <span className="font-medium">{plan.data_access_grace_days} days</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm">
-                      <span className="text-gray-500">DineLink:</span>
-                      <span className={`font-medium ${plan.dine_link_access ? 'text-green-600' : 'text-gray-400'}`}>
-                        {plan.dine_link_access ? '✓ Included' : '✗ Not available'}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm">
-                      <span className="text-gray-500">Insights:</span>
-                      <span className="font-medium capitalize">{plan.insights_level}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm">
-                      <span className="text-gray-500">Monthly Reports:</span>
-                      <span className={`font-medium ${plan.monthly_report_email ? 'text-green-600' : 'text-gray-400'}`}>
-                        {plan.monthly_report_email ? '✓ Email + PDF' : '✗ No'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <button className="w-full mt-6 py-2 px-4 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium">
-                    Edit Plan
-                  </button>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-gray-200">
-              <button
-                onClick={() => setShowPlansModal(false)}
-                className="w-full px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <AdminBottomNav />
-    </div>
+    </>
   )
 }
 

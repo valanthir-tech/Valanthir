@@ -1,5 +1,3 @@
-import SuperAdminSidebar from '@/components/SuperAdminSidebar'
-import AdminBottomNav from '@/components/AdminBottomNav'
 import { useState } from 'react'
 import { useAnalytics } from '@/hooks/api/useAnalytics'
 import {
@@ -35,15 +33,9 @@ const Analytics = () => {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      {/* Desktop Sidebar - Hidden on mobile */}
-      <div className="hidden lg:block">
-        <SuperAdminSidebar />
-      </div>
-      <div className="flex-1 lg:ml-64 pb-24 lg:pb-0">
-        <div className="p-4 md:p-6 lg:p-8">
-          {/* Mobile Header */}
-          <div className="mb-4 md:mb-6">
+    <>
+      {/* Mobile Header */}
+      <div className="mb-4 md:mb-6">
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h1 className="text-xl md:text-3xl font-bold text-gray-900">Analytics</h1>
@@ -226,10 +218,7 @@ const Analytics = () => {
               </div>
             </div>
           </div>
-        </div>
-      </div>
-      <AdminBottomNav />
-    </div>
+    </>
   )
 }
 

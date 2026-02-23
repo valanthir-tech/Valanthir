@@ -113,12 +113,12 @@ export function useSuperAdminStats() {
         .from('subscriptions')
         .select(`
           id,
-          subscription_plans (price)
+          subscription_plans (price_monthly)
         `)
         .eq('status', 'active')
 
       const monthlyRevenue = (activeSubs || []).reduce((sum: number, sub: any) => {
-        return sum + (sub.subscription_plans?.price || 0)
+        return sum + (sub.subscription_plans?.price_monthly || 0)
       }, 0)
 
       setData({
@@ -172,8 +172,8 @@ export function useTenants(options: UseTenantOptions = {}) {
             subscription_plans (
               id,
               name,
-              price,
-              interval
+              price_monthly,
+              billing_period_days
             )
           )
         `)
@@ -229,16 +229,15 @@ export function useSubscriptions() {
         .from('subscriptions')
         .select(`
           *,
-          organizations (
+          restaurants (
             id,
-            name,
-            settings
+            name
           ),
           subscription_plans (
             id,
             name,
-            price,
-            interval
+            price_monthly,
+            billing_period_days
           )
         `)
         .order('created_at', { ascending: false })
@@ -248,7 +247,7 @@ export function useSubscriptions() {
       // Transform data
       const transformed = (subs || []).map((sub: any) => ({
         ...sub,
-        organization: sub.organizations,
+        organization: sub.restaurants,
         plan: sub.subscription_plans
       }))
 
@@ -289,7 +288,7 @@ export function useRevenueData(period: 'monthly' | 'yearly' = 'monthly') {
           subscription_plans (
             id,
             name,
-            price
+            price_monthly
           )
         `)
         .eq('status', 'active')
@@ -308,8 +307,8 @@ export function useRevenueData(period: 'monthly' | 'yearly' = 'monthly') {
             byPlanMap[planName] = { count: 0, revenue: 0 }
           }
           byPlanMap[planName].count++
-          byPlanMap[planName].revenue += plan.price || 0
-          total += plan.price || 0
+          byPlanMap[planName].revenue += plan.price_monthly || 0
+          total += plan.price_monthly || 0
         }
       }
 

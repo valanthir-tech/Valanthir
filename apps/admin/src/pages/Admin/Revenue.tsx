@@ -1,5 +1,3 @@
-import SuperAdminSidebar from '@/components/SuperAdminSidebar'
-import AdminBottomNav from '@/components/AdminBottomNav'
 import { useRevenue } from '@/hooks/api/useRevenue'
 
 const Revenue = () => {
@@ -22,15 +20,9 @@ const Revenue = () => {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      {/* Desktop Sidebar - Hidden on mobile */}
-      <div className="hidden lg:block">
-        <SuperAdminSidebar />
-      </div>
-      <div className="flex-1 lg:ml-64 pb-24 lg:pb-0">
-        <div className="p-4 md:p-6 lg:p-8">
-          {/* Header */}
-          <div className="mb-4 md:mb-6">
+    <>
+      {/* Header */}
+      <div className="mb-4 md:mb-6">
             <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Revenue & Finance</h1>
             <p className="text-sm md:text-base text-gray-600 mt-1">Track revenue, transactions, and financial reports</p>
           </div>
@@ -171,10 +163,7 @@ const Revenue = () => {
               )}
             </div>
           </div>
-        </div>
-      </div>
-      <AdminBottomNav />
-    </div>
+    </>
   )
 }
 

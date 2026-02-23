@@ -4,7 +4,7 @@ import { useSuperAdminAuth } from '@/contexts/SuperAdminAuthContext'
 import { Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react'
 
 // Import brand logo
-import valanthirLogo from '@/assets/valanthir_white.png'
+import dinedexLogo from '@/assets/valanthir_white.png'
 
 const SuperAdminLogin = () => {
   const [email, setEmail] = useState('')
@@ -65,8 +65,8 @@ const SuperAdminLogin = () => {
           <div className="flex flex-col items-center justify-center mb-10 space-y-6">
             <div className="relative">
               <img
-                src={valanthirLogo}
-                alt="Valanthir"
+                src={dinedexLogo}
+                alt="DineDex Admin"
                 className="h-12 w-auto relative opacity-90 transition-opacity hover:opacity-100"
               />
             </div>
@@ -98,7 +98,7 @@ const SuperAdminLogin = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="w-full bg-neutral-950/50 border border-neutral-800 text-neutral-200 rounded-xl pl-11 pr-4 py-3 placeholder:text-neutral-600 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/30 transition-all text-sm"
-                    placeholder="admin@valanthir.com"
+                    placeholder="admin@dinedex.com"
                     required
                     autoComplete="email"
                   />
@@ -161,7 +161,7 @@ const SuperAdminLogin = () => {
 
         {/* Footer info */}
         <div className="text-center mt-6">
-          <p className="text-neutral-600 text-xs">Protected by Valanthir Security</p>
+          <p className="text-neutral-600 text-xs">Protected by DineDex Security</p>
         </div>
       </div>
     </div>

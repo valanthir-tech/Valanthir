@@ -1,5 +1,3 @@
-import SuperAdminSidebar from '@/components/SuperAdminSidebar'
-import AdminBottomNav from '@/components/AdminBottomNav'
 import { useAdminNotifications } from '@/hooks/api/useAdminNotifications'
 import { formatDistanceToNow } from 'date-fns' // Assuming date-fns is available, or use native
 
@@ -19,13 +17,8 @@ const Notifications = () => {
   const { notifications, unreadCount, loading, markAsRead, markAllAsRead } = useAdminNotifications()
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <div className="hidden lg:block">
-        <SuperAdminSidebar />
-      </div>
-      <div className="flex-1 lg:ml-64 pb-24 lg:pb-0">
-        <div className="p-4 md:p-6 lg:p-8">
-          <div className="flex items-center justify-between mb-6">
+    <>
+      <div className="flex items-center justify-between mb-6">
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Notifications</h1>
               <p className="text-sm text-gray-600">You have {unreadCount} unread notifications</p>
@@ -90,10 +83,7 @@ const Notifications = () => {
               )}
             </div>
           )}
-        </div>
-      </div>
-      <AdminBottomNav />
-    </div>
+    </>
   )
 }
 
