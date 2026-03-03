@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 
 const MissionSection = () => {
-    const logos = ['VOGUE', 'TESLA', 'MOOMA', 'AESOP']
+    const logos = ['WEBSITE', 'VANNI AI', 'INVENTORY', 'DINEDEX']
 
     return (
         <section id="features" className="py-32 relative bg-[#050505]">
@@ -14,10 +14,10 @@ const MissionSection = () => {
                     className="max-w-4xl mx-auto text-center"
                 >
                     <h2 className="text-3xl md:text-5xl lg:text-6xl leading-tight text-white/90 mb-12 font-serif">
-                        From a single landing page to a full admin-powered platform — we build it all.
+                        Four products. One ecosystem. Entirely built for Nepal.
                     </h2>
                     <p className="text-xl md:text-2xl text-gray-500 leading-relaxed font-light">
-                        Whether you need a sleek static site that converts, or a robust admin panel with complete CRUD operations, Valanthir delivers polished digital products that just work.
+                        From pixel-perfect websites and AI-powered calling agents to offline-ready POS systems and full restaurant management — Valanthir is building the digital backbone of Nepal's next business generation.
                     </p>
                 </motion.div>
 

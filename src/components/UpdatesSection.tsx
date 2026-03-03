@@ -5,23 +5,23 @@ const UpdatesSection = () => {
     const updates = [
         {
             icon: Lightbulb,
-            category: 'Research',
-            title: 'Next-Gen Sovereign Language Models',
-            desc: 'Exploring how localized LLMs achieve state-of-the-art performance with dramatically reduced inference costs.',
-            image: 'bg-brand-cyan'
+            category: 'Coming Soon',
+            title: 'Vanni AI — Your 24/7 Calling Agent',
+            desc: 'Vanni AI is our AI-powered inbound & outbound calling agent. Handle bookings, support, and sales calls around the clock with human-like conversation — no staff required.',
+            image: 'bg-[#18181B] border border-white/5'
         },
         {
             icon: Newspaper,
-            category: 'Product Update',
-            title: 'Introducing Valanthir Data Fabric',
-            desc: 'Seamlessly connect and govern your distributed data pipelines across hybrid-cloud environments.',
-            image: 'bg-brand-purple'
+            category: 'Coming Soon',
+            title: 'Inventory POS — Offline-First for Nepal',
+            desc: 'A modern Stock & Inventory Management POS built for Nepal\'s retail market. Works offline, syncs in real-time, and supports IRD compliance, BS dates, and Nepali localization.',
+            image: 'bg-[#18181B] border border-white/5'
         },
         {
             icon: BookOpen,
-            category: 'Case Study',
-            title: 'Scaling Fintech Infrastructure',
-            desc: 'How NexaBank scaled their real-time transaction processing using our agentic architecture.',
+            category: 'Coming Soon',
+            title: 'DineDex — Restaurant Management Reimagined',
+            desc: 'Full-featured restaurant management with QR code ordering, live inventory, order tracking, kitchen display, and an analytics dashboard — all from one clean interface.',
             image: 'bg-[#18181B] border border-white/5'
         }
     ]
@@ -35,9 +35,9 @@ const UpdatesSection = () => {
                     viewport={{ once: true }}
                     transition={{ duration: 0.6 }}
                 >
-                    <span className="text-brand-cyan font-bold uppercase tracking-widest text-sm mb-4 block">Updates</span>
+                    <span className="text-brand-cyan font-bold uppercase tracking-widest text-sm mb-4 block">What's Next</span>
                     <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-white leading-tight">
-                        Latest Research & News
+                        Products in the Pipeline
                     </h2>
                 </motion.div>
                 <motion.button
@@ -47,7 +47,7 @@ const UpdatesSection = () => {
                     transition={{ duration: 0.6 }}
                     className="group text-white font-semibold hover:text-brand-cyan transition-colors flex items-center gap-2 cursor-pointer"
                 >
-                    View All Updates
+                    See Roadmap
                     <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </motion.button>
             </div>

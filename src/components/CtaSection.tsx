@@ -21,13 +21,13 @@ const CtaSection = () => {
 
                 <div className="relative z-10 flex flex-col items-center max-w-3xl mx-auto">
                     <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white tracking-tighter mb-6">
-                        Ready to elevate your <br className="hidden sm:block" /> business operations?
+                        Let's build your next <br className="hidden sm:block" /> digital product.
                     </h2>
                     <p className="text-xl text-text-secondary mb-10 font-light">
-                        From custom ERPs to autonomous AI agents—let's build what your enterprise needs to dominate the market.
+                        Need a stunning website, a custom admin panel, or want early access to Vanni AI, Inventory POS, or DineDex? Let's talk.
                     </p>
                     <button className="group bg-white text-black px-10 py-4 flex items-center justify-center gap-3 rounded-xl font-bold text-lg hover:bg-gray-200 hover:scale-105 transition-all shadow-[0_0_20px_rgba(255,255,255,0.1)] active:scale-95 cursor-pointer w-full sm:w-auto">
-                        Talk to our experts
+                        Get in Touch
                         <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                     </button>
                 </div>

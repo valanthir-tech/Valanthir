@@ -69,3 +69,5 @@ tmp/
 *.cache
 .cache/
 .vercel/
+.vercel
+.env*.local

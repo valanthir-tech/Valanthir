@@ -55,7 +55,7 @@ const HeroSection = () => {
               style={{ textShadow: '0 0 40px rgba(255,255,255,0.25), 0 0 12px rgba(255,255,255,0.5)' }}
             >
               Valanthir. <br />
-              <span className="italic font-light text-gray-300">The digital ecosystem.</span>
+              <span className="italic font-light text-gray-300">Built for Nepal.</span>
             </h1>
           </div>
 
@@ -64,7 +64,7 @@ const HeroSection = () => {
               className="text-sm sm:text-base md:text-lg text-gray-400 max-w-lg mx-auto mb-12 sm:mb-16 font-light tracking-wide leading-relaxed"
               style={{ textShadow: '0 0 20px rgba(255,255,255,0.15)' }}
             >
-              We turn the unseen into the unforgettable. A tech company for those who dare to build what others can't imagine.
+              We build the products Nepal's businesses deserve — from stunning websites and AI calling agents to smart POS systems and restaurant management software.
             </p>
           </div>
 

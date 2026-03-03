@@ -1,6 +1,6 @@
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useRef } from 'react'
-import { Globe, Database } from 'lucide-react'
+import { Globe, Mic, ShoppingCart, UtensilsCrossed } from 'lucide-react'
 
 const CardsSection = () => {
     const sectionRef = useRef<HTMLDivElement>(null)
@@ -29,7 +29,7 @@ const CardsSection = () => {
                 </motion.div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-                    {/* Card 1 — Static Websites & Landing Pages */}
+                    {/* Card 1 — Website Building */}
                     <motion.div style={{ y: cardDownY }}>
                         <motion.div
                             initial={{ opacity: 0, y: 30 }}
@@ -48,10 +48,10 @@ const CardsSection = () => {
 
                             <div>
                                 <h3 className="text-4xl md:text-5xl text-black mb-4 leading-none tracking-tight font-serif">
-                                    Static <br />Websites
+                                    Website <br />Building
                                 </h3>
                                 <p className="text-black/60 text-lg leading-snug">
-                                    Pixel-perfect landing pages and marketing sites that load instantly, look stunning on every device, and convert visitors into customers.
+                                    Pixel-perfect landing pages, marketing sites, and full-featured admin dashboards with CRUD — built to load instantly, look stunning on every device, and give you total control of your content.
                                 </p>
                             </div>
 
@@ -59,7 +59,7 @@ const CardsSection = () => {
                         </motion.div>
                     </motion.div>
 
-                    {/* Card 2 — Admin-Based Websites with CRUD */}
+                    {/* Card 2 — Vanni AI */}
                     <motion.div style={{ y: cardUpY }} className="md:mt-24">
                         <motion.div
                             initial={{ opacity: 0, y: 30 }}
@@ -71,17 +71,86 @@ const CardsSection = () => {
                         >
                             <div className="flex justify-between items-start">
                                 <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
-                                    <Database className="w-6 h-6 text-white" />
+                                    <Mic className="w-6 h-6 text-white" />
                                 </div>
-                                <span className="text-white/50 font-medium text-sm border border-white/10 px-3 py-1 rounded-full">02</span>
+                                <div className="flex items-center gap-2">
+                                    <span className="text-white/50 font-medium text-xs border border-white/10 px-3 py-1 rounded-full">Coming Soon</span>
+                                    <span className="text-white/50 font-medium text-sm border border-white/10 px-3 py-1 rounded-full">02</span>
+                                </div>
                             </div>
 
                             <div>
                                 <h3 className="text-4xl md:text-5xl text-white mb-4 leading-none tracking-tight font-serif">
-                                    Admin <br />Panels
+                                    Vanni <br />AI
                                 </h3>
                                 <p className="text-gray-400 text-lg leading-snug">
-                                    Full-featured admin dashboards with complete CRUD operations. Manage your content, users, products, and data — all from a custom-built control center.
+                                    Conversational AI calling agent that handles bookings, customer support, and sales calls 24/7 — with human-like natural language and near-zero latency.
+                                </p>
+                            </div>
+
+                            <div className="w-full h-px bg-white/10 mt-8" />
+                        </motion.div>
+                    </motion.div>
+
+                    {/* Card 3 — Inventory POS */}
+                    <motion.div style={{ y: cardDownY }}>
+                        <motion.div
+                            initial={{ opacity: 0, y: 30 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                            className="bg-white rounded-3xl p-8 md:p-12 flex flex-col justify-between shadow-2xl hover:shadow-[0_20px_50px_rgba(255,255,255,0.15)] transition-all duration-500 group cursor-pointer"
+                            style={{ aspectRatio: '4 / 5' }}
+                        >
+                            <div className="flex justify-between items-start">
+                                <div className="w-12 h-12 rounded-full bg-black/10 flex items-center justify-center group-hover:rotate-12 transition-transform duration-500">
+                                    <ShoppingCart className="w-6 h-6 text-black" />
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <span className="text-black/40 font-medium text-xs border border-black/20 px-3 py-1 rounded-full">Coming Soon</span>
+                                    <span className="text-black font-medium text-sm border border-black/20 px-3 py-1 rounded-full">03</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h3 className="text-4xl md:text-5xl text-black mb-4 leading-none tracking-tight font-serif">
+                                    Inventory <br />POS
+                                </h3>
+                                <p className="text-black/60 text-lg leading-snug">
+                                    Offline-first Stock & Inventory Management with a full Point of Sale system. Real-time sync, built for Nepal's retail and SME market.
+                                </p>
+                            </div>
+
+                            <div className="w-full h-px bg-black/10 mt-8" />
+                        </motion.div>
+                    </motion.div>
+
+                    {/* Card 4 — DineDex */}
+                    <motion.div style={{ y: cardUpY }} className="md:mt-24">
+                        <motion.div
+                            initial={{ opacity: 0, y: 30 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.8, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                            className="bg-[#111] border border-white/10 rounded-3xl p-8 md:p-12 flex flex-col justify-between shadow-2xl group cursor-pointer hover:border-white/30 transition-all duration-500"
+                            style={{ aspectRatio: '4 / 5' }}
+                        >
+                            <div className="flex justify-between items-start">
+                                <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
+                                    <UtensilsCrossed className="w-6 h-6 text-white" />
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <span className="text-white/50 font-medium text-xs border border-white/10 px-3 py-1 rounded-full">Coming Soon</span>
+                                    <span className="text-white/50 font-medium text-sm border border-white/10 px-3 py-1 rounded-full">04</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h3 className="text-4xl md:text-5xl text-white mb-4 leading-none tracking-tight font-serif">
+                                    Dine <br />Dex
+                                </h3>
+                                <p className="text-gray-400 text-lg leading-snug">
+                                    Modern restaurant management system with order management, QR code ordering, live inventory tracking, and an analytics dashboard — all in one place.
                                 </p>
                             </div>
 
