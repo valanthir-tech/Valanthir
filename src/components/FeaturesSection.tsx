@@ -1,20 +1,16 @@
 import { motion } from 'framer-motion'
-import { Rocket, ShieldCheck, Zap, Code2, Headphones, Sparkles } from 'lucide-react'
+import { Code2, Smartphone, Sparkles, GitMerge, Cloud, Headphones } from 'lucide-react'
 
 const FeaturesSection = () => {
   const capabilities = [
-    { icon: Zap, title: 'Lightning Fast', desc: 'Optimized performance hitting perfect Lighthouse scores.' },
-    { icon: ShieldCheck, title: 'Secure & Reliable', desc: 'Enterprise-grade security embedded throughout your custom ERP and admin panels.' },
-    { icon: Code2, title: 'Clean Architecture', desc: 'Maintainable, scalable, and beautifully structured code.' },
-    { icon: Sparkles, title: 'Aesthetic Focus', desc: 'Sleek dark mode, fluid micro-interactions, and jaw-dropping visuals.' },
-    { icon: Headphones, title: '24/7 AI Reception', desc: 'VanniAI ensures you never miss a client call again, automating your entire outreach.' },
-    { icon: Rocket, title: 'Rapid Deployment', desc: 'From static sites to complex web apps, deployed seamlessly.' }
+    { icon: Code2, title: 'Custom Software Development', desc: 'High-performance web applications, enterprise portals, and the robust APIs that power them.' },
+    { icon: Sparkles, title: 'Product & UI/UX Design', desc: 'Intuitive interfaces built for conversion—from seamless onboarding flows to comprehensive design systems.' },
+    { icon: GitMerge, title: 'Dedicated Project Management', desc: 'Clear milestones, transparent weekly updates, and a single point of contact driving your success.' },
+    { icon: Headphones, title: 'Ongoing Care & Support', desc: "We don't just launch and leave. We provide continuous monitoring, reliable backups, and iterative improvements." }
   ]
 
   return (
-    <section id="features" className="py-24 bg-[#09090b] relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-brand-cyan/5 to-transparent pointer-events-none" />
-
+    <section id="features" className="py-24 bg-[#050505] relative overflow-hidden">
       <div className="container-custom relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -24,7 +20,7 @@ const FeaturesSection = () => {
         >
           <span className="text-white/50 font-bold uppercase tracking-[0.2em] text-xs mb-4 block">The Valanthir standard</span>
           <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-white max-w-3xl mx-auto leading-tight">
-            Built for Elite Performance
+            Four ways we accelerate your growth.
           </h2>
         </motion.div>
 

@@ -11,9 +11,8 @@ const Footer = () => {
 
           <div className="flex flex-col gap-8 text-right">
             <div className="flex flex-col gap-4 text-gray-400">
-              <a href="#" className="hover:text-white transition-colors duration-300">Instagram</a>
-              <a href="#" className="hover:text-white transition-colors duration-300">Twitter</a>
-              <a href="#" className="hover:text-white transition-colors duration-300">LinkedIn</a>
+              <a href="https://www.instagram.com/valanthir/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors duration-300">Instagram</a>
+              <a href="https://www.linkedin.com/company/valanthir/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors duration-300">LinkedIn</a>
             </div>
             <p className="text-sm text-gray-600">
               &copy; {new Date().getFullYear()} Valanthir. All rights reserved.

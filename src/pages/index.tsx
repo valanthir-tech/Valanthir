@@ -1,7 +1,9 @@
 import Navbar from '../components/shared/Navbar'
 import HeroSection from '../components/HeroSection'
-import MissionSection from '../components/MissionSection'
-import CardsSection from '../components/CardsSection'
+import FeaturesSection from '../components/FeaturesSection'
+import HowWeWorkSection from '../components/HowWeWorkSection'
+import ProofOfWorkSection from '../components/ProofOfWorkSection'
+import CtaSection from '../components/CtaSection'
 import Footer from '../components/shared/Footer'
 
 const Home = () => {
@@ -16,8 +18,10 @@ const Home = () => {
       <Navbar />
       <HeroSection />
       <div className="relative z-10 flex flex-col">
-        <MissionSection />
-        <CardsSection />
+        <FeaturesSection />
+        <HowWeWorkSection />
+        <ProofOfWorkSection />
+        <CtaSection />
         <Footer />
       </div>
     </div>
