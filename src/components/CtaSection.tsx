@@ -62,7 +62,7 @@ const CtaSection = () => {
             </a>
 
             <a
-              href="https://wa.me/9779845081875?text=Hi%20Valanthir%2C%20I%20want%20to%20talk%20about%20a%20project."
+              href="https://wa.me/9779813957139?text=Hi%20Valanthir%2C%20I%20want%20to%20talk%20about%20a%20project."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 rounded-full border border-white/25 text-white/90 text-xs font-mono uppercase tracking-widest hover:border-white hover:text-white transition-all duration-200 bg-white/[0.04] focus-ring"

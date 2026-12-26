@@ -39,7 +39,7 @@ const Footer = () => {
         {/* Social Links */}
         <nav aria-label="Social links" className="flex items-center gap-2 sm:gap-4 uppercase tracking-widest text-[11px]">
           <a
-            href="https://wa.me/9779845081875?text=Hi%20Valanthir%2C%20I%20want%20to%20talk%20about%20a%20project."
+            href="https://wa.me/9779813957139?text=Hi%20Valanthir%2C%20I%20want%20to%20talk%20about%20a%20project."
             target="_blank"
             rel="noopener noreferrer"
             className="min-h-[44px] px-3 inline-flex items-center text-white/75 hover:text-white transition-colors duration-200 focus-ring rounded-md"
