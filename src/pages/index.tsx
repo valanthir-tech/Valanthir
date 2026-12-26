@@ -8,22 +8,32 @@ import Footer from '../components/shared/Footer'
 
 const Home = () => {
   return (
-    <div className="min-h-screen relative font-sans text-white bg-[#050505] selection:bg-white/20 selection:text-white">
-      {/* Global Noise Overlay */}
-      <div
-        className="fixed inset-0 z-50 pointer-events-none opacity-[0.05] mix-blend-overlay"
-        style={{ backgroundImage: 'url("https://grainy-gradients.vercel.app/noise.svg")' }}
-      />
+    <div className="min-h-screen relative text-white bg-[#050505] selection:bg-white selection:text-black">
+      {/* Skip to main content for keyboard accessibility */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-white focus:text-black focus:text-xs focus:font-mono focus:uppercase focus:tracking-widest focus:font-semibold"
+      >
+        Skip to main content
+      </a>
 
+      {/* Global Grain Film Noise Overlay */}
+      <div className="noise-overlay" aria-hidden="true" />
+
+      {/* Header Navigation */}
       <Navbar />
-      <HeroSection />
-      <div className="relative z-10 flex flex-col">
+
+      {/* Main Experience */}
+      <main id="main-content" className="relative z-10 flex flex-col">
+        <HeroSection />
         <FeaturesSection />
         <HowWeWorkSection />
         <ProofOfWorkSection />
         <CtaSection />
-        <Footer />
-      </div>
+      </main>
+
+      {/* Footer */}
+      <Footer />
     </div>
   )
 }

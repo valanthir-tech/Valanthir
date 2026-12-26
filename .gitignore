@@ -9,7 +9,9 @@ node_modules/
 
 # Agent files
 /.agent
+/.agents
 /.cursor
+skills-lock.json
 
 # Production builds
 /dist

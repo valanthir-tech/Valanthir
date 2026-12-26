@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@fontsource/outfit": "^5.2.8",
+    "@vgpu/wgsl": "^0.4.1",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
     "framer-motion": "^11.18.2",
@@ -19,7 +20,8 @@
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.26.2",
     "tailwind-merge": "^2.6.1",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss-animate": "^1.0.7",
+    "vgpu": "^0.4.1"
   },
   "devDependencies": {
     "@types/node": "^22.5.5",
@@ -28,6 +30,7 @@
     "@typescript-eslint/eslint-plugin": "^6.14.0",
     "@typescript-eslint/parser": "^6.14.0",
     "@vitejs/plugin-react-swc": "^3.7.0",
+    "@webgpu/types": "^0.1.74",
     "autoprefixer": "^10.4.20",
     "eslint": "^8.55.0",
     "eslint-plugin-react-hooks": "^4.6.0",

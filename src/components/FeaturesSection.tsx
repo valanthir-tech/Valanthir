@@ -1,45 +1,122 @@
 import { motion } from 'framer-motion'
-import { Code2, Smartphone, Sparkles, GitMerge, Cloud, Headphones } from 'lucide-react'
+import Marquee from './Marquee'
+
+const COLUMNS = [
+  {
+    num: '01',
+    title: 'Product & Scope',
+    desc: 'Real workflows, fixed quotes, zero fluff',
+    items: [
+      'Discovery & Fixed-Scope Proposal',
+      'Customer Retention & Loyalty Flows',
+      'Multi-Role Ops & RBAC Planning',
+      'Offline-First & Zero-Install UX',
+      'Weekly Milestones & Live Demos',
+    ],
+  },
+  {
+    num: '02',
+    title: 'Design & UI',
+    desc: 'Fast, clean interfaces built to convert',
+    items: [
+      'Mobile PWAs & Web Wallet Cards',
+      'Owner Dashboards & Retention CRMs',
+      'Staff PIN & Browser QR Scanner UIs',
+      'Custom Brand Systems & Print QRs',
+      'Clickable Prototypes Before Code',
+    ],
+  },
+  {
+    num: '03',
+    title: 'Engineering',
+    desc: 'The exact stack powering Loyino',
+    items: [
+      'Multi-Tenant SaaS (Supabase + RLS)',
+      'Apple & Google Wallet Pass Systems',
+      'Native Web Push & Automated Emails',
+      'IndexedDB, Magic Links & Passkeys',
+      'eSewa, Khalti & Custom REST APIs',
+    ],
+  },
+  {
+    num: '04',
+    title: 'Security & Care',
+    desc: 'Production operations, not handoffs',
+    items: [
+      'Cloudflare Turnstile & Rate Limits',
+      'Cryptographic Checks & Audit Logs',
+      'JSON Backup Snapshots & Recovery',
+      'Vercel Edge Deploys & Monitoring',
+      'Direct WhatsApp & Dev Support',
+    ],
+  },
+]
+
+const MARQUEE_ITEMS = [
+  { name: 'Area of', outline: false },
+  { name: 'expertise', outline: true },
+  { name: 'Area of', outline: false },
+  { name: 'expertise', outline: true },
+  { name: 'Area of', outline: false },
+  { name: 'expertise', outline: true },
+]
 
 const FeaturesSection = () => {
-  const capabilities = [
-    { icon: Code2, title: 'Custom Software Development', desc: 'High-performance web applications, enterprise portals, and the robust APIs that power them.' },
-    { icon: Sparkles, title: 'Product & UI/UX Design', desc: 'Intuitive interfaces built for conversion—from seamless onboarding flows to comprehensive design systems.' },
-    { icon: GitMerge, title: 'Dedicated Project Management', desc: 'Clear milestones, transparent weekly updates, and a single point of contact driving your success.' },
-    { icon: Headphones, title: 'Ongoing Care & Support', desc: "We don't just launch and leave. We provide continuous monitoring, reliable backups, and iterative improvements." }
-  ]
-
   return (
-    <section id="features" className="py-24 bg-[#050505] relative overflow-hidden">
-      <div className="container-custom relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-16 lg:mb-24"
-        >
-          <span className="text-white/50 font-bold uppercase tracking-[0.2em] text-xs mb-4 block">The Valanthir standard</span>
-          <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-white max-w-3xl mx-auto leading-tight">
-            Four ways we accelerate your growth.
-          </h2>
-        </motion.div>
+    <section
+      id="features"
+      aria-labelledby="expertise-heading"
+      className="py-20 md:py-28 bg-[#050505] relative overflow-hidden border-t border-white/10"
+    >
+      <h2 id="expertise-heading" className="sr-only">
+        Area of expertise
+      </h2>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {capabilities.map((cap, i) => (
+      {/* Infinite Marquee Banner */}
+      <div className="border-y border-white/10 py-6 md:py-9 mb-14 md:mb-20 bg-white/[0.015] marquee-container">
+        <Marquee items={MARQUEE_ITEMS} speed="normal" />
+      </div>
+
+      {/* 4-Column Expertise Matrix */}
+      <div className="container mx-auto px-6 max-w-7xl">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 md:gap-8 lg:gap-12">
+          {COLUMNS.map((col, i) => (
             <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 30 }}
+              key={col.title}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
-              whileHover={{ scale: 1.02 }}
-              className="bg-[#121214] p-8 rounded-3xl border border-white/5 shadow-glass hover:bg-[#18181b] hover:border-white/10 transition-all duration-300 group"
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col border-t border-white/15 pt-6 group"
             >
-              <div className="w-14 h-14 bg-white/5 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/5 group-hover:bg-white/10 transition-colors mb-6">
-                <cap.icon className="w-6 h-6 text-white/70 group-hover:text-white transition-colors duration-500 group-hover:scale-110" />
+              <div className="flex items-center justify-between mb-4">
+                <span className="font-mono text-xs text-white/55 tracking-widest">{col.num}</span>
+                <span className="text-[10px] font-mono uppercase tracking-widest text-white/45 group-hover:text-white/80 transition-colors">
+                  Domain
+                </span>
               </div>
-              <h3 className="text-xl font-bold text-white mb-3 tracking-tight">{cap.title}</h3>
-              <p className="text-text-secondary leading-relaxed font-light">{cap.desc}</p>
+
+              <h3 className="text-2xl md:text-3xl font-display font-bold uppercase tracking-tight text-white mb-2">
+                {col.title}
+              </h3>
+              <p className="text-xs text-white/65 font-mono mb-7 leading-relaxed">
+                {col.desc}
+              </p>
+
+              <ul className="space-y-3 mt-auto">
+                {col.items.map((item) => (
+                  <li
+                    key={item}
+                    className="text-white/80 text-sm md:text-[15px] font-light hover:text-white hover:translate-x-1 transition-all duration-200 cursor-default flex items-center gap-2.5"
+                  >
+                    <span
+                      className="w-1.5 h-1.5 rounded-full bg-white/30 group-hover:bg-white transition-colors shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </motion.div>
           ))}
         </div>
@@ -47,4 +124,5 @@ const FeaturesSection = () => {
     </section>
   )
 }
+
 export default FeaturesSection

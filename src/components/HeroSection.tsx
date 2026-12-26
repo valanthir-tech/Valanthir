@@ -1,75 +1,162 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
+import { motion } from 'framer-motion'
+import { ArrowDown, ArrowUpRight } from 'lucide-react'
+import BlackHoleBackground from './black-hole'
+
+const wordReveal = {
+  hidden: { opacity: 0, y: '105%' },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: '0%',
+    transition: {
+      duration: 0.75,
+      delay: 0.12 + i * 0.1,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  }),
+}
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 20 },
+  visible: (delay: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.65,
+      delay,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  }),
+}
 
 const HeroSection = () => {
   const heroWrapperRef = useRef<HTMLDivElement>(null)
+
   useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReducedMotion) return
+
     const handleScroll = () => {
       if (!heroWrapperRef.current) return
       const scrolled = window.scrollY
-      if (scrolled < 1000) {
-        heroWrapperRef.current.style.transform = `translateY(${scrolled * 0.4}px)`
-        heroWrapperRef.current.style.opacity = `${Math.max(0, 1 - scrolled / 600)}`
+      if (scrolled < 900) {
+        heroWrapperRef.current.style.transform = `translate3d(0, ${scrolled * 0.2}px, 0)`
+        heroWrapperRef.current.style.opacity = `${Math.max(0, 1 - scrolled / 650)}`
       }
     }
-    window.addEventListener('scroll', handleScroll)
+    window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-32 pb-20 bg-[#050505]">
-      {/* Background Atmosphere — grayscale */}
-      <div className="absolute inset-0 z-0 pointer-events-none select-none">
-        <div className="absolute top-0 left-0 w-full h-full opacity-40 mix-blend-screen grayscale">
-          <img
-            src="https://framerusercontent.com/images/9zvwRJAavKKacVyhFCwHyXW1U.png?width=1536&height=1024"
-            alt=""
-            className="w-full h-full object-cover object-center opacity-80"
-          />
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#050505] z-10" />
+    <section className="relative min-h-[100svh] flex items-center justify-center overflow-hidden bg-[#050505] pt-24 pb-10 md:pt-28 md:pb-12">
+      {/* WebGPU Black Hole Atmosphere */}
+      <div className="absolute inset-0 z-0 pointer-events-none select-none" aria-hidden="true">
+        <BlackHoleBackground />
+        {/* Vignette + bottom scrim for crisp typography and smooth section blend */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(5,5,5,0.12)_0%,rgba(5,5,5,0.6)_70%,#050505_100%)] z-10" />
+        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#050505] via-[#050505]/70 to-transparent z-10" />
       </div>
 
       {/* Hero Content */}
-      <div className="container mx-auto px-6 relative text-center flex flex-col items-center justify-center h-full" style={{ zIndex: 20 }}>
-        <div ref={heroWrapperRef} className="max-w-4xl mx-auto">
-          <div className="animate-fade-in-up flex flex-col items-center gap-4 mb-6" style={{ opacity: 0 }}>
-            <span className="text-white/50 text-xs sm:text-sm uppercase tracking-[0.3em] font-medium">Software Studio · Kathmandu · Est. 2024</span>
-            <h1
-              className="text-4xl sm:text-5xl md:text-7xl lg:text-[5.5rem] font-medium leading-[1.1] tracking-tight text-white font-serif"
-              style={{ textShadow: '0 0 40px rgba(255,255,255,0.25), 0 0 12px rgba(255,255,255,0.5)' }}
+      <div
+        ref={heroWrapperRef}
+        className="relative z-20 container mx-auto px-6 max-w-7xl flex flex-col justify-center"
+      >
+        <div className="max-w-6xl">
+          {/* Eyebrow Studio Tag */}
+          <motion.div
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            custom={0.05}
+            className="flex flex-wrap items-center gap-3 mb-5 md:mb-6"
+          >
+            <span className="eyebrow border border-white/20 px-3.5 py-1.5 rounded-full bg-[#050505]/70 backdrop-blur-md text-white/80">
+              Software Studio · Kathmandu
+            </span>
+            <span className="text-white/40 text-xs font-mono hidden sm:inline" aria-hidden="true">/</span>
+            <span className="text-xs font-mono text-white/65 tracking-wider hidden sm:inline">
+              Est. 2024
+            </span>
+          </motion.div>
+
+          {/* Kinetic Display Headline */}
+          <h1 className="mb-6 md:mb-8 select-none drop-shadow-[0_2px_16px_rgba(5,5,5,0.85)]">
+            <span className="block overflow-hidden">
+              <motion.span
+                className="block text-6xl sm:text-7xl md:text-[7.25rem] lg:text-[8.25rem] xl:text-[9.25rem] font-bold uppercase tracking-tighter leading-[0.86] font-display text-outline hover:text-white transition-all duration-500 cursor-default"
+                variants={wordReveal}
+                initial="hidden"
+                animate="visible"
+                custom={0}
+              >
+                DESIGN,
+              </motion.span>
+            </span>
+
+            <span className="block overflow-hidden">
+              <motion.span
+                className="block text-6xl sm:text-7xl md:text-[7.25rem] lg:text-[8.25rem] xl:text-[9.25rem] font-bold uppercase tracking-tighter leading-[0.86] font-display text-white"
+                variants={wordReveal}
+                initial="hidden"
+                animate="visible"
+                custom={1}
+              >
+                BUILD
+              </motion.span>
+            </span>
+
+            <span className="block overflow-hidden">
+              <motion.span
+                className="block text-6xl sm:text-7xl md:text-[7.25rem] lg:text-[8.25rem] xl:text-[9.25rem] font-bold uppercase tracking-tighter leading-[0.86] font-display text-white"
+                variants={wordReveal}
+                initial="hidden"
+                animate="visible"
+                custom={2}
+              >
+                &amp; SCALE
+              </motion.span>
+            </span>
+          </h1>
+
+          {/* Studio Manifesto & CTAs */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-end pt-5 border-t border-white/15">
+            <motion.p
+              className="md:col-span-7 text-base sm:text-lg md:text-xl text-white/75 font-light leading-relaxed"
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0.55}
             >
-              We design, build <br />
-              <span className="italic font-light text-gray-300">&amp; scale digital products.</span>
-            </h1>
-          </div>
+              We build <strong className="text-white font-medium">digital products</strong> where
+              design meets engineering, helping ambitious founders and companies turn complex ideas
+              into <strong className="text-white font-medium">software that runs</strong>.
+            </motion.p>
 
-          <div className="animate-fade-in-up-delay" style={{ opacity: 0 }}>
-            <p
-              className="text-sm sm:text-base md:text-lg text-gray-400 max-w-2xl mx-auto mb-12 sm:mb-16 font-light tracking-wide leading-relaxed"
-              style={{ textShadow: '0 0 20px rgba(255,255,255,0.15)' }}
+            <motion.div
+              className="md:col-span-5 flex flex-wrap items-center gap-3.5 md:justify-end"
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0.7}
             >
-              From lightning-fast web platforms to custom mobile applications and robust administrative dashboards. We engineer solutions to the highest standards, because we run our own successful products on the exact same architecture.
-            </p>
-          </div>
+              <a
+                href="#contact"
+                className="group inline-flex items-center justify-center gap-2.5 min-h-[46px] px-6 rounded-full bg-white text-black text-xs font-mono uppercase tracking-widest font-semibold hover:bg-neutral-200 hover:-translate-y-0.5 transition-all duration-200 focus-ring"
+              >
+                <span>Start a project</span>
+                <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />
+              </a>
 
-          <div className="animate-fade-in-up-delay-2 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6" style={{ opacity: 0 }}>
-            <a href="#contact" className="relative group cursor-pointer w-full sm:w-auto">
-              <div className="absolute inset-0 bg-white/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <div className="relative border border-white bg-white px-8 py-3.5 rounded-full flex items-center justify-center text-sm text-black uppercase tracking-widest font-medium hover:scale-105 transition-transform duration-300">
-                Start a project
-              </div>
-            </a>
-            
-            <a href="#works" className="relative group cursor-pointer w-full sm:w-auto">
-              <div className="absolute inset-0 bg-white/5 blur-lg rounded-full opacity-0 group-hover:opacity-50 transition-opacity duration-500" />
-              <div className="relative border border-white/20 bg-white/5 backdrop-blur-sm px-8 py-3.5 rounded-full flex items-center justify-center text-sm text-white/80 uppercase tracking-widest font-medium hover:bg-white/10 hover:border-white/30 transition-all duration-300">
-                Explore our products
-              </div>
-            </a>
-
-            <a href="#process" className="text-sm text-white/60 hover:text-white uppercase tracking-widest transition-colors duration-300 font-medium underline underline-offset-8 decoration-white/20 hover:decoration-white/50 py-3.5">
-              Discover our process
-            </a>
+              <a
+                href="#works"
+                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 rounded-full border border-white/30 bg-[#050505]/70 backdrop-blur-md text-white/90 text-xs font-mono uppercase tracking-widest hover:border-white hover:text-white transition-all duration-200 focus-ring"
+              >
+                <span>See work</span>
+                <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            </motion.div>
           </div>
         </div>
       </div>
